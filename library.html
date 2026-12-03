@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module library | Kareem Hesham</title>
+<meta name="description" content="Working replicas of finance systems by Kareem Hesham: close and control, planning and performance, board and investor reporting, on illustrative data.">
+<link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 48 48&quot;&gt;&lt;rect width=&quot;48&quot; height=&quot;48&quot; rx=&quot;11&quot; fill=&quot;%230B1F33&quot;/&gt;&lt;rect x=&quot;9&quot; y=&quot;31&quot; width=&quot;30&quot; height=&quot;7&quot; rx=&quot;2&quot; fill=&quot;%2331445A&quot;/&gt;&lt;rect x=&quot;9&quot; y=&quot;22&quot; width=&quot;30&quot; height=&quot;7&quot; rx=&quot;2&quot; fill=&quot;%2341586F&quot;/&gt;&lt;rect x=&quot;9&quot; y=&quot;13&quot; width=&quot;21&quot; height=&quot;7&quot; rx=&quot;2&quot; fill=&quot;%232AA07C&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;9&quot; width=&quot;7&quot; height=&quot;11&quot; rx=&quot;2&quot; fill=&quot;%234A79E8&quot;/&gt;&lt;/svg&gt;">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<style></style>
+<style>
+  :root {
+    --ink: #1B2A4A; --muted: #51606F; --faint: #7A8694; --line: #DDE4EB; --bg: #F8F8F6; --card: #fff;
+    --green: #1E7A52; --green-deep: #17513A; --green-bg: #E7F3EC;
+    --blue: #2E5FE6; --blue-deep: #1B2A4A; --blue-bg: #E8EEFC;
+    --gold: #C08A2D; --gold-ink: #9A6A17; --gold-bg: #F7EEDD;
+    --violet: #7A63D2; --violet-deep: #241B4D;
+    --red: #C2483C; --red-bg: #F9E8E5;
+    --chip: #EEF2F6; --radius: 14px;
+    --spring: cubic-bezier(.34,1.56,.64,1);
+    /* scenario colour grammar — production convention */
+    --scPY: #D6455B; --scACT: #232047; --scPLAN: #98A0AC; --scRFC: #12A5BC;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Inter", -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); line-height: 1.65; background: var(--card); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1130px; margin: 0 auto; padding: 0 24px; }
+  h1 { font-family: "Inter", sans-serif; font-size: clamp(34px, 4.6vw, 53px); line-height: 1.08; font-weight: 800; letter-spacing: -1.4px; }
+  h2 { font-family: "Inter", sans-serif; font-size: clamp(25px, 3vw, 35px); line-height: 1.16; font-weight: 700; letter-spacing: -0.8px; }
+  h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.1px; }
+  a { color: var(--blue); text-decoration: none; }
+  section { padding: 72px 0; scroll-margin-top: 70px; }
+  .kicker { display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+  .lbl { color: var(--muted); font-size: 15px; margin: 10px 0 34px; max-width: 70ch; }
+  .chip { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 999px; background: var(--chip); color: #3D4B5C; margin: 2px 3px 2px 0; font-weight: 500; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+  .tool { display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.3px; padding: 3px 9px; border-radius: 6px; margin: 2px 4px 2px 0; }
+  .t-xl { background: #E7F3EC; color: #1E6B47; } .t-pbi { background: #F7F0DC; color: #8a6d0b; }
+  .t-pq { background: #E1F0EB; color: #0F6E56; } .t-dax { background: #EEEDFE; color: #534AB7; }
+  .t-ns { background: #E8EEFC; color: #2450C4; } .t-os { background: #EAEAF6; color: #3C3489; }
+  .t-vba { background: #F0EEE7; color: #5F5E5A; } .t-ol { background: #E8EEFC; color: #1B2A4A; }
+  .t-ai { background: #1B2A4A; color: #7DD3FC; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 26px; transition: transform .3s var(--spring), box-shadow .3s ease; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(11,31,51,0.10); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+  .btn { display: inline-block; font-size: 14px; font-weight: 600; padding: 13px 24px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); transition: transform .25s var(--spring), box-shadow .25s ease, border-color .2s ease; }
+  .btn:hover { border-color: var(--ink); transform: translateY(-2px) scale(1.02); }
+  .btn-p { background: var(--ink); border: none; color: #fff; box-shadow: 0 6px 18px rgba(11,31,51,0.25); }
+  .btn-p:hover { box-shadow: 0 14px 30px rgba(11,31,51,0.35); }
+  .btn-ghost { border-color: rgba(243,246,249,0.35); color: #fff; }
+  .btn-ghost:hover { border-color: #fff; }
+  header { position: sticky; top: 0; background: rgba(255,255,255,0.93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); z-index: 50; }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .nav-links { display: flex; align-items: center; gap: 19px; font-size: 13px; font-weight: 500; }
+  .nav-links a { color: var(--muted); } .nav-links a:hover { color: var(--ink); }
+  .logo { display: flex; align-items: center; gap: 11px; color: var(--ink); }
+  .logo b { font-family: "Inter", sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.3px; display: block; line-height: 1.15; }
+  .logo small { display: block; font-family: "IBM Plex Mono", monospace; font-size: 8.5px; color: var(--faint); font-weight: 500; line-height: 1.2; letter-spacing: 2.2px; }
+  .avail { font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: var(--green-bg); color: var(--green); display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  /* HERO */
+  .hero-band { background: radial-gradient(1100px 500px at 15% -10%, #12395E 0%, transparent 60%), linear-gradient(165deg, #15223D 0%, #0A2440 55%, #0C2B4E 100%); color: #F3F6F9; }
+  .hero { display: grid; grid-template-columns: 1.13fr 1fr; gap: 48px; align-items: center; padding: 82px 0 60px; }
+  .hero .kicker { color: #63C7A9; }
+  .hero .sub { color: #AEBDCB; font-size: 16.5px; margin: 18px 0 28px; max-width: 51ch; }
+  .hero .creds { margin-top: 26px; }
+  .hero .creds .chip { background: rgba(243,246,249,0.07); color: #C3D0DC; border: 1px solid rgba(243,246,249,0.15); }
+  .btn-w { background: #F3F6F9; border: none; color: #1B2A4A; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
+  .btn-w:hover { background: #fff; box-shadow: 0 14px 30px rgba(0,0,0,0.4); }
+  .mock { border: 1px solid rgba(243,246,249,0.14); border-radius: 16px; padding: 18px 20px; background: rgba(4,10,18,0.5); box-shadow: 0 30px 70px rgba(0,0,0,0.45); backdrop-filter: blur(6px); }
+  .mock-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .refresh { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: #63C7A9; display: inline-flex; align-items: center; gap: 5px; }
+  .spin { display: inline-block; animation: spin 3.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .mock .kpi { background: rgba(243,246,249,0.07); border-radius: 8px; padding: 9px 11px; }
+  .mock .kpi b { display: block; font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; color: #fff; }
+  .mock .kpi span { font-family: "IBM Plex Mono", monospace; font-size: 9px; color: #7E93A8; letter-spacing: .4px; }
+  .bars { display: flex; align-items: flex-end; gap: 7px; height: 90px; }
+  .bars div { flex: 1; border-radius: 3px 3px 0 0; background: #22354C; animation: grow 1.1s cubic-bezier(.2,.7,.3,1) backwards; }
+  .bars .hi { background: linear-gradient(180deg, #2AA07C, #1E7A52); }
+  .bars .hi2 { background: linear-gradient(180deg, #6C93EE, #4A79E8); }
+  .bars div:nth-child(2){animation-delay:.08s}.bars div:nth-child(3){animation-delay:.16s}.bars div:nth-child(4){animation-delay:.24s}.bars div:nth-child(5){animation-delay:.32s}.bars div:nth-child(6){animation-delay:.4s}
+  @keyframes grow { from { transform: scaleY(0); transform-origin: bottom; } }
+  .reviews-strip { border-top: 1px solid rgba(243,246,249,0.1); padding: 15px 0 18px; font-size: 12.5px; color: #7E93A8; }
+  .reviews-strip b { color: #C9D6E2; font-weight: 600; }
+  .journey { border-top: 1px solid rgba(243,246,249,0.1); }
+  .journey .wrap { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 13px; padding-bottom: 13px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 500; letter-spacing: .6px; }
+  .journey a { color: #7E93A8; } .journey a:hover { color: #F3F6F9; }
+  /* MARQUEE */
+  .marquee { border-bottom: 1px solid var(--line); padding: 16px 0 6px; overflow: hidden; white-space: nowrap; background: var(--bg); }
+  .marquee-track { display: inline-block; animation: slide 28s linear infinite; }
+  .marquee span { display: inline-flex; align-items: center; gap: 10px; margin: 0 32px; font-size: 13.5px; font-weight: 700; letter-spacing: 1.1px; color: #93A0AC; text-transform: uppercase; }
+  .marquee u { text-decoration: none; }
+  .marquee em { font-style: normal; font-size: 10px; letter-spacing: 0.4px; color: #ADB8C4; display: block; text-transform: none; font-weight: 500; }
+  .lg { display: inline-flex; width: 28px; height: 28px; border-radius: 8px; color: #fff; font-size: 10.5px; font-weight: 800; align-items: center; justify-content: center; flex-shrink: 0; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  .marquee-cap { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 8.5px; letter-spacing: 1.6px; color: #ADB8C4; padding: 6px 0 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .alt { background: var(--bg); }
+  /* QUESTION */
+  .qrow { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; margin-top: 30px; align-items: start; }
+  .qtext { font-size: 15px; color: #3D4B5C; max-width: 60ch; }
+  .qtext p { margin: 0 0 14px; } .qtext p:last-child { margin: 0; }
+  .qlist { display: flex; flex-direction: column; gap: 8px; }
+  .q { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px 16px; transition: transform .25s var(--spring), box-shadow .25s ease; }
+  .q:hover { transform: translateX(5px); box-shadow: 0 8px 22px rgba(11,31,51,.07); }
+  .q i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+  .q span { flex: 1; font-size: 13.5px; }
+  .q em { font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; letter-spacing: .5px; color: var(--faint); text-align: right; }
+  .q.dash { background: #FBFCFD; border-style: dashed; } .q.dash span { color: var(--muted); }
+  /* MODULE CARDS */
+  .hook { font-size: 13.5px; font-weight: 600; margin: 2px 0 10px; }
+  .badge-deploy { display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 9.5px; font-weight: 600; letter-spacing: 0.8px; padding: 3px 10px; border-radius: 999px; background: var(--green-bg); color: var(--green); margin-bottom: 10px; }
+  .ba { margin: 8px 0 10px; font-size: 13px; }
+  .ba .b, .ba .a { display: flex; gap: 9px; align-items: baseline; padding: 7px 0; }
+  .ba .b { color: #8B6A3F; border-bottom: 1px dashed var(--line); }
+  .ba .tag { flex-shrink: 0; font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.6px; width: 52px; text-align: center; border-radius: 5px; padding: 1px 0; }
+  .ba .b .tag { background: var(--gold-bg); color: var(--gold-ink); }
+  .ba .a .tag { background: var(--green-bg); color: var(--green); }
+  .snap { border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; overflow: hidden; font-size: 11.5px; background: #fff; }
+  .snap-cap { font-size: 10px; color: var(--faint); padding: 6px 10px; border-top: 1px dashed var(--line); }
+  .xls-head { background: var(--green-deep); color: #fff; padding: 7px 12px; font-weight: 600; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .xls-head i { font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 9.5px; opacity: 0.85; font-weight: 400; }
+  .xls-tabs { display: flex; gap: 4px; padding: 10px 12px 0; flex-wrap: wrap; }
+  .xls-tabs span { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; letter-spacing: .3px; padding: 5px 13px; background: var(--ink); border-radius: 8px; color: #F3F6F9; cursor: pointer; user-select: none; box-shadow: 0 4px 12px rgba(11,31,51,.22); transition: transform .2s var(--spring), background .2s ease, color .2s ease, box-shadow .2s ease; }
+  .xls-tabs span.off { background: var(--chip); color: var(--muted); font-weight: 500; box-shadow: none; }
+  .xls-tabs span:hover { transform: translateY(-1.5px); }
+  .xls-tabs span:active { transform: scale(.95); }
+  .xls table { width: 100%; border-collapse: collapse; }
+  .xls th, .xls td { border: 1px solid #EBF0F4; padding: 4px 9px; text-align: right; font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+  .xls th { background: #EEF2F6; color: var(--muted); font-weight: 600; }
+  .xls th:first-child, .xls td:first-child { text-align: left; }
+  .pos { color: var(--green); font-weight: 600; } .neg { color: var(--red); font-weight: 600; }
+  .pq { padding: 9px 12px; }
+  .pq b { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; letter-spacing: 0.8px; color: #0F6E56; }
+  .pq div { padding: 3px 0 3px 10px; border-left: 2px solid #D6E5DE; color: var(--muted); margin-left: 2px; font-size: 11.5px; }
+  .pq .on { border-color: #0F6E56; color: var(--ink); font-weight: 600; }
+  .agebars { padding: 10px 12px; }
+  .agebars .row { display: flex; align-items: center; gap: 8px; padding: 3.5px 0; }
+  .agebars .row > span { width: 46px; color: var(--faint); font-family: "IBM Plex Mono", monospace; font-size: 10px; flex-shrink: 0; }
+  .agebars .row i { height: 11px; border-radius: 3px; background: #2E5FE6; }
+  .agebars .warn i { background: #C08A2D; } .agebars .bad i { background: #C2483C; }
+  .agebars .row b { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; }
+  .formsnap { padding: 8px 12px; }
+  .formsnap .fr { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px dashed var(--line); padding: 5.5px 0; color: #3D4B5C; font-size: 11.5px; }
+  .formsnap .fr:last-child { border-bottom: none; }
+  .stat { font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.3px; flex-shrink: 0; }
+  .s-ok { background: var(--green-bg); color: var(--green); } .s-due { background: var(--gold-bg); color: var(--gold-ink); } .s-red { background: var(--red-bg); color: var(--red); }
+  .flowsnap { display: flex; align-items: center; gap: 5px; padding: 13px 12px; flex-wrap: wrap; }
+  .flowsnap span { border: 1px solid var(--line); background: var(--bg); padding: 3px 9px; border-radius: 7px; font-size: 10.5px; }
+  .flowsnap em { color: #C3CAD3; font-style: normal; }
+  .flowsnap .ctrl { border-color: #2E5FE6; color: #1B2A4A; background: var(--blue-bg); font-weight: 600; }
+  .ok { color: var(--green); font-weight: 700; }
+  .slides { display: flex; gap: 8px; padding: 11px 12px; }
+  .slides div { flex: 1; aspect-ratio: 4/3; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(180deg,#fff 0%,#F2F5F8 100%); padding: 7px; font-size: 8.5px; color: #8A93A0; }
+  .slides div b { display: block; height: 4px; width: 70%; background: #B9CDF2; border-radius: 2px; margin-bottom: 5px; }
+  .slides div i { display: block; height: 3px; background: #E5E9EE; border-radius: 2px; margin: 3px 0; }
+  /* REPLICA PANELS */
+  .pbi-head { background: var(--ink); color: #F3F6F9; padding: 10px 16px; font-weight: 600; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .pbi-head i { font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 9.5px; opacity: 0.75; font-weight: 400; letter-spacing: .3px; }
+  .pbi-head .ptag { font-family: "IBM Plex Mono", monospace; font-size: 8.5px; font-weight: 600; letter-spacing: 1px; padding: 3px 8px; border-radius: 5px; margin-left: 10px; vertical-align: 1px; }
+  .wb-pane { display: none; } .wb-pane.on { display: block; animation: paneIn .32s ease-out; }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .kpis5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
+  .kpis5 .kpi { background: var(--bg); border-radius: 9px; padding: 9px 12px; }
+  .kpis5 .kpi b { display: block; font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; }
+  .kpis5 .kpi span { font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--faint); letter-spacing: .3px; }
+  .leg { font-size: 11px; color: var(--muted); display: inline-flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+  .leg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+  .rl-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+  .slicer { font-size: 11px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; color: #3D4B5C; background: var(--bg); font-weight: 500; }
+  .export { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; color: #1E6B47; background: #E7F3EC; border: 1px solid #CFE3D6; border-radius: 8px; padding: 4px 12px; }
+  /* TIER THEME WINDOWS */
+  #suite { padding-bottom: 0; }
+  .tierband { border-top: 1px solid var(--line); padding: 54px 0 60px; }
+  .tierband .tier-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .tier-badge { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; padding: 5px 13px; border-radius: 999px; flex-shrink: 0; }
+  .tierband .tier-head h3 { font-family: "Inter", sans-serif; font-size: clamp(21px, 2.4vw, 27px); font-weight: 700; letter-spacing: -.5px; }
+  .tier-toggle { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-left: auto; align-self: center; cursor: pointer; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 7px 15px; transition: border-color .2s ease, color .2s ease; }
+  .tier-toggle:hover { border-color: var(--ink); color: var(--ink); }
+  .tb3 .tier-toggle { border-color: rgba(233,239,245,.28); color: #A9BBCB; } .tb3 .tier-toggle:hover { border-color: #fff; color: #fff; }
+  .tier-body.collapsed { display: none; }
+  .tier-sub { font-size: 13.5px; color: var(--muted); max-width: 78ch; margin-bottom: 26px; }
+  .tb1 { background: linear-gradient(180deg, #F1F8F3 0%, #E9F3EC 100%); }
+  .tb1 .tier-badge { background: var(--green-deep); color: #DFF2E8; }
+  .tb1 .hook { color: var(--green); }
+  .tb1 .card { border-color: #D3E5D9; }
+  .tb1 .card:hover { transform: translateX(5px); box-shadow: -12px 14px 34px rgba(23,81,58,0.12); }
+  .tb2 { background: linear-gradient(180deg, #F0F4FC 0%, #E9EFFA 100%); }
+  .tb2 .tier-badge { background: var(--blue-deep); color: #D8E4FA; }
+  .tb2 .hook { color: var(--blue); }
+  .tb2 .card { border-color: #D0DCF0; }
+  .tb2 .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(20,50,120,0.13); }
+  .tb3 { background: radial-gradient(900px 420px at 85% -10%, #1A3050 0%, transparent 60%), linear-gradient(165deg, #081A2C 0%, #0B2138 100%); color: #E9EFF5; }
+  .tb3 .tier-badge { background: var(--gold); color: #241B04; }
+  .tb3 .tier-head h3 { color: #fff; }
+  .tb3 .tier-sub { color: #A9BBCB; }
+  .tb3 .hook { color: var(--gold); }
+  .tb3 .card { border: 1px solid rgba(233,239,245,0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+  .tb3 .card:hover { transform: scale(1.015); box-shadow: 0 0 0 1.5px rgba(192,138,45,0.55), 0 22px 48px rgba(0,0,0,0.4); }
+  .tier-anthem { font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 1.4px; color: var(--faint); margin: -14px 0 22px; }
+  .tb3 .tier-anthem { color: #7E93A8; }
+  /* per-tier reveal motion */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.22,.9,.3,1); }
+  .tb1 .reveal { transform: translateX(-30px); }
+  .tb2 .reveal { transform: translateY(30px); }
+  .tb3 .reveal { transform: scale(.955); transition: opacity .7s ease, transform .7s var(--spring); }
+  .reveal.in { opacity: 1; transform: none; }
+  /* close-calendar marks */
+  .c-done { color: var(--green); font-weight: 800; } .c-now { color: var(--gold-ink); font-weight: 800; } .c-next { color: #C3CAD3; font-weight: 700; }
+  .xls td.c-done, .xls td.c-now, .xls td.c-next { text-align: center; }
+  .phases { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 10px 12px 8px; border-top: 1px dashed var(--line); }
+  .phases b { font-family: "IBM Plex Mono", monospace; font-size: 8.5px; letter-spacing: 0.9px; color: var(--ink); flex-basis: 100%; }
+  .phases span { font-size: 9.5px; font-weight: 600; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; color: #3D4B5C; }
+  .phases em { color: #C3CAD3; font-style: normal; font-size: 11px; }
+  /* START-HERE PATH */
+  .startpath { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px,1fr)); gap: 10px; margin: 4px 0 16px; }
+  .startpath .s { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 14px 46px; transition: transform .25s var(--spring), box-shadow .25s ease; }
+  .startpath .s:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(11,31,51,.08); }
+  .startpath .s i { position: absolute; left: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .startpath .s1 i { background: var(--green); } .startpath .s2 i, .startpath .s3 i { background: var(--blue); }
+  .startpath .s4 i { background: var(--gold); } .startpath .s5 i { background: var(--violet); }
+  .startpath .s b { display: block; font-size: 13px; }
+  .startpath .s span { font-size: 11.5px; color: var(--muted); }
+  .startpath .s.later { background: var(--bg); border-style: dashed; }
+  .dtree { padding: 10px 0 0; font-size: 11.5px; }
+  .dtree .lvl { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
+  .dtree .node { border: 1px solid var(--line); border-radius: 7px; padding: 3px 10px; background: #fff; }
+  .dtree .root { background: var(--ink); color: #fff; border: none; font-weight: 600; }
+  .dtree .op { color: #ADB8C4; font-weight: 700; }
+  .dtree .ind { padding-left: 20px; }
+  /* SHOWROOM CONTROLS */
+  .demo-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; font-size: 12.5px; color: var(--muted); }
+  .demo-strip .pulse-tag { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; padding: 5px 12px; border-radius: 999px; background: var(--ink); color: #7DD3FC; }
+  .tglgrp { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tglgrp span { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; padding: 4px 12px; color: var(--faint); background: #F2F5F8; cursor: pointer; border-right: 1px solid var(--line); user-select: none; transition: background .2s ease, color .2s ease; }
+  .tglgrp span:last-child { border-right: none; }
+  .tglgrp span:hover { color: var(--ink); }
+  .tglgrp span.on { background: var(--ink); color: #fff; }
+  .pill-kpis { display: flex; gap: 10px; flex-wrap: wrap; margin: 2px 0 12px; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 7px 20px; background: var(--bg); text-align: center; min-width: 122px; }
+  .pill span { display: block; font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--faint); letter-spacing: 0.4px; }
+  .pill b { font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pill.p-green { background: #17805B; border-color: #17805B; }
+  .pill.p-green span { color: #CDEDE0; } .pill.p-green b { color: #fff; }
+  .torn { padding: 6px 12px 2px; }
+  .torn .trow { display: flex; align-items: center; gap: 8px; padding: 3.5px 0; }
+  .torn .trow > span { width: 168px; font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--faint); flex-shrink: 0; }
+  .torn .lane { position: relative; flex: 1; height: 12px; }
+  .torn .lane em { position: absolute; top: -3px; bottom: -3px; left: 26%; width: 2px; background: #D4DAE2; }
+  .torn .lane i { position: absolute; top: 0; height: 12px; border-radius: 3px; }
+  .torn .trow b { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  .rhythm-scroll { overflow-x: auto; }
+  .rgrid { display: grid; grid-template-columns: 104px repeat(8, minmax(102px, 1fr)); gap: 6px; min-width: 940px; padding: 12px 14px 6px; }
+  .rgrid .dh { font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.5px; color: var(--ink); text-align: center; background: var(--chip); border-radius: 6px; padding: 4px; align-self: stretch; }
+  .rgrid .role { font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; color: var(--muted); align-self: center; letter-spacing: 0.4px; text-transform: uppercase; }
+  .rgrid .rc { font-size: 9.8px; line-height: 1.4; border: 1px solid var(--line); border-left: 3px solid var(--blue); background: #fff; border-radius: 6px; padding: 4px 7px; color: #3D4653; }
+  .rgrid .rc.ctl { border-left-color: var(--scPY); } .rgrid .rc.fin { border-left-color: var(--scRFC); }
+  .rgrid .rc.fpa { border-left-color: #2E5FE6; } .rgrid .rc.tre { border-left-color: #8A6FD1; }
+  .rgrid .rc.lead { border-left-color: #0E7C5B; background: var(--green-bg); }
+  .role-leg { font-size: 10.5px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; padding: 4px 14px 12px; }
+  .role-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+  .c-py { background: var(--scPY); } .c-plan { background: var(--scPLAN); }
+  .c-rfc { background: var(--scRFC); } .c-act { background: var(--scACT); }
+  .trend { display: flex; align-items: flex-end; gap: 10px; height: 110px; padding: 12px 12px 4px; }
+  .trend .mgrp { flex: 1; display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+  .trend .mgrp i { flex: 1; border-radius: 2px 2px 0 0; display: block; }
+  .trend-x { display: flex; gap: 10px; padding: 0 12px 10px; }
+  .trend-x span { flex: 1; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--faint); }
+  .wf { display: flex; align-items: flex-end; gap: 6px; height: 96px; padding: 12px 12px 4px; }
+  .wf .col { flex: 1; position: relative; height: 100%; }
+  .wf .col i { position: absolute; left: 0; right: 0; border-radius: 3px; }
+  .wf .up { background: #2E9E77; } .wf .down { background: #D4695A; } .wf .base { background: var(--ink); } .wf .tot { background: #14121F; }
+  .wf-x { display: flex; gap: 6px; padding: 0 12px 8px; }
+  .wf-x span { flex: 1; text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 8.5px; color: var(--faint); }
+  .checklist { padding: 10px 12px; }
+  .checklist .fr b { font-weight: 600; color: var(--ink); }
+  .runsteps { padding: 10px 12px; font-size: 11.5px; color: #3D4B5C; }
+  .runsteps div { display: flex; gap: 9px; padding: 4px 0; align-items: baseline; }
+  .runsteps em { font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 9.5px; font-weight: 600; color: #fff; background: var(--blue); border-radius: 999px; min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .fte { display: flex; align-items: flex-end; gap: 4px; height: 84px; padding: 12px 12px 2px; }
+  .fte .col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; gap: 1px; }
+  .fte .col i { display: block; border-radius: 2px; }
+  .fte .pc { background: #2E5FE6; } .fte .cc { background: #C3CDD9; }
+  .svgline { width: 100%; height: auto; display: block; padding: 6px 12px 0; }
+  /* METHOD */
+  .method { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .stage { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px 20px; transition: transform .3s var(--spring), box-shadow .3s ease; }
+  .stage:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(11,31,51,.09); }
+  .stage .num { position: absolute; top: -14px; left: 18px; background: var(--ink); color: #fff; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 999px; letter-spacing: 1px; }
+  .stage svg { width: 34px; height: 34px; margin: 6px 0 10px; stroke: var(--blue); }
+  .stage h3 { margin-bottom: 3px; }
+  .stage .aud { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--green); font-weight: 600; letter-spacing: .4px; margin-bottom: 6px; }
+  .stage p { font-size: 13px; color: var(--muted); }
+  .stage::after { display: none; }
+  .stage:last-child::after { content: ""; }
+  @keyframes nudge { 0%,100% { transform: translateX(0); opacity: 0.45; } 50% { transform: translateX(7px); opacity: 1; } }
+  /* HORIZON */
+  .future-band { background: linear-gradient(165deg, #15223D 0%, #0A2440 70%); color: #F3F6F9; }
+  .future-band .kicker { color: #A493E8; }
+  .future-band .lbl { color: #A9BBCB; }
+  .fcard { background: rgba(243,246,249,0.05); border: 1px solid rgba(243,246,249,0.12); border-radius: var(--radius); padding: 24px; transition: transform .3s var(--spring), border-color .3s ease; }
+  .fcard:hover { transform: translateY(-4px); border-color: rgba(164,147,232,.45); }
+  .fcard h3 { color: #fff; margin-bottom: 8px; }
+  .fcard .yr { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; color: #63C7A9; }
+  .fcard p { font-size: 13.5px; color: #A9BBCB; }
+  .fcard .chip { background: rgba(243,246,249,0.08); color: #C3D0DC; }
+  /* TIMELINE */
+  .tl { border-left: 2px solid var(--line); margin-left: 6px; padding-left: 26px; display: flex; flex-direction: column; gap: 26px; }
+  .tl-item { position: relative; }
+  .tl-item::before { content: ""; position: absolute; left: -33px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px var(--blue); }
+  .tl-item .when { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--faint); letter-spacing: .4px; }
+  .tl-item h3 { font-size: 15.5px; margin: 2px 0; }
+  .tl-item .co { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+  .tl-item p { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 66ch; }
+  .quote { border-left: 3px solid var(--green); padding: 4px 0 4px 18px; margin-top: 30px; }
+  .quote p { font-family: "Inter", serif; font-size: 16px; font-style: italic; color: #3D4B5C; }
+  .quote span { font-size: 13px; color: var(--muted); }
+  .contact-band { background: linear-gradient(165deg, #15223D 0%, #0C2B4E 100%); color: #F3F6F9; text-align: center; padding: 84px 0; }
+  .contact-band .kicker { color: #63C7A9; }
+  .contact-band .lbl { color: #A9BBCB; margin-left: auto; margin-right: auto; }
+  .contact-band .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .li-wrap { display: flex; justify-content: center; margin-top: 34px; }
+  .li-card { background: #fff; border-radius: 14px; padding: 12px 14px 8px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .li-static { display: block; background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.32); margin-bottom: 14px; transition: transform .25s var(--spring), box-shadow .25s ease; }
+  .li-static:hover { transform: translateY(-3px); box-shadow: 0 26px 60px rgba(0,0,0,.42); }
+  .li-static .li-top { display: flex; align-items: center; gap: 12px; }
+  .li-static .li-in { width: 40px; height: 40px; border-radius: 8px; background: #0A66C2; color: #fff; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .li-static b { display: block; font-size: 15px; color: var(--ink); letter-spacing: -.2px; }
+  .li-static .li-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .li-static .li-cta { margin-top: 12px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600; letter-spacing: .4px; color: #0A66C2; border-top: 1px solid var(--line); padding-top: 10px; }
+  /* PLAIN TERMS */
+  .askb { font-family: "Inter", sans-serif; font-weight: 600; font-style: italic; font-size: 16.5px; color: var(--ink); background: var(--chip); border-radius: 14px 14px 14px 4px; padding: 10px 16px; display: inline-block; margin-bottom: 14px; }
+  .plain-tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
+  /* CONTACT FORM */
+  .contact-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; text-align: left; margin-top: 36px; }
+  .cform-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: var(--ink); }
+  .cform { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cform .full { grid-column: 1 / -1; }
+  .cform label { font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; letter-spacing: .9px; color: var(--muted); display: block; margin-bottom: 5px; }
+  .cform input, .cform select, .cform textarea { width: 100%; font-family: "Inter", sans-serif; font-size: 13.5px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; outline: none; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+  .cform input:focus, .cform select:focus, .cform textarea:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(46,95,230,.13); }
+  .cform textarea { min-height: 96px; resize: vertical; }
+  .cform button { grid-column: 1 / -1; cursor: pointer; font-family: "Inter", sans-serif; }
+  .side-line { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: .5px; color: #A9BBCB; padding: 7px 0; border-bottom: 1px solid rgba(243,246,249,.1); display: flex; justify-content: space-between; gap: 10px; text-align: left; }
+  .side-line a { color: #7DD3FC; }
+  /* SKILL LIBRARY */
+  .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 12px; }
+  .skill { display: flex; align-items: baseline; gap: 9px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; background: #fff; transition: transform .22s var(--spring), box-shadow .22s ease; }
+  .skill:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(11,31,51,.08); }
+  .skill code { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; color: var(--green-deep); background: var(--green-bg); border-radius: 5px; padding: 1px 7px; flex-shrink: 0; }
+  .skill span { font-size: 11px; color: var(--muted); }
+  .metric-chip { display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: .3px; color: #2450C4; background: var(--blue-bg); border-radius: 6px; padding: 3px 9px; margin: 2px 3px 2px 0; cursor: help; }
+  /* FINE PRINT / LEGAL RECORD */
+  .lrec { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+  .lrec details { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .lrec summary { list-style: none; cursor: pointer; padding: 15px 20px; display: flex; align-items: baseline; gap: 12px; font-weight: 600; font-size: 13.5px; transition: background .2s ease; }
+  .lrec summary::-webkit-details-marker { display: none; }
+  .lrec summary:hover { background: var(--bg); }
+  .lrec summary .sig { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--faint); flex-shrink: 0; width: 34px; }
+  .lrec summary .chev { margin-left: auto; color: var(--faint); font-size: 15px; transition: transform .3s var(--spring); }
+  .lrec details[open] summary .chev { transform: rotate(90deg); }
+  .lrec .lbody { padding: 2px 20px 18px 66px; font-size: 12.5px; color: #3D4B5C; }
+  .lrec .lbody p { margin: 0 0 8px; } .lrec .lbody p:last-child { margin: 0; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0; font-size: 12px; color: var(--faint); }
+  @media (max-width: 880px) { .hero, .rl-grid, .qrow, .contact-grid, .cform { grid-template-columns: 1fr; } .nav-links .hide-m { display: none; } .stage::after { content: ""; } .lrec .lbody { padding-left: 20px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+  body{background:var(--card)}
+  .sh-hdr{position:sticky;top:0;z-index:60;background:rgba(248,248,246,.9);backdrop-filter:blur(10px);border-bottom:1px solid #DCDFE3}
+  .sh-nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .sh-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#15181D}
+  .sh-brand i{font-style:normal;width:32px;height:32px;border-radius:9px;background:#1B2A4A;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+  .sh-brand b{font-weight:600;font-size:15px}
+  .sh-links{display:flex;align-items:center;gap:24px}
+  .sh-links a{color:#5D646D;text-decoration:none;font-size:14px;font-weight:500}
+  .sh-links a:hover{color:#15181D}
+  .sh-links a.sh-cta{background:#1B2A4A;color:#fff;padding:8px 16px;border-radius:999px;font-weight:600}
+  .sh-intro{background:#F8F8F6;padding:64px 0 54px;border-bottom:1px solid #DCDFE3}
+  .sh-intro .lab{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:2.2px;color:#2F4672}
+  .sh-intro h1{font-size:clamp(34px,4.6vw,54px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#15181D;margin:12px 0 12px}
+  .sh-intro p{font-size:17px;color:#5D646D;max-width:62ch}
+  .sh-jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .sh-jump a{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid #DCDFE3;border-radius:14px;padding:12px 16px;min-width:200px;transition:transform .2s,box-shadow .2s}
+  .sh-jump a:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(27,42,74,.1)}
+  .sh-jump b{font-size:14.5px;color:#15181D;font-weight:600}
+  .sh-jump span{font-size:12.5px;color:#8B929A}
+  .sh-foot{background:#1B2A4A;color:#8FA2BC;font-size:12.5px;padding:22px 0}
+  .sh-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .sh-foot a{color:#C8D2E0}
+  @media (max-width:420px){.sh-brand b{display:none}}
+  @media (max-width:880px){.sh-links{gap:14px}.sh-links a,.sh-brand b{white-space:nowrap}.sh-links a:not(.sh-cta):not(.sh-home){display:none}.sh-jump a{min-width:0;flex:1 1 45%}}
+</style>
+</head>
+<body>
+<header class="sh-hdr"><div class="wrap sh-nav">
+  <a class="sh-brand" href="index.html"><i>KH</i><b>Kareem Hesham</b></a>
+  <nav class="sh-links"><a class="sh-home" href="showroom.html">← Showroom</a><a href="index.html">Home</a><a href="#suite">The suite</a><a href="#platform">Monthly rhythm</a><a href="#fineprint">Fine print</a><a class="sh-cta" href="index.html#contact">Get in touch</a></nav>
+</div></header>
+<div class="sh-intro" id="top"><div class="wrap">
+  <div class="lab">MODULE LIBRARY · ILLUSTRATIVE DATA</div>
+  <h1>Every module, in detail.</h1>
+  <p>Replicas of finance systems I designed and ran in production, rebuilt on illustrative numbers. Switch tabs, change views and open the modules to see how each one works. No client or employer data appears here.</p>
+  <div class="sh-jump">
+    <a href="#suite"><b>Close and control</b><span>Controllership · Tier 1</span></a>
+    <a href="#suite"><b>Plan and perform</b><span>FP&amp;A · Tier 2</span></a>
+    <a href="#suite"><b>Board and investor</b><span>Governance · Tier 3</span></a>
+    <a href="#platform"><b>The monthly rhythm</b><span>Executive pack, receivables, 13-week cash</span></a>
+  </div>
+</div></div>
+
+<section id="suite" class="alt" style="border-top:1px solid var(--line);">
+  <div class="wrap">
+    <span class="kicker reveal" style="color:var(--blue);">01 · The suite</span>
+    <h2 class="reveal">A complete finance operating system — three grades of service.</h2>
+    <p class="lbl reveal"><b style="color:var(--ink);">Controller-grade</b> close and control, <b style="color:var(--ink);">CFO-grade</b> planning and performance, <b style="color:var(--ink);">Governance-grade</b> board and investor reporting. Every module below is a system I designed, built and ran in production inside multinationals — rebuilt here with illustrative data. Each tier has its own colour, so you always know whose desk you're standing at.</p>
+
+    <div class="startpath reveal">
+      <div class="s s1"><i>1</i><b>Fix the close</b><span>A defensible three-day close, first.</span></div>
+      <div class="s s2"><i>2</i><b>Lock the forecast</b><span>Baseline, reforecast, driver-based plan.</span></div>
+      <div class="s s3"><i>3</i><b>Install the review rhythm</b><span>The monthly pack that ends in decisions.</span></div>
+      <div class="s s4"><i>4</i><b>Add board &amp; investor reporting</b><span>Governance-grade packs, governed KPIs.</span></div>
+      <div class="s s5 later"><i>5</i><b>Add capital &amp; market intelligence</b><span>Investment and risk analytics — when ready.</span></div>
+    </div>
+    <p class="lbl reveal" style="margin:-6px 0 40px;"><b style="color:var(--ink);">Not sure where you sit?</b> Most engagements start at step 1 or 2 — one call scopes it. Typical first deployment: 2–6 weeks, depending on entity count and data readiness.</p>
+  </div>
+
+  <!-- ── TIER 1 · GREEN LEDGER WINDOW ── -->
+  <div class="tierband tb1">
+    <div class="wrap">
+      <div class="tier-head reveal">
+        <span class="tier-badge">TIER 1 · CONTROLLER-GRADE</span>
+        <h3>Close &amp; control</h3>
+      </div>
+      <p class="tier-sub reveal">CPA-standard controllership: close orchestration, balance sheet substantiation, consolidation, intercompany, statutory &amp; group filings, calculation engines — six modules plus the control-evidence layer auditors ask for.</p>
+      <div class="tier-body">
+      <div class="grid">
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Financial close orchestrator</h3>
+        <p class="hook">A three-day close that runs itself — and reminds the laggards.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Close tasks tracked in memory and group chat; the accrual gets forgotten every other month.</div>
+          <div class="a"><span class="tag">AFTER</span>A task-level close calendar with owners, dependencies and a ledger-lock sequence — month-end on rails, quarter-end layered on top.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="xls-head" style="background:var(--ink);">Close calendar — month-end <i>T+3 CADENCE · AUTO-REMINDERS</i></div>
+          <div class="xls"><table>
+            <tbody><tr><th>Workstream</th><th>D−2</th><th>D−1</th><th>D1</th><th>D2</th><th>D3</th></tr>
+            <tr><td>Subledger locks — AP · billing</td><td class="c-done">✓</td><td class="c-done">✓</td><td></td><td></td><td></td></tr>
+            <tr><td>Accruals &amp; provisions</td><td></td><td class="c-done">✓</td><td class="c-done">✓</td><td></td><td></td></tr>
+            <tr><td>Intercompany &amp; recharges</td><td></td><td></td><td class="c-done">✓</td><td class="c-now">●</td><td></td></tr>
+            <tr><td>Trial balance review</td><td></td><td></td><td></td><td class="c-now">●</td><td class="c-next">○</td></tr>
+            <tr><td>Group submission — ledger lock</td><td></td><td></td><td></td><td></td><td class="c-next">○</td></tr>
+          </tbody></table></div>
+          <div class="phases"><b>QUARTER-END LAYER</b><span>Soft close</span><em>→</em><span>Interco confirmations</span><em>→</em><span>Netting</span><em>→</em><span>Provisions &amp; ECL</span><em>→</em><span>TB pre-submission</span><em>→</em><span>Group pack</span><em>→</em><span>Flux review</span></div>
+          <div class="snap-cap">✓ done · ● in progress · ○ scheduled — reminders auto-sent to task owners · full month-by-role matrix in the showroom below</div>
+        </div>
+        <span class="tool t-xl">EXCEL</span><span class="tool t-ol">OUTLOOK</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Balance sheet assurance</h3>
+        <p class="hook">Every balance substantiated. Every exception owned. Audit, welcomed.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Reconciliations in inconsistent formats; findings buried in tabs nobody reopens.</div>
+          <div class="a"><span class="tag">AFTER</span>A substantiation template per account class with SOX-aligned analysis states and an automated exceptions report to the controller.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="xls-head">Substantiation — period close <i>AUTO-EXCEPTIONS ✓</i></div>
+          <div class="xls"><table>
+            <tbody><tr><th>Account class</th><th>GL</th><th>Support</th><th>Δ</th><th>State</th></tr>
+            <tr><td>Trade receivables</td><td>4,120,300</td><td>4,120,300</td><td>0</td><td><span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+            <tr><td>Accrued liabilities</td><td>812,450</td><td>798,210</td><td>14,240</td><td><span class="stat s-due">EXCEPTION</span></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap">template library covers ten account classes — receivables, payables, accruals, prepayments, fixed assets, intangibles, leases, equity and more. Open the workbook below.</div>
+        </div>
+        <span class="tool t-xl">EXCEL</span><span class="tool t-vba">VBA</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Consolidation workbench</h3>
+        <p class="hook">Many entities. Many currencies. One clean group view.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Group reporting means three weeks of copy-paste and a prayer over eliminations.</div>
+          <div class="a"><span class="tag">AFTER</span>Entity trial balances flow through mapping, currency translation and elimination logic in Power Query — group statements assemble themselves.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="flowsnap"><span>Entity A</span><span>Entity B</span><span>Entity C</span><em>→</em><span class="ctrl">Map to group CoA</span><em>→</em><span class="ctrl">FX translate — closing / average rates</span><em>→</em><span class="ctrl">Eliminate interco + interco FX</span><em>→</em><span class="ctrl">CTA → equity</span><em>→</em><span>Group TB</span></div>
+          <div class="snap-cap">multi-entity consolidation flow — P&amp;L at average rates, balance sheet at closing rates, translation difference parked in the CTA reserve, intercompany FX mismatches eliminated with a tracked plug · Excel + Power Query</div>
+        </div>
+        <span class="tool t-pq">POWER QUERY</span><span class="tool t-xl">EXCEL</span><span class="tool t-os">CPM READY</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Intercompany &amp; netting desk</h3>
+        <p class="hook">Cross-charges billed, matched and settled — before they become disputes.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Intercompany balances drift for quarters; settlement is an archaeology project.</div>
+          <div class="a"><span class="tag">AFTER</span>An arrangement register, monthly cross-charge billing discipline, and quarter-end netting cycles that clear positions in one exercise.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="formsnap">
+            <div class="fr"><span>Arrangement register — service &amp; cost-plus</span><span class="stat s-ok">CURRENT</span></div>
+            <div class="fr"><span>Monthly cross-charges — billed out</span><span class="stat s-ok">DONE</span></div>
+            <div class="fr"><span>Quarter-end netting — positions cleared</span><span class="stat s-ok">SETTLED</span></div>
+            <div class="fr"><span>Mismatch follow-ups</span><span class="stat s-due">2 OPEN</span></div>
+          </div>
+          <div class="snap-cap">governance concept · illustrative</div>
+        </div>
+        <span class="chip">Transfer pricing aligned</span><span class="chip">FX &amp; WHT treated</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Statutory, tax &amp; group filings</h3>
+        <p class="hook">From one entity to an MNC group: three jurisdictions, two years, zero penalties.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Deadlines on sticky notes; every filing and every group pack rebuilt from scratch under pressure.</div>
+          <div class="a"><span class="tag">AFTER</span>One filing calendar spanning group reporting, statutory accounts and tax — prepared forms per jurisdiction, reviewed, filed, archived, audit-tracked.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="formsnap">
+            <div class="fr"><span>Group reporting pack — quarterly consolidation</span><span class="stat s-ok">SUBMITTED</span></div>
+            <div class="fr"><span>Statutory financial statements — annual, per entity</span><span class="stat s-ok">AUDIT-SIGNED</span></div>
+            <div class="fr"><span>Corporate income tax — annual</span><span class="stat s-ok">FILED</span></div>
+            <div class="fr"><span>Indirect &amp; withholding tax — monthly / quarterly</span><span class="stat s-ok">FILED</span></div>
+            <div class="fr"><span>Transfer pricing local file</span><span class="stat s-ok">CURRENT</span></div>
+            <div class="fr"><span>Audit deliverables tracker (PBC)</span><span class="stat s-due">92%</span></div>
+          </div>
+          <div class="snap-cap">MNC-grade filing calendar — group + statutory + tax, per entity, per jurisdiction</div>
+        </div>
+        <span class="tool t-xl">EXCEL</span><span class="chip">Multi-jurisdiction</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Calculation engines</h3>
+        <p class="hook">Payroll taxes, bonuses, allocations — parameterized, auditable, reusable.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Sensitive calculations live in fragile one-off sheets that break when rates change.</div>
+          <div class="a"><span class="tag">AFTER</span>Governed calculators with parameter tables — update the rate card, every result recomputes. Payroll tax bands, social contributions, bonus schemes, allocation waves.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="formsnap">
+            <div class="fr"><span>Gross salary</span><b>48,000</b></div>
+            <div class="fr"><span>Social contributions — rate table</span><b>(5,280)</b></div>
+            <div class="fr"><span>Progressive tax — band engine</span><b>(9,140)</b></div>
+            <div class="fr"><span><b>Net pay</b></span><b class="pos">33,580</b></div>
+          </div>
+          <div class="snap-cap">parameterized calculator concept · illustrative</div>
+        </div>
+        <span class="tool t-xl">EXCEL</span><span class="tool t-vba">VBA</span>
+      </div>
+      </div>
+
+      <div class="card reveal" style="margin-top:16px;padding:0;overflow:hidden;">
+        <div class="pbi-head" style="background:var(--green-deep);">Control evidence &amp; audit trail — the layer auditors ask for <i>SOX-ALIGNED · ILLUSTRATIVE DATA</i></div>
+        <div class="xls" style="padding:2px 0 0;"><table>
+          <tbody><tr><th>Control</th><th>Risk addressed</th><th>Owner</th><th>Freq.</th><th>Evidence</th><th>Reviewer</th><th>State</th></tr>
+          <tr><td>Bank reconciliation</td><td>Misstated cash</td><td>Controller</td><td>Monthly</td><td>Rec + statement</td><td>FD</td><td><span class="stat s-ok">PASS</span></td></tr>
+          <tr><td>Revenue cut-off</td><td>Wrong period</td><td>Rev. accountant</td><td>Monthly</td><td>Cut-off test</td><td>Controller</td><td><span class="stat s-ok">PASS</span></td></tr>
+          <tr><td>Accrual completeness</td><td>Understated cost</td><td>GL accountant</td><td>Monthly</td><td>Accrual log</td><td>FD</td><td><span class="stat s-due">EXCEPTION</span></td></tr>
+          <tr><td>Access &amp; segregation of duties</td><td>Override / fraud</td><td>IT + Finance</td><td>Quarterly</td><td>Access review</td><td>Controller</td><td><span class="stat s-ok">PASS</span></td></tr>
+        </tbody></table></div>
+        <div class="formsnap" style="border-top:1px dashed var(--line);">
+          <div class="fr"><span>PBC / audit-request tracker — every item owned &amp; dated</span><span class="stat s-due">92% · 3 OPEN</span></div>
+          <div class="fr"><span>Approval log — who signed what, and when</span><span class="stat s-ok">COMPLETE</span></div>
+          <div class="fr"><span>Data lineage — figure → source → system</span><span class="stat s-ok">TRACED</span></div>
+          <div class="fr"><span>Change-control log — every model version</span><span class="stat s-ok">VERSIONED</span></div>
+          <div class="fr"><span>Exception ageing — open items by days outstanding</span><span class="stat s-due">2 &gt; 30d</span></div>
+        </div>
+        <div class="snap-cap">the CPA question isn't "does it look good?" — it's <b>"can I evidence this?"</b> Control matrix, PBC tracker, approvals, lineage and change log make every number defensible on audit.</div>
+      </div>
+
+      <div class="card reveal" style="margin-top:16px;padding:0;overflow:hidden;">
+        <div class="xls-head" style="font-size:12.5px;">Substantiation workbook — interactive preview <i>GENERIC REBUILD · ILLUSTRATIVE DATA</i></div>
+        <div class="xls-tabs" style="padding-top:12px;">
+          <span class="off" data-t="wb1">Methodology</span>
+          <span class="off" data-t="wb2">Exceptions summary</span>
+          <span data-t="wb3">Receivables substantiation</span>
+        </div>
+        <div class="wb-pane" id="wb1">
+          <div style="padding:14px 16px;font-size:12.5px;color:#3D4B5C;">
+            <p style="font-size:12.5px;margin-bottom:8px;"><b>Analysis states</b> — every reconciling item is classified:</p>
+            <p style="font-size:12.5px;"><span class="stat s-ok">SUBSTANTIATED</span> supported, zero difference &nbsp; <span class="stat s-due">EXCEPTION</span> difference identified — owner and due date assigned &nbsp; <span class="stat" style="background:#EEF2F6;color:#5B6572;">UNRESOLVED</span> escalates with age</p>
+            <p style="font-size:12.5px;margin:12px 0 6px;"><b>Review cadence by materiality</b></p>
+            <div class="xls"><table>
+              <tbody><tr><th>Balance</th><th>Frequency</th></tr>
+              <tr><td>High materiality</td><td>Monthly</td></tr>
+              <tr><td>Medium</td><td>Quarterly</td></tr>
+              <tr><td>Low</td><td>Semi-annual</td></tr>
+            </tbody></table></div>
+            <p style="font-size:12.5px;margin:12px 0 6px;"><b>Sign-off chain</b></p>
+            <div class="flowsnap" style="padding:2px 0 6px;"><span>Preparer</span><em>→</em><span class="ctrl">Reviewer</span><em>→</em><span class="ctrl">Approver</span><em>→</em><span>Archive</span></div>
+          </div>
+        </div>
+        <div class="wb-pane" id="wb2">
+          <div class="xls"><table>
+            <tbody><tr><th>Account class</th><th>Δ</th><th>State</th></tr>
+            <tr><td>Trade receivables</td><td>0</td><td><span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+            <tr><td>Trade payables</td><td>0</td><td><span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+            <tr><td>Accrued liabilities</td><td>14,240</td><td><span class="stat s-due">EXCEPTION</span></td></tr>
+            <tr><td>Prepayments</td><td>0</td><td><span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+            <tr><td>Fixed assets</td><td>0</td><td><span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+            <tr><td><b>Exceptions to controller</b></td><td><b>1 · 14,240</b></td><td><span class="stat s-due">AUTO-REPORT</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="wb-pane on" id="wb3">
+          <div style="padding:10px 16px 0;font-size:11.5px;color:var(--muted);">Control account <b style="color:var(--ink);">1010-XXXX — Trade receivables</b> · Entity A · Period close</div>
+          <div class="xls" style="padding:8px 0 0;"><table>
+            <tbody><tr><th>Line</th><th>Amount</th></tr>
+            <tr><td>General ledger balance</td><td>4,120,300</td></tr>
+            <tr><td>Open invoices — current</td><td>3,385,300</td></tr>
+            <tr><td>Open invoices — 31–90d</td><td>640,000</td></tr>
+            <tr><td>Open invoices — 90+ (legal)</td><td>95,000</td></tr>
+            <tr><td><b>Supporting detail total</b></td><td><b>4,120,300</b></td></tr>
+            <tr><td>Difference</td><td><b>0</b> &nbsp;<span class="stat s-ok">SUBSTANTIATED</span></td></tr>
+          </tbody></table></div>
+          <div style="padding:10px 16px;font-size:12px;color:#3D4B5C;"><b>Commentary:</b> Balance supported by open-invoice listing; 90+ exposure under legal follow-up, provision assessed under expected-credit-loss policy.</div>
+          <div style="padding:0 16px 14px;font-size:11.5px;color:var(--muted);">Preparer <span class="ok">✓</span> · Reviewer <span class="stat s-due">PENDING</span> · Approver ○</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TIER 2 · BLUE PLANNING WINDOW ── -->
+  <div class="tierband tb2">
+    <div class="wrap">
+      <div class="tier-head reveal">
+        <span class="tier-badge">TIER 2 · CFO-GRADE</span>
+        <h3>Plan, perform &amp; decide</h3>
+      </div>
+      <p class="tier-sub reveal">FP&amp;A to the AFP standard: executive performance pack, working capital command, direct-method liquidity, risk &amp; resilience analytics — four modules plus the planning-governance layer, all test-drivable in the showroom.</p>
+      <div class="tier-body">
+      <div class="grid">
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Board performance suite</h3>
+        <p class="hook">Your board reads it in nine minutes. Then they decide.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Plans live in twenty workbooks; nobody trusts the version on screen.</div>
+          <div class="a"><span class="tag">AFTER</span>One governed model — plan, reforecast and actuals side by side, variance-explained, RAG-statused, action-owned.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div style="display:flex;gap:5px;padding:9px 10px 7px;"><span class="chip" style="background:var(--ink);color:#fff;">Actuals</span><span class="chip">Plan · locked</span><span class="chip">Reforecast</span></div>
+          <div class="xls"><table>
+            <tbody><tr><th>P&amp;L</th><th>Plan</th><th>Actual</th><th>Δ%</th></tr>
+            <tr><td>Revenue</td><td>12.0M</td><td>12.4M</td><td class="pos">+3.4%</td></tr>
+            <tr><td>Operating costs</td><td>(7.1M)</td><td>(6.9M)</td><td class="pos">+2.8%</td></tr>
+            <tr><td>EBITDA</td><td>4.9M</td><td>5.5M</td><td class="pos">+12.2%</td></tr>
+          </tbody></table></div>
+          <div class="snap-cap">executive review concept · illustrative data</div>
+        </div>
+        <span class="tool t-pbi">POWER BI</span><span class="tool t-pq">POWER QUERY</span><span class="tool t-dax">DAX</span>
+        <p style="margin-top:10px;"><a href="#platform" style="font-size:12.5px;font-weight:600;">Test-drive it in the showroom ↓</a></p>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Working capital command center</h3>
+        <p class="hook">Cash is a decision. Make it daily — on both sides of the ledger.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Collections chased from static exports; supplier runs decided by whoever shouts loudest; provisions a year-end surprise.</div>
+          <div class="a"><span class="tag">AFTER</span>Receivables and payables on one screen: ageing, collection priorities, payment-run scheduling, expected-credit-loss provisioning under IFRS 9.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="agebars">
+            <div class="row"><span>AR 0–30</span><i style="width:78%"></i><b>1.84M</b></div>
+            <div class="row warn"><span>AR 90+</span><i style="width:12%"></i><b>305K</b></div>
+            <div class="row"><span>AP due</span><i style="width:52%;background:#8A6FD1"></i><b>1.21M</b></div>
+            <div class="row"><span>Net WC</span><i style="width:34%;background:#12A5BC"></i><b>+880K</b></div>
+          </div>
+          <div class="snap-cap">receivables + payables + provisions · illustrative data</div>
+        </div>
+        <span class="tool t-pbi">POWER BI</span><span class="tool t-ns">ERP FEEDS</span>
+        <p style="margin-top:10px;"><a href="#platform" style="font-size:12.5px;font-weight:600;">Test-drive it in the showroom ↓</a></p>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Liquidity &amp; cash command</h3>
+        <p class="hook">Thirteen weeks of visibility. Zero heroics.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>The cash forecast is rebuilt by hand every month, and the assumptions live in one person's head.</div>
+          <div class="a"><span class="tag">AFTER</span>A direct-method liquidity engine: receivables runoff by ageing profile, disbursement scheduling, plan-to-cash conversion — assumptions in a governed rules workbook.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="pq">
+            <b>REFRESH PIPELINE</b>
+            <div>Source — trial balance · receivables · plan</div>
+            <div>Classify — cash-flow tagging on the ledger</div>
+            <div>Model — runoff × collection profiles</div>
+            <div class="on">Output — 13-week direct liquidity view ✓</div>
+          </div>
+          <div class="snap-cap">one-click refresh · assumptions editable in Excel</div>
+        </div>
+        <span class="tool t-pq">POWER QUERY</span><span class="tool t-dax">DAX</span><span class="tool t-xl">EXCEL</span>
+        <p style="margin-top:10px;"><a href="#platform" style="font-size:12.5px;font-weight:600;">Test-drive it in the showroom ↓</a></p>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy" style="background:var(--blue-bg);color:var(--blue);">✓ ADVISORY</span>
+        <h3>Risk &amp; resilience analytics</h3>
+        <p class="hook">Know your industry's failure modes before they know you.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Market shocks arrive as surprises; the plan has one scenario and it's optimistic.</div>
+          <div class="a"><span class="tag">AFTER</span>An operating-system model of your sector: failure-mode research, early-warning indicators, market-linked stress scenarios — AI-assisted, human-judged.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="formsnap">
+            <div class="fr"><span>FX devaluation stress — revenue &amp; cost pass-through</span><span class="stat s-due">WATCH</span></div>
+            <div class="fr"><span>Demand contraction — sector leading indicators</span><span class="stat s-ok">STABLE</span></div>
+            <div class="fr"><span>Counterparty concentration — top-5 exposure</span><span class="stat s-red">ACT</span></div>
+          </div>
+          <div class="snap-cap">failure-mode radar concept · illustrative</div>
+        </div>
+        <span class="tool t-ai">AI-ASSISTED</span><span class="tool t-dax">PYTHON</span><span class="chip">Economic research</span>
+      </div>
+      </div>
+
+      <div class="card reveal" style="margin-top:16px;padding:0;overflow:hidden;">
+        <div class="pbi-head" style="background:#1A3C8F;">Planning governance — the operating model behind the forecast <i>AFP-STANDARD · ILLUSTRATIVE</i></div>
+        <div class="rl-grid" style="padding:14px 16px;gap:22px;">
+          <div>
+            <b style="font-size:12px;color:var(--ink);">Driver tree — how revenue is actually built</b>
+            <div class="dtree">
+              <div class="lvl"><span class="node root">Revenue</span></div>
+              <div class="lvl ind"><span class="op">=</span><span class="node">Active clients</span><span class="op">×</span><span class="node">Average fee</span></div>
+              <div class="lvl ind"><span class="op">↳</span><span class="node">Pipeline</span><span class="op">·</span><span class="node">Win rate</span><span class="op">·</span><span class="node">Churn</span></div>
+            </div>
+            <p style="font-size:11px;color:var(--muted);margin-top:8px;">Every plan line traces to a driver, not a typed number — so a review can challenge the <i>assumption</i>, not the total.</p>
+          </div>
+          <div>
+            <b style="font-size:12px;color:var(--ink);">Governance controls</b>
+            <div class="formsnap" style="padding:6px 0 0;">
+              <div class="fr"><span>Assumption register — owned &amp; dated</span><span class="stat s-ok">GOVERNED</span></div>
+              <div class="fr"><span>Forecast accuracy vs actuals — tracked</span><span class="stat s-ok">±4%</span></div>
+              <div class="fr"><span>Model QA checklist — run before publish</span><span class="stat s-ok">PASSED</span></div>
+              <div class="fr"><span>Version control — every baseline locked</span><span class="stat s-ok">LOCKED</span></div>
+              <div class="fr"><span>Scenario library — reusable, comparable</span><span class="stat s-ok">6 SAVED</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="phases" style="border-top:1px dashed var(--line);"><b>PLANNING CALENDAR</b><span>Annual budget</span><em>→</em><span>Reforecast 3+9</span><em>→</em><span>6+6</span><em>→</em><span>9+3</span><em>→</em><span>Rolling monthly</span><em>→</em><span>Budget-owner submissions</span></div>
+        <div class="snap-cap">not just dashboards — the full planning cycle: budget calendar, budget-owner submission workflow, assumption governance, forecast-accuracy tracking, model QA and version control</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TIER 3 · DARK CAPITAL WINDOW ── -->
+  <div class="tierband tb3">
+    <div class="wrap">
+      <div class="tier-head reveal">
+        <span class="tier-badge">TIER 3 · GOVERNANCE-GRADE</span>
+        <h3>Board, shareholder &amp; investor</h3>
+      </div>
+      <p class="tier-sub reveal">Fiduciary-standard reporting: the standing board book, investor packs on governed KPI definitions, capital intelligence, and enablement so the whole table reads the same numbers.</p>
+      <div class="tier-body">
+      <div class="grid">
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Board &amp; shareholder review pack</h3>
+        <p class="hook">The board book that compiles itself. Governance without the scramble.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Board packs assembled in all-nighters; last quarter's resolutions and actions quietly vanish.</div>
+          <div class="a"><span class="tag">AFTER</span>A standing board book — performance, liquidity, risk register, covenant status, resolutions &amp; actions tracker — versioned every cycle, minuted once.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="formsnap">
+            <div class="fr"><span>Q2 board book — six sections</span><span class="stat s-ok">COMPILED</span></div>
+            <div class="fr"><span>Resolutions &amp; actions — 9 closed</span><span class="stat s-due">2 OPEN</span></div>
+            <div class="fr"><span>Covenant compliance — net debt / EBITDA 1.8× vs ≤ 3.0×</span><span class="stat s-ok">PASS</span></div>
+            <div class="fr"><span>Governance calendar — AGM · audit committee</span><span class="stat s-ok">ON TRACK</span></div>
+          </div>
+          <div class="snap-cap">BOD &amp; audit-committee ready · every action owned, every covenant evidenced</div>
+        </div>
+        <span class="tool t-pbi">POWER BI</span><span class="chip">BOD · Audit committee</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Investor reporting</h3>
+        <p class="hook">Numbers investors can wire money against.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Ad-hoc updates with shifting KPI definitions; credibility leaks a little every quarter.</div>
+          <div class="a"><span class="tag">AFTER</span>A monthly investor pack on governed KPI definitions — performance, cash runway, covenant certificates — the same number for every audience, every time.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="xls"><table>
+            <tbody><tr><th>KPI — governed definition</th><th>Value</th><th>Signal</th></tr>
+            <tr><td>Revenue growth vs plan</td><td class="pos">+3.4%</td><td><span class="stat s-ok">AHEAD</span></td></tr>
+            <tr><td>EBITDA margin</td><td>44.4%</td><td><span class="stat s-ok">STABLE</span></td></tr>
+            <tr><td>Net debt / EBITDA</td><td>1.8×</td><td><span class="stat s-ok">WITHIN</span></td></tr>
+            <tr><td>Cash runway</td><td>13 weeks</td><td><span class="stat s-ok">✓</span></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap">shareholder-ready · covenant certificates on request · illustrative data</div>
+        </div>
+        <span class="tool t-pbi">POWER BI</span><span class="chip">Shareholder-grade</span>
+      </div>
+
+      <div class="card reveal">
+        <span class="badge-deploy">✓ DEPLOY-READY</span>
+        <h3>Finance academy</h3>
+        <p class="hook">Budget owners who understand budgets. Imagine the review meetings.</p>
+        <div class="ba">
+          <div class="b"><span class="tag">BEFORE</span>Non-finance managers submit numbers they can't defend; finance translates all month.</div>
+          <div class="a"><span class="tag">AFTER</span>Workshops for budget owners on budgeting, forecasting and reading their own P&amp;L — plus administrator playbooks and runbooks so your team owns every system I build.</div>
+        </div>
+        <div class="snap" aria-hidden="true">
+          <div class="slides">
+            <div><b></b><i></i><i></i><i></i>Budget-owner workshop</div>
+            <div><b></b><i></i><i></i><i></i>Administrator playbook</div>
+            <div><b></b><i></i><i></i><i></i>Close-cycle runbook</div>
+          </div>
+          <div class="snap-cap">enablement program · finance and non-finance tracks</div>
+        </div>
+        <span class="chip">Workshops</span><span class="chip">Playbooks</span><span class="chip">Handover</span>
+      </div>
+
+      <div class="card reveal" style="display:flex;flex-direction:column;justify-content:center;text-align:center;background:transparent;border:1.5px dashed rgba(192,138,45,.5);box-shadow:none;">
+        <h3 style="color:#fff;">Something messier?</h3>
+        <p style="font-size:13.5px;color:#A9BBCB;margin:8px 0 16px;">Custom builds start from the same architecture. Scoped in one call.</p>
+        <div><a class="btn" href="index.html#contact" style="background:#fff;border-color:#fff;color:var(--ink);">Tell me about it →</a></div>
+      </div>
+      </div>
+
+      <div class="card reveal" style="margin-top:16px;padding:0;overflow:hidden;">
+        <div class="pbi-head" style="background:var(--violet-deep);">Capital &amp; investor intelligence — the value lens <i>CFA-GRADE LENS · ILLUSTRATIVE DATA</i></div>
+        <div class="kpis5" style="margin:14px 16px 0;">
+          <div class="kpi"><span>ROIC</span><b>18.4%</b><span class="pos">&gt; WACC</span></div>
+          <div class="kpi"><span>ROCE</span><b>21.0%</b></div>
+          <div class="kpi"><span>WACC / HURDLE</span><b>11.2%</b></div>
+          <div class="kpi"><span>NET DEBT / EBITDA</span><b>1.8×</b><span>≤ 3.0× COV.</span></div>
+          <div class="kpi"><span>DEBT-CAPACITY HEADROOM</span><b>4.1M</b></div>
+        </div>
+        <div class="rl-grid" style="padding:12px 16px;gap:18px;">
+          <div>
+            <b style="font-size:12px;color:var(--ink);">Investment cases — NPV / IRR vs hurdle</b>
+            <div class="xls" style="margin-top:8px;"><table>
+              <tbody><tr><th>Case</th><th>NPV</th><th>IRR</th><th>Verdict</th></tr>
+              <tr><td>New market entry</td><td class="pos">+2.4M</td><td>24%</td><td><span class="stat s-ok">FUND</span></td></tr>
+              <tr><td>Platform upgrade</td><td class="pos">+0.9M</td><td>16%</td><td><span class="stat s-ok">FUND</span></td></tr>
+              <tr><td>Legacy line</td><td class="neg">−0.3M</td><td>7%</td><td><span class="stat s-red">HOLD</span></td></tr>
+            </tbody></table></div>
+          </div>
+          <div>
+            <b style="font-size:12px;color:var(--ink);">Valuation bridge — enterprise-value drivers</b>
+            <div class="wf" style="height:80px;margin-top:8px;" aria-hidden="true">
+              <div class="col"><i class="base" style="bottom:0;height:48%"></i></div>
+              <div class="col"><i class="up" style="bottom:48%;height:16%"></i></div>
+              <div class="col"><i class="up" style="bottom:64%;height:10%"></i></div>
+              <div class="col"><i class="down" style="bottom:66%;height:8%"></i></div>
+              <div class="col"><i class="tot" style="bottom:0;height:66%"></i></div>
+            </div>
+            <div class="wf-x"><span>Base EV</span><span>EBITDA↑</span><span>Multiple</span><span>Net debt</span><span>Equity</span></div>
+          </div>
+        </div>
+        <div class="formsnap" style="border-top:1px dashed var(--line);">
+          <div class="fr"><span>Capital-allocation memo — uses of cash ranked by return</span><span class="stat s-ok">RANKED</span></div>
+          <div class="fr"><span>Covenant forecast — headroom projected four quarters out</span><span class="stat s-ok">CLEAR</span></div>
+          <div class="fr"><span>Market &amp; sector benchmark — margin &amp; growth vs peers</span><span class="stat s-due">2ND QUARTILE</span></div>
+        </div>
+        <div class="snap-cap">the investor's question isn't "what happened" — it's <b>"is capital earning its cost?"</b> ROIC vs WACC, NPV/IRR cases, debt capacity, covenant forecast, valuation bridge and capital-allocation ranking. <i>Developing layer — advisory, not investment advice.</i></div>
+      </div>
+    </div>
+  </div>
+</div></div></div></section>
+<section id="platform">
+  <div class="wrap">
+    <span class="kicker reveal" style="color:var(--gold);">02 · The monthly rhythm, live</span>
+    <h2 class="reveal">One product. Many hands. This is how it runs each month.</h2>
+    <p class="lbl reveal">These aren't screenshots — they're faithful replicas of production systems: same page architecture, same measure logic, illustrative numbers. Controllership, business finance, FP&amp;A, treasury and leadership each play their bar, on a close calendar that conducts the whole month. Start with the rhythm below, then click through the instruments — switch tabs, flip time views.</p>
+    <div class="demo-strip reveal">
+      <span class="pulse-tag">▶ INTERACTIVE</span>
+      <span>Tabs switch pages · toggles re-slice the data live</span>
+      <span style="border-left:1px solid var(--line);padding-left:12px;"><b style="color:var(--ink);font-size:11px;">Scenario colour grammar:</b>&nbsp;
+        <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--scPY);vertical-align:-1px;"></i> prior-year actuals &nbsp;
+        <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--scPLAN);vertical-align:-1px;"></i> plan · locked &nbsp;
+        <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--scRFC);vertical-align:-1px;"></i> reforecast X+Y &nbsp;
+        <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--scACT);vertical-align:-1px;"></i> actuals</span>
+    </div>
+
+    <!-- 0 · THE OPERATING RHYTHM -->
+    <div class="card reveal" style="padding:0;overflow:hidden;">
+      <div class="pbi-head">The operating rhythm — one month, on rails <i>DERIVED FROM A LIVE MULTI-ENTITY CLOSE WORK MATRIX · GENERICIZED</i></div>
+      <div class="rhythm-scroll">
+        <div class="rgrid">
+          <div class="role"></div>
+          <div class="dh">PRE-CLOSE<br>BD −6 → −1</div><div class="dh">DAY 1</div><div class="dh">DAY 2</div><div class="dh">DAY 3</div><div class="dh">DAY 4</div><div class="dh">DAY 5</div><div class="dh">DAY 6–8</div><div class="dh">DAY 10+</div>
+
+          <div class="role">Controllership</div>
+          <div class="rc ctl">Billing &amp; AP cut-offs · standing accruals · 2nd-run accruals · AR / AP / cash reconciliations</div>
+          <div class="rc ctl">Cash &amp; payroll entries · FX revaluation · intercompany eliminations</div>
+          <div class="rc ctl">Netting · trial balance review with controller</div>
+          <div class="rc ctl">TB submitted — <b>ledger locked</b></div>
+          <div></div><div></div><div></div>
+          <div class="rc ctl">Balance sheet substantiation → sign-off · tax filings prepared</div>
+
+          <div class="role">Business finance</div>
+          <div class="rc fin">Bad-debt review kicked off (quarterly) with collections</div>
+          <div class="rc fin">Revenue &amp; CoS accruals — performance-obligation based</div>
+          <div class="rc fin">Revenue &amp; P&amp;L review with CFO</div>
+          <div></div><div></div><div></div><div></div><div></div>
+
+          <div class="role">FP&amp;A</div>
+          <div></div><div></div><div></div><div></div>
+          <div class="rc fpa">Actuals refresh — one click; the whole pack updates</div>
+          <div class="rc fpa">Variance stories drafted per workstream</div>
+          <div class="rc fpa">RAG statused · R&amp;O updated → review pack issued</div>
+          <div class="rc fpa">Reforecast window (when due): budget-owner inputs → new baseline locked</div>
+
+          <div class="role">Treasury</div>
+          <div class="rc tre">Bank statements feed the close (dependency, not a task)</div>
+          <div></div><div></div><div></div><div></div>
+          <div class="rc tre">Monday AR snapshot → working-capital monitor</div>
+          <div></div>
+          <div class="rc tre">13-week cash refresh · what-if offsets</div>
+
+          <div class="role">Leadership</div>
+          <div></div><div></div><div></div><div></div><div></div><div></div>
+          <div class="rc lead">Business review — business · people · finance → decisions, owners, mandate</div>
+          <div class="rc lead">Simulations on demand — incentive &amp; cash what-ifs</div>
+        </div>
+      </div>
+      <div class="role-leg">
+        <span><i style="background:var(--scPY)"></i>Controllership</span>
+        <span><i style="background:var(--scRFC)"></i>Business finance</span>
+        <span><i style="background:#2E5FE6"></i>FP&amp;A</span>
+        <span><i style="background:#8A6FD1"></i>Treasury</span>
+        <span><i style="background:#0E7C5B"></i>Leadership</span>
+        <span style="margin-left:auto;color:#93A0AC;">every task carries an owner, a dependency and a per-entity status — seven entities, one matrix</span>
+      </div>
+      <div style="padding:0 14px 14px;font-size:12px;color:var(--muted);">
+        <b style="color:var(--ink);">First cycle in a new organization:</b> one foundation week — ledger mapping, entity normalization, the close calendar itself, baselines locked — then this loop simply runs. Close feeds actuals; actuals feed the pack; the pack feeds the review; the review issues the mandate; the mandate feeds cash and simulations. Multiple titles, one product. Every panel below is an instrument in this score.
+      </div>
+    </div>
+
+    <!-- 1 · ENTERPRISE PERFORMANCE SUITE -->
+    <div class="card reveal" style="margin-top:18px;padding:0;overflow:hidden;">
+      <div class="pbi-head">Enterprise Performance Suite — flagship build<span class="ptag" style="background:#1A3C8F;color:#D8E4FA;">TIER 2</span> <i>37-PAGE PRODUCTION SYSTEM · 7 PAGES SHOWN · ILLUSTRATIVE DATA</i></div>
+      <div class="xls-tabs">
+        <span data-t="mF">Executive cover</span>
+        <span class="off" data-t="mPL">P&amp;L — full statement</span>
+        <span class="off" data-t="mBS">Balance sheet</span>
+        <span class="off" data-t="mRAG">Progress &amp; RAG</span>
+        <span class="off" data-t="mScen">Scenario studio</span>
+        <span class="off" data-t="mRO">Risks &amp; opportunities</span>
+        <span class="off" data-t="mTrend">Monthly trend</span>
+        <span class="off" data-t="mCF">Liquidity</span>
+      </div>
+
+      <div class="wb-pane on" id="mF">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="slicer">Baseline: plan — locked ✓</span><span class="slicer">Scenario: reforecast 3+9 ▾</span><span class="slicer">Refresh log ↻</span><span class="export">⇩ EXPORT TO EXCEL</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin:12px 0 8px;"><b style="color:var(--ink);">Suite navigation</b> — one governed cover page across 37:</p>
+          <span class="chip">P&amp;L &amp; operating income</span><span class="chip">Revenue analysis — vs plan / vs forecast</span><span class="chip">Cost deep-dives</span><span class="chip">Workforce planning</span><span class="chip">Margin scorecards</span><span class="chip">Liquidity &amp; simulations</span><span class="chip">Risks &amp; opportunities</span><span class="chip">Refresh runbooks</span>
+          <div class="snap-cap" style="border-top:none;padding:12px 0 0;">governance on the cover: locked baselines, version stamp, refresh log, owner sign-off. The blended convention — X months of actuals + Y months of forecast — is assembled automatically in-model.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mPL">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
+            <span class="tglgrp" data-grp="plview"><span class="on" data-p="plFY">Full year</span><span data-p="plMTD">MTD</span><span data-p="plYTD">YTD</span></span>
+            <span class="slicer">Left: actuals ▾</span><span class="slicer">Right: reforecast 3+9 ▾</span><span class="export">⇩ EXPORT TO EXCEL</span>
+          </div>
+
+          <div class="wb-pane on" data-grp="plview" id="plFY">
+            <div class="kpis5" style="margin-top:8px;">
+              <div class="kpi"><span>REVENUE</span><b>12.4M</b><span class="pos">+3.4%</span></div>
+              <div class="kpi"><span>GROSS MARGIN</span><b>56.5%</b><span class="pos">+90 BPS</span></div>
+              <div class="kpi"><span>EBITDA</span><b>5.5M</b><span class="pos">+12.2%</span></div>
+              <div class="kpi"><span>OPERATING PROFIT — EBIT</span><b>4.6M</b><span class="pos">+15.0%</span></div>
+              <div class="kpi"><span>NET INCOME</span><b>3.3M</b><span class="pos">+13.8%</span></div>
+            </div>
+            <div class="xls"><table>
+              <tbody><tr><th>P&amp;L line — full year</th><th>Actual</th><th>Plan</th><th>Δ</th><th>Δ%</th></tr>
+              <tr><td>Revenue</td><td>12.4M</td><td>12.0M</td><td class="pos">+0.4M</td><td class="pos">+3.4%</td></tr>
+              <tr><td>Cost of sales</td><td>(5.4M)</td><td>(5.3M)</td><td class="neg">−0.1M</td><td class="neg">−1.9%</td></tr>
+              <tr><td><b>Gross profit</b> · 56.5%</td><td><b>7.0M</b></td><td><b>6.7M</b></td><td class="pos"><b>+0.3M</b></td><td class="pos"><b>+4.5%</b></td></tr>
+              <tr><td>Sales &amp; marketing</td><td>(0.6M)</td><td>(0.6M)</td><td>0.0M</td><td>—</td></tr>
+              <tr><td>General &amp; administrative</td><td>(0.9M)</td><td>(1.2M)</td><td class="pos">+0.3M</td><td class="pos">+25.0%</td></tr>
+              <tr><td><b>EBITDA</b> · 44.4%</td><td><b>5.5M</b></td><td><b>4.9M</b></td><td class="pos"><b>+0.6M</b></td><td class="pos"><b>+12.2%</b></td></tr>
+              <tr><td>Depreciation &amp; amortisation</td><td>(0.9M)</td><td>(0.9M)</td><td>0.0M</td><td>—</td></tr>
+              <tr><td><b>Operating profit — EBIT</b></td><td><b>4.6M</b></td><td><b>4.0M</b></td><td class="pos"><b>+0.6M</b></td><td class="pos"><b>+15.0%</b></td></tr>
+              <tr><td>Net finance costs</td><td>(0.3M)</td><td>(0.3M)</td><td>0.0M</td><td>—</td></tr>
+              <tr><td>FX gains / (losses)</td><td>(0.1M)</td><td>0.0M</td><td class="neg">−0.1M</td><td>—</td></tr>
+              <tr><td><b>Profit before tax</b></td><td><b>4.2M</b></td><td><b>3.7M</b></td><td class="pos"><b>+0.5M</b></td><td class="pos"><b>+13.5%</b></td></tr>
+              <tr><td>Income tax — effective 22.5%</td><td>(0.9M)</td><td>(0.8M)</td><td class="neg">−0.1M</td><td class="neg">−12.5%</td></tr>
+              <tr><td><b>Net income</b> · 26.6%</td><td><b>3.3M</b></td><td><b>2.9M</b></td><td class="pos"><b>+0.4M</b></td><td class="pos"><b>+13.8%</b></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="wb-pane" data-grp="plview" id="plMTD">
+            <div class="kpis5" style="margin-top:8px;">
+              <div class="kpi"><span>REVENUE — MONTH</span><b>1.10M</b><span class="pos">+5.1%</span></div>
+              <div class="kpi"><span>GROSS PROFIT</span><b>0.65M</b><span>59.1%</span></div>
+              <div class="kpi"><span>EBITDA — MONTH</span><b>0.52M</b><span class="pos">+8.4%</span></div>
+              <div class="kpi"><span>OPERATING PROFIT — EBIT</span><b>0.44M</b><span class="pos">+10.0%</span></div>
+              <div class="kpi"><span>NET INCOME</span><b>0.33M</b><span class="pos">+10.0%</span></div>
+            </div>
+            <div class="xls"><table>
+              <tbody><tr><th>P&amp;L line — month</th><th>Actual</th><th>Plan</th><th>Δ%</th></tr>
+              <tr><td>Revenue</td><td>1.10M</td><td>1.05M</td><td class="pos">+5.1%</td></tr>
+              <tr><td>Cost of sales</td><td>(0.45M)</td><td>(0.44M)</td><td class="neg">−2.3%</td></tr>
+              <tr><td><b>Gross profit</b></td><td><b>0.65M</b></td><td><b>0.61M</b></td><td class="pos"><b>+6.6%</b></td></tr>
+              <tr><td>Sales &amp; marketing · G&amp;A</td><td>(0.13M)</td><td>(0.13M)</td><td>—</td></tr>
+              <tr><td><b>EBITDA</b></td><td><b>0.52M</b></td><td><b>0.48M</b></td><td class="pos"><b>+8.4%</b></td></tr>
+              <tr><td>D&amp;A · finance costs · FX</td><td>(0.10M)</td><td>(0.10M)</td><td>—</td></tr>
+              <tr><td><b>Profit before tax</b></td><td><b>0.42M</b></td><td><b>0.38M</b></td><td class="pos"><b>+10.5%</b></td></tr>
+              <tr><td>Income tax</td><td>(0.09M)</td><td>(0.08M)</td><td class="neg">−12.5%</td></tr>
+              <tr><td><b>Net income</b></td><td><b>0.33M</b></td><td><b>0.30M</b></td><td class="pos"><b>+10.0%</b></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="wb-pane" data-grp="plview" id="plYTD">
+            <div class="kpis5" style="margin-top:8px;">
+              <div class="kpi"><span>REVENUE — YTD</span><b>7.90M</b><span class="pos">+2.8%</span></div>
+              <div class="kpi"><span>GROSS PROFIT</span><b>4.45M</b><span>56.3%</span></div>
+              <div class="kpi"><span>EBITDA — YTD</span><b>3.50M</b><span class="pos">+9.7%</span></div>
+              <div class="kpi"><span>OPERATING PROFIT — EBIT</span><b>2.95M</b><span class="pos">+11.7%</span></div>
+              <div class="kpi"><span>NET INCOME</span><b>2.10M</b><span class="pos">+10.5%</span></div>
+            </div>
+            <div class="xls"><table>
+              <tbody><tr><th>P&amp;L line — YTD</th><th>Actual</th><th>Plan</th><th>Δ%</th></tr>
+              <tr><td>Revenue</td><td>7.90M</td><td>7.68M</td><td class="pos">+2.8%</td></tr>
+              <tr><td>Cost of sales</td><td>(3.45M)</td><td>(3.42M)</td><td class="neg">−0.9%</td></tr>
+              <tr><td><b>Gross profit</b></td><td><b>4.45M</b></td><td><b>4.26M</b></td><td class="pos"><b>+4.5%</b></td></tr>
+              <tr><td>Sales &amp; marketing</td><td>(0.38M)</td><td>(0.38M)</td><td>—</td></tr>
+              <tr><td>General &amp; administrative</td><td>(0.57M)</td><td>(0.69M)</td><td class="pos">+17.4%</td></tr>
+              <tr><td><b>EBITDA</b></td><td><b>3.50M</b></td><td><b>3.19M</b></td><td class="pos"><b>+9.7%</b></td></tr>
+              <tr><td>D&amp;A · finance costs · FX</td><td>(0.80M)</td><td>(0.74M)</td><td class="neg">−8.1%</td></tr>
+              <tr><td><b>Profit before tax</b></td><td><b>2.70M</b></td><td><b>2.45M</b></td><td class="pos"><b>+10.2%</b></td></tr>
+              <tr><td>Income tax</td><td>(0.60M)</td><td>(0.55M)</td><td class="neg">−9.1%</td></tr>
+              <tr><td><b>Net income</b></td><td><b>2.10M</b></td><td><b>1.90M</b></td><td class="pos"><b>+10.5%</b></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">time views on one page — full year, month-to-date, year-to-date · the full statement, revenue to net income — every variance drillable to GL line and transaction · statement of financial position on the next tab</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mBS">
+        <div style="padding:14px 16px;">
+          <div class="kpis5" style="margin-top:0;">
+            <div class="kpi"><span>TOTAL ASSETS</span><b>16.0M</b></div>
+            <div class="kpi"><span>NET WORKING CAPITAL</span><b class="pos">+2.7M</b></div>
+            <div class="kpi"><span>NET DEBT</span><b>−2.4M</b><span>NET CASH POSITIVE</span></div>
+            <div class="kpi"><span>CURRENT RATIO</span><b>2.8×</b></div>
+            <div class="kpi"><span>BALANCE CHECK</span><b>0 ✓</b></div>
+          </div>
+          <div class="rl-grid">
+            <div class="xls"><table>
+              <tbody><tr><th>Assets</th><th>Current</th><th>Prior YE</th><th>Δ</th></tr>
+              <tr><td>Property, plant &amp; equipment</td><td>3.9M</td><td>4.1M</td><td class="neg">−0.2M</td></tr>
+              <tr><td>Right-of-use assets — leases</td><td>1.2M</td><td>1.4M</td><td class="neg">−0.2M</td></tr>
+              <tr><td>Intangibles &amp; software</td><td>0.8M</td><td>0.7M</td><td class="pos">+0.1M</td></tr>
+              <tr><td><b>Non-current assets</b></td><td><b>5.9M</b></td><td><b>6.2M</b></td><td class="neg"><b>−0.3M</b></td></tr>
+              <tr><td>Inventory</td><td>0.6M</td><td>0.7M</td><td class="pos">−0.1M</td></tr>
+              <tr><td>Trade receivables — net of ECL</td><td>2.8M</td><td>2.5M</td><td class="neg">+0.3M</td></tr>
+              <tr><td>Prepayments &amp; other</td><td>0.4M</td><td>0.4M</td><td>—</td></tr>
+              <tr><td>Cash &amp; equivalents</td><td>6.3M</td><td>5.0M</td><td class="pos">+1.3M</td></tr>
+              <tr><td><b>Current assets</b></td><td><b>10.1M</b></td><td><b>8.6M</b></td><td class="pos"><b>+1.5M</b></td></tr>
+              <tr><td><b>Total assets</b></td><td><b>16.0M</b></td><td><b>14.8M</b></td><td class="pos"><b>+1.2M</b></td></tr>
+            </tbody></table></div>
+            <div class="xls"><table>
+              <tbody><tr><th>Equity &amp; liabilities</th><th>Current</th><th>Prior YE</th><th>Δ</th></tr>
+              <tr><td>Share capital</td><td>2.0M</td><td>2.0M</td><td>—</td></tr>
+              <tr><td>Retained earnings</td><td>6.1M</td><td>5.2M</td><td class="pos">+0.9M</td></tr>
+              <tr><td>FX translation reserve — CTA</td><td>(0.2M)</td><td>(0.1M)</td><td class="neg">−0.1M</td></tr>
+              <tr><td><b>Total equity</b></td><td><b>7.9M</b></td><td><b>7.1M</b></td><td class="pos"><b>+0.8M</b></td></tr>
+              <tr><td>Borrowings — non-current</td><td>3.5M</td><td>3.6M</td><td class="pos">−0.1M</td></tr>
+              <tr><td>Lease liabilities — non-current</td><td>1.0M</td><td>1.2M</td><td class="pos">−0.2M</td></tr>
+              <tr><td>Trade payables</td><td>1.6M</td><td>1.4M</td><td class="neg">+0.2M</td></tr>
+              <tr><td>Accruals &amp; provisions</td><td>1.1M</td><td>0.9M</td><td class="neg">+0.2M</td></tr>
+              <tr><td>Tax payable · current leases</td><td>0.9M</td><td>0.6M</td><td class="neg">+0.3M</td></tr>
+              <tr><td><b>Total equity &amp; liabilities</b></td><td><b>16.0M</b></td><td><b>14.8M</b></td><td class="pos"><b>+1.2M</b></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">the full statement of financial position — every line ties to a substantiated balance in Tier 1 (assurance workbook), FX translation reserve tracked per entity, prior year-end comparative on every line</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mRAG">
+        <div style="padding:14px 16px;">
+          <div class="pill-kpis">
+            <div class="pill"><span>TIME ELAPSED</span><b>42%</b></div>
+            <div class="pill"><span>COST CONSUMED</span><b>38%</b></div>
+            <div class="pill"><span>SALES SECURED</span><b>82%</b></div>
+            <div class="pill p-green"><span>DELIVERY STATUS</span><b>AHEAD</b></div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">The benchmark question the page answers: <b style="color:var(--ink);">is there a disconnect</b> between how far we are in the year, how much we've sold, and how much we've spent? Here: 42% of the year gone, 82% of the sales landed, only 38% of the cost spent — ahead of plan, and the tile says so before anyone opens a table.</p>
+          <div class="xls"><table>
+            <tbody><tr><th>Allocation center</th><th>Sales secured %</th><th>Cost consumed %</th><th>Balance to go</th><th>Delivery status</th></tr>
+            <tr><td>Revenue-generating units</td><td class="pos">82%</td><td>38%</td><td>4.5M</td><td style="background:#17805B;color:#fff;font-weight:600;text-align:center;">AHEAD</td></tr>
+            <tr><td>General &amp; administrative</td><td>—</td><td>27%</td><td>0.8M</td><td style="background:#17805B;color:#fff;font-weight:600;text-align:center;">ON PLAN</td></tr>
+            <tr><td>Workforce &amp; payroll</td><td>—</td><td class="neg">46%</td><td>1.5M</td><td style="background:#C08A2D;color:#fff;font-weight:600;text-align:center;">MONITOR</td></tr>
+            <tr><td>Revenue pipeline</td><td class="neg">−12.0%</td><td>—</td><td>2.2M</td><td style="background:#C2483C;color:#fff;font-weight:600;text-align:center;">INTERVENE</td></tr>
+            <tr><td><b>Total</b></td><td class="pos"><b>82%</b></td><td><b>38%</b></td><td><b>—</b></td><td style="background:#17805B;color:#fff;font-weight:600;text-align:center;">AHEAD</td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">YTD actuals vs full-year forecast progress — every workstream statused, owned, actioned, with the balance left against the latest agreed baseline. Status language is configurable per house style: classic RAG (green · amber · red), ahead / on plan / monitor / intervene, or your own scale — definitions are locked in the model so every page reads the same. This page runs the monthly performance review.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mScen">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;"><span class="chip">Plan · locked</span><span class="chip" style="background:var(--ink);color:#fff;">Reforecast 3+9</span><span class="chip">Reforecast 6+6</span><span class="chip">Actuals YTD</span></div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Blended convention: <b style="color:var(--ink);">X months of actuals + Y months of forecast</b>, assembled automatically in-model. No manual splicing, ever. Versioned baselines stay comparable forever — any two, side by side, any time view.</p>
+          <div class="xls"><table>
+            <tbody><tr><th>Scenario</th><th>Revenue</th><th>EBITDA</th><th>vs plan</th></tr>
+            <tr><td>Plan (locked baseline)</td><td>12.0M</td><td>4.9M</td><td>—</td></tr>
+            <tr><td>Reforecast 3+9</td><td>12.2M</td><td>5.3M</td><td class="pos">+8.2%</td></tr>
+            <tr><td>Reforecast 6+6</td><td>12.3M</td><td>5.4M</td><td class="pos">+10.1%</td></tr>
+            <tr><td>Actuals YTD</td><td>12.4M</td><td>5.5M</td><td class="pos">+12.2%</td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">scenario studio — the latest agreed reforecast is what gives every budget owner their mandate. Locked. Versioned. Auditable.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mRO">
+        <div style="padding:14px 16px;">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">A forecast is a list of assumptions. The <b style="color:var(--ink);">risks &amp; opportunities log</b> documents what could go differently — probability-weighted, owned, and netted into scenarios beyond the official forecast.</p>
+          <div class="xls"><table>
+            <tbody><tr><th>Type</th><th>Assumption at risk / upside</th><th>Prob.</th><th>Max</th><th>Weighted</th></tr>
+            <tr><td><span class="stat s-ok">OPP</span></td><td>Recovery of pipeline beyond the reduced scenario</td><td>50%</td><td class="pos">+2.5M</td><td class="pos">+1.25M</td></tr>
+            <tr><td><span class="stat s-ok">OPP</span></td><td>Improved direct-cost terms on flagship deal</td><td>50%</td><td class="pos">+2.0M</td><td class="pos">+1.00M</td></tr>
+            <tr><td><span class="stat s-ok">OPP</span></td><td>Deferred hiring — two roles slip to next year</td><td>60%</td><td class="pos">+0.1M</td><td class="pos">+0.06M</td></tr>
+            <tr><td><span class="stat s-red">RISK</span></td><td>Forecast sales uplift not materialising</td><td>50%</td><td class="neg">−1.2M</td><td class="neg">−0.60M</td></tr>
+            <tr><td><b>Net</b></td><td></td><td><b>—</b></td><td class="pos"><b>+4.6M / −1.2M</b></td><td class="pos"><b>+1.71M</b></td></tr>
+          </tbody></table></div>
+          <div class="torn" aria-hidden="true">
+            <div class="trow"><span>R&amp;O OPPORTUNITY (MAX)</span><div class="lane"><em></em><i style="left:26%;width:60%;background:#17805B;"></i></div><b class="pos">+4.6M</b></div>
+            <div class="trow"><span>R&amp;O OPPORTUNITY (WEIGHTED)</span><div class="lane"><em></em><i style="left:26%;width:30%;background:#63BF9C;"></i></div><b class="pos">+2.3M</b></div>
+            <div class="trow"><span>R&amp;O NET (WEIGHTED)</span><div class="lane"><em></em><i style="left:26%;width:22.3%;background:#C08A2D;"></i></div><b>+1.7M</b></div>
+            <div class="trow"><span>R&amp;O RISK (WEIGHTED)</span><div class="lane"><em></em><i style="left:18.2%;width:7.8%;background:#F0A3AD;"></i></div><b class="neg">−0.6M</b></div>
+            <div class="trow"><span>R&amp;O RISK (MAX)</span><div class="lane"><em></em><i style="left:10.3%;width:15.7%;background:#D6455B;"></i></div><b class="neg">−1.2M</b></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">R&amp;O sensitivity — a realistic outcome corridor around the year-end view, read in five bars: best case, weighted upside, net expectation, weighted downside, worst case. A good log is roughly net-neutral; a lopsided one is a conversation.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mTrend">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;align-items:center;">
+            <span class="slicer">Measure: sales &amp; operating profit ▾</span><span class="slicer">Grouping: profit bridge ▾</span>
+            <span class="leg" style="margin:0;"><span><i class="c-py"></i>Prior-year actuals</span><span><i class="c-act"></i>Actuals</span><span><i class="c-plan"></i>Plan · locked</span><span><i class="c-rfc"></i>Reforecast 3+9</span></span>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin:6px 0 0;"><b style="color:var(--ink);">Sales — monthly, all baselines overlaid</b></p>
+          <div class="trend" aria-hidden="true">
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:9%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:22%"></i><i class="c-act" style="height:10%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:9%"></i><i class="c-plan" style="height:9%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:9%"></i><i class="c-act" style="height:96%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:96%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:9%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:9%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:9%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:9%"></i><i class="c-rfc" style="height:10%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:2%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:10%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:8%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:10%"></i><i class="c-rfc" style="height:16%"></i></div>
+            <div class="mgrp"><i class="c-py" style="height:38%"></i><i class="c-act" style="height:0%"></i><i class="c-plan" style="height:12%"></i><i class="c-rfc" style="height:30%"></i></div>
+          </div>
+          <div class="trend-x"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          <p style="font-size:11px;color:var(--muted);margin:8px 0 0;"><b style="color:var(--ink);">Operating profit — the same months, as lines</b></p>
+          <svg class="svgline" viewBox="0 0 720 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="18" y1="104" x2="708" y2="104" stroke="#DDE4EB" stroke-width="1.5"></line>
+            <text x="6" y="107" font-size="9" fill="#93A0AC">0</text>
+            <polyline fill="none" stroke="#98A0AC" stroke-width="2" points="30,84 90,84 150,84 210,82 270,84 330,84 390,84 450,84 510,82 570,84 630,84 690,80"></polyline>
+            <polyline fill="none" stroke="#D6455B" stroke-width="2" points="30,90 90,70 150,92 210,86 270,96 330,92 390,90 450,90 510,94 570,88 630,92 690,56"></polyline>
+            <polyline fill="none" stroke="#12A5BC" stroke-width="2.4" points="30,88 90,86 150,90 210,14 270,92 330,98 390,90 450,90 510,84 570,86 630,80 690,58"></polyline>
+          </svg>
+          <div class="trend-x"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          <div class="snap-cap" style="border-top:none;padding:8px 0 0;">comparative monthly trend — one milestone month can make the year; overlaying every baseline makes phasing, seasonality and slippage undeniable at a glance. Actuals stop at the cutoff month by design: the blend picks up the forecast from there.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="mCF">
+        <div style="padding:14px 16px;">
+          <div class="kpis5" style="margin-top:0;">
+            <div class="kpi"><span>OPENING CASH</span><b>6.2M</b></div>
+            <div class="kpi"><span>INFLOWS</span><b class="pos">+4.8M</b></div>
+            <div class="kpi"><span>OUTFLOWS</span><b class="neg">−4.4M</b></div>
+            <div class="kpi"><span>CLOSING — 13 WKS</span><b>8.1M ✓</b></div>
+          </div>
+          <div class="flowsnap" style="padding:4px 0 8px;"><span>Ledger + receivables</span><em>→</em><span class="ctrl">Cash tagging</span><em>→</em><span class="ctrl">Runoff × profiles</span><em>→</em><span>13-week liquidity view</span></div>
+          <span class="chip">19-step update checklist in the suite</span><span class="chip">Refresh guide included</span><span class="export">⇩ EXPORT TO EXCEL</span>
+          <div class="snap-cap" style="border-top:none;padding:12px 0 0;">liquidity analysis + governed update runbook — the full engine is on display in its own showroom panel below</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · WORKING CAPITAL MONITOR -->
+    <div class="card reveal" style="margin-top:18px;padding:0;overflow:hidden;">
+      <div class="pbi-head">Working Capital Monitor — receivables build<span class="ptag" style="background:#1A3C8F;color:#D8E4FA;">TIER 2</span> <i>11-PAGE PRODUCTION SYSTEM · 4 PAGES SHOWN · PAYABLES MIRROR USES THE SAME MODEL</i></div>
+      <div class="xls-tabs">
+        <span data-t="aE">Portfolio overview</span>
+        <span class="off" data-t="aM">Aging by unit</span>
+        <span class="off" data-t="aD">Account drilldown</span>
+        <span class="off" data-t="aW">Week-over-week</span>
+      </div>
+
+      <div class="wb-pane on" id="aE">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+            <span class="tglgrp" data-grp="arseg"><span class="on" data-p="arAll">All AR</span><span data-p="arOver">AR &gt; 90</span><span data-p="arUnder">AR ≤ 90</span></span>
+            <span class="slicer">Segment ▾</span><span class="slicer">Legal status ▾</span><span class="slicer">Snapshot: week 24 ▾</span><span class="export">⇩ GOVERNED DATA DOWNLOAD</span>
+          </div>
+
+          <div class="wb-pane on" data-grp="arseg" id="arAll">
+            <div class="kpis5" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));">
+              <div class="kpi"><span>TOTAL OPEN BALANCE</span><b>2.79M</b></div>
+              <div class="kpi"><span>OVERDUE &gt; 90 — WATCH SIGNAL</span><b class="neg">400K</b></div>
+              <div class="kpi"><span>DSO — DAYS SALES OUTSTANDING</span><b>54 DAYS</b></div>
+              <div class="kpi"><span>COLLECTION EFFECTIVENESS — CEI</span><b class="pos">87%</b></div>
+              <div class="kpi"><span>COLLECTED THIS WEEK</span><b class="pos">+310K</b></div>
+              <div class="kpi"><span>ECL PROVISION</span><b>1.4%</b></div>
+            </div>
+          </div>
+          <div class="wb-pane" data-grp="arseg" id="arOver">
+            <div class="kpis5" style="margin-top:0;">
+              <div class="kpi"><span>OPEN — AGED &gt; 90</span><b class="neg">400K</b></div>
+              <div class="kpi"><span>UNDER LEGAL FOLLOW-UP</span><b>95K</b></div>
+              <div class="kpi"><span>UNITS AFFECTED</span><b>5</b></div>
+              <div class="kpi"><span>PROVISION ASSESSED</span><b>ECL ✓</b></div>
+            </div>
+          </div>
+          <div class="wb-pane" data-grp="arseg" id="arUnder">
+            <div class="kpis5" style="margin-top:0;">
+              <div class="kpi"><span>OPEN — ≤ 90 DAYS</span><b>2.39M</b></div>
+              <div class="kpi"><span>CURRENT, LIKELY FINE</span><b class="pos">1.84M</b></div>
+              <div class="kpi"><span>WORTH MONITORING 31–60</span><b>340K</b></div>
+              <div class="kpi"><span>NEEDS A CHASE 61–90</span><b>210K</b></div>
+            </div>
+          </div>
+
+          <div class="rl-grid">
+            <div class="agebars" style="padding:0;">
+              <div class="row"><span>0–30</span><i style="width:80%"></i><b>1.84M</b></div>
+              <div class="row"><span>31–60</span><i style="width:26%"></i><b>340K</b></div>
+              <div class="row warn"><span>61–90</span><i style="width:15%"></i><b>210K</b></div>
+              <div class="row bad"><span>90+</span><i style="width:12%"></i><b>400K</b></div>
+            </div>
+            <div class="xls"><table>
+              <tbody><tr><th>Segment</th><th>Open balance</th><th>&gt; 90</th></tr>
+              <tr><td>Industrial products</td><td>1.10M</td><td class="neg">120K</td></tr>
+              <tr><td>Technology services</td><td>820K</td><td class="neg">95K</td></tr>
+              <tr><td>Health care services</td><td>480K</td><td class="neg">105K</td></tr>
+              <tr><td>Consumer &amp; retail</td><td>390K</td><td class="neg">80K</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:12px 0 0;">managed by exception — the watch signal is aged &gt; 90 days. Weekly snapshot model · legal-status tracking · every view exportable.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="aM">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="slicer">Aging bucket ▾</span><span class="slicer">Legal status ▾</span><span class="slicer">Snapshot: week 24 ▾</span>
+          </div>
+          <div class="xls"><table>
+            <tbody><tr><th>Segment</th><th>Current</th><th>1–30</th><th>31–60</th><th>61–90</th><th>91–180</th><th>181+</th><th>Total</th></tr>
+            <tr><td>Industrial products</td><td>420K</td><td>380K</td><td>110K</td><td>70K</td><td>75K</td><td>45K</td><td><b>1.10M</b></td></tr>
+            <tr><td>Technology services</td><td>310K</td><td>270K</td><td>90K</td><td>55K</td><td>60K</td><td>35K</td><td><b>820K</b></td></tr>
+            <tr><td>Health care services</td><td>160K</td><td>130K</td><td>50K</td><td>35K</td><td>65K</td><td>40K</td><td><b>480K</b></td></tr>
+            <tr><td>Consumer &amp; retail</td><td>140K</td><td>110K</td><td>40K</td><td>20K</td><td>50K</td><td>30K</td><td><b>390K</b></td></tr>
+            <tr><td><b>Total</b></td><td><b>1.03M</b></td><td><b>890K</b></td><td><b>290K</b></td><td><b>180K</b></td><td><b>250K</b></td><td><b>150K</b></td><td><b>2.79M</b></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">aging matrix — unit × bucket, expandable to customer and invoice. The older the bucket, the harder the page makes you look at it.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="aD">
+        <div style="padding:14px 16px;">
+          <div class="xls"><table>
+            <tbody><tr><th>Counterparty</th><th>Invoice ref</th><th>Bucket</th><th>Open</th><th>Collector</th><th>Next action · promise-to-pay</th><th>Status</th></tr>
+            <tr><td>Account 001</td><td>INV-0091</td><td>Current</td><td>1,120,500</td><td>A. Farouk</td><td>Statement sent · due on terms</td><td><span class="stat s-ok">CURRENT</span></td></tr>
+            <tr><td>Account 002</td><td>INV-0034</td><td>61–90</td><td>240,300</td><td>A. Farouk</td><td>PTP received — wk 26</td><td><span class="stat s-due">FOLLOW-UP</span></td></tr>
+            <tr><td>Account 003</td><td>INV-0007</td><td>90+</td><td>185,000</td><td>Legal desk</td><td>Demand letter issued · wk 22</td><td><span class="stat s-red">LEGAL</span></td></tr>
+            <tr><td>Account 004</td><td>INV-0058</td><td>31–60</td><td>96,400</td><td>M. Adel</td><td>Dispute resolved — rebill wk 25</td><td><span class="stat s-ok">ACTIVE</span></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">counterparty drilldown — invoice reference, due date, collector owner and promise-to-pay travel with every balance. An overdue invoice means the work was delivered but the contract isn't being honoured; the page keeps that visible and the collection cycle moving.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="aW">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="slicer">Current: week 24 ▾</span><span class="slicer">Previous: week 23 ▾</span>
+          </div>
+          <div class="xls"><table>
+            <tbody><tr><th>Snapshot date</th><th>Opening</th><th>Invoiced</th><th>Collected</th><th>Net Δ</th><th>Closing</th></tr>
+            <tr><td>Monday, week 21</td><td>2.51M</td><td>490K</td><td class="pos">−420K</td><td class="neg">+70K</td><td>2.58M</td></tr>
+            <tr><td>Monday, week 22</td><td>2.58M</td><td>420K</td><td class="pos">−540K</td><td class="pos">−120K</td><td>2.46M</td></tr>
+            <tr><td>Monday, week 23</td><td>2.46M</td><td>750K</td><td class="pos">−360K</td><td class="neg">+390K</td><td>2.85M</td></tr>
+            <tr><td>Monday, week 24</td><td>2.85M</td><td>250K</td><td class="pos">−310K</td><td class="pos">−60K</td><td><b>2.79M</b></td></tr>
+          </tbody></table></div>
+          <div class="xls" style="margin-top:10px;"><table>
+            <tbody><tr><th>Segment</th><th>Previous</th><th>Current</th><th>WoW %</th></tr>
+            <tr><td>Industrial products</td><td>1.16M</td><td>1.10M</td><td class="pos">−5.2%</td></tr>
+            <tr><td>Technology services</td><td>0.79M</td><td>0.82M</td><td class="neg">+3.8%</td></tr>
+            <tr><td><b>Total</b></td><td><b>2.85M</b></td><td><b>2.79M</b></td><td class="pos"><b>−2.1%</b></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">week-over-week discipline — invoiced in, collected out, every Monday comparable, every movement explained. Collection is the heartbeat: the balance rises when invoices are issued and falls when cash lands.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · LIQUIDITY & CASH ENGINE -->
+    <div class="card reveal" style="margin-top:18px;padding:0;overflow:hidden;">
+      <div class="pbi-head">Liquidity &amp; Cash Command — direct-method engine<span class="ptag" style="background:#4A3A96;color:#E4DEF8;">TREASURY</span> <i>FORECAST + DIAGNOSTICS + RUNBOOK · ILLUSTRATIVE DATA</i></div>
+      <div class="xls-tabs">
+        <span data-t="cfF">Direct method — 13-week forecast</span>
+        <span class="off" data-t="cfI">Indirect method &amp; cause of change</span>
+        <span class="off" data-t="cfD">Diagnostics &amp; controls</span>
+        <span class="off" data-t="cfR">Refresh runbook</span>
+      </div>
+
+      <div class="wb-pane on" id="cfF">
+        <div style="padding:14px 16px;">
+          <div class="kpis5" style="margin-top:0;">
+            <div class="kpi"><span>OPENING CASH — TIES TO TB</span><b>5.0M</b></div>
+            <div class="kpi"><span>RECEIVABLES RUNOFF IN</span><b class="pos">+6.4M</b></div>
+            <div class="kpi"><span>DISBURSEMENTS OUT</span><b class="neg">−5.1M</b></div>
+            <div class="kpi"><span>CUMULATIVE NET CF</span><b class="pos">+1.3M</b></div>
+            <div class="kpi"><span>CLOSING POSITION</span><b>6.3M ✓</b></div>
+          </div>
+          <div class="wf" aria-hidden="true">
+            <div class="col"><i class="base" style="bottom:0;height:52%"></i></div>
+            <div class="col"><i class="up" style="bottom:52%;height:14%"></i></div>
+            <div class="col"><i class="down" style="bottom:58%;height:8%"></i></div>
+            <div class="col"><i class="up" style="bottom:58%;height:18%"></i></div>
+            <div class="col"><i class="down" style="bottom:66%;height:10%"></i></div>
+            <div class="col"><i class="up" style="bottom:66%;height:6%"></i></div>
+            <div class="col"><i class="base" style="bottom:0;height:66%"></i></div>
+          </div>
+          <div class="wf-x"><span>Opening</span><span>Collections</span><span>Payroll</span><span>Milestone in</span><span>Suppliers</span><span>Other</span><span>Closing</span></div>
+          <div class="xls" style="margin-top:8px;"><table>
+            <tbody><tr><th>Cash line</th><th>M1</th><th>M2</th><th>M3</th><th>Total</th></tr>
+            <tr><td>Collections from customers</td><td class="pos">1.9M</td><td class="pos">2.3M</td><td class="pos">2.2M</td><td class="pos"><b>6.4M</b></td></tr>
+            <tr><td>Salaries &amp; on-costs</td><td class="neg">(0.9M)</td><td class="neg">(0.9M)</td><td class="neg">(1.0M)</td><td class="neg"><b>(2.8M)</b></td></tr>
+            <tr><td>Supplier payments</td><td class="neg">(0.6M)</td><td class="neg">(0.7M)</td><td class="neg">(0.6M)</td><td class="neg"><b>(1.9M)</b></td></tr>
+            <tr><td>Other operating</td><td class="neg">(0.1M)</td><td class="neg">(0.2M)</td><td class="neg">(0.1M)</td><td class="neg"><b>(0.4M)</b></td></tr>
+            <tr><td><b>Net cash flow</b></td><td class="pos"><b>+0.3M</b></td><td class="pos"><b>+0.5M</b></td><td class="pos"><b>+0.5M</b></td><td class="pos"><b>+1.3M</b></td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">direct-method view: profit is an opinion, cash is a fact — receivables runoff by ageing profile, disbursement scheduling, plan-to-cash conversion. The forward look runs direct; the statutory statement runs indirect — next tab — and both reconcile to the same closing cash.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="cfI">
+        <div style="padding:14px 16px;">
+          <div class="kpis5" style="margin-top:0;">
+            <div class="kpi"><span>NET INCOME</span><b>3.3M</b></div>
+            <div class="kpi"><span>NON-CASH ADD-BACKS</span><b class="pos">+1.0M</b></div>
+            <div class="kpi"><span>WORKING CAPITAL Δ</span><b>0.0M</b></div>
+            <div class="kpi"><span>FX EFFECT ON CASH</span><b class="neg">−0.1M</b></div>
+            <div class="kpi"><span>CASH FROM OPERATIONS</span><b class="pos">4.3M</b></div>
+          </div>
+          <div class="rl-grid">
+            <div class="xls"><table>
+              <tbody><tr><th>Indirect method — statutory bridge</th><th>Amount</th></tr>
+              <tr><td>Net income</td><td>3.3M</td></tr>
+              <tr><td>+ Depreciation &amp; amortisation</td><td class="pos">+0.9M</td></tr>
+              <tr><td>+ ECL &amp; provisions — non-cash</td><td class="pos">+0.1M</td></tr>
+              <tr><td>− Δ Trade receivables — billing outpaced collections</td><td class="neg">−0.3M</td></tr>
+              <tr><td>+ Δ Inventory — drawdown</td><td class="pos">+0.1M</td></tr>
+              <tr><td>+ Δ Trade payables — terms extended</td><td class="pos">+0.2M</td></tr>
+              <tr><td><b>Cash from operations</b></td><td class="pos"><b>4.3M</b></td></tr>
+              <tr><td>Investing — capex &amp; intangibles</td><td class="neg">(0.8M)</td></tr>
+              <tr><td>Financing — leases · borrowings · dividend</td><td class="neg">(2.1M)</td></tr>
+              <tr><td>Effect of FX rate changes on cash held</td><td class="neg">(0.1M)</td></tr>
+              <tr><td><b>Net change in cash</b></td><td class="pos"><b>+1.3M</b></td></tr>
+            </tbody></table></div>
+            <div class="xls"><table>
+              <tbody><tr><th>Cause of change — opening to closing</th><th>Amount</th><th>Why it moved</th></tr>
+              <tr><td>Opening cash</td><td>5.0M</td><td>Ties to trial balance</td></tr>
+              <tr><td>Operations</td><td class="pos">+4.3M</td><td>Profit + non-cash, net of WC build</td></tr>
+              <tr><td>Investing</td><td class="neg">−0.8M</td><td>Milestone capex per plan</td></tr>
+              <tr><td>Financing</td><td class="neg">−2.1M</td><td>Lease amortisation · dividend paid</td></tr>
+              <tr><td>FX translation</td><td class="neg">−0.1M</td><td>Devaluation on foreign-currency balances</td></tr>
+              <tr><td><b>Closing cash</b></td><td><b>6.3M</b></td><td><b>Ties to bank + BS</b></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">indirect method + cause-of-change — the statutory IAS 7 view, with FX effects isolated on their own line so operational performance is never confused with translation noise. Direct and indirect reconcile to the same closing cash, every period.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="cfD">
+        <div style="padding:14px 16px;">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">A forecast nobody can reconcile is a rumour. The engine ships with a <b style="color:var(--ink);">diagnostics page</b> that proves the model against the books before anyone reads a number:</p>
+          <div class="formsnap checklist">
+            <div class="fr"><span><b>Opening cash ties to trial balance</b> — model's bank position vs ledger bank accounts</span><span class="stat s-ok">TIED ✓</span></div>
+            <div class="fr"><span><b>Opening receivables tie to the AR listing</b> — model total vs subledger detail</span><span class="stat s-ok">TIED ✓</span></div>
+            <div class="fr"><span><b>As-of dates aligned</b> — receivables extract and trial balance from the same cutoff</span><span class="stat s-ok">ALIGNED</span></div>
+            <div class="fr"><span><b>Active scenario check</b> — all model bricks pulled for the latest agreed baseline</span><span class="stat s-ok">CURRENT</span></div>
+            <div class="fr"><span><b>Exception register</b> — known timing overrides with authoritative cash dates</span><span class="stat s-due">2 LOGGED</span></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">assumptions live in a governed rules workbook, not in someone's head — every override logged, dated, owned</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="cfR">
+        <div style="padding:14px 16px;">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Every system I hand over ships with its own <b style="color:var(--ink);">refresh runbook</b> — so your team runs it without me:</p>
+          <div class="runsteps">
+            <div><em>1</em><span>Export receivables listing and trial balance as of the same cutoff date — misalignment creates an opening gap the model flags.</span></div>
+            <div><em>2</em><span>Update the rules workbook: payment-timing exceptions, large invoices with known collection dates.</span></div>
+            <div><em>3</em><span>Refresh — one click. Power Query rebuilds sources, tagging, runoff and outputs.</span></div>
+            <div><em>4</em><span>Run the diagnostics page: opening positions tied, dates aligned, active scenario confirmed.</span></div>
+            <div><em>5</em><span>Archive the superseded baseline. Publish. The review reads the same page everyone trusts.</span></div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">administrator playbooks and runbooks are part of every deployment — see Finance academy in the suite above</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · WORKFORCE & INCENTIVE STUDIO -->
+    <div class="card reveal" style="margin-top:18px;padding:0;overflow:hidden;">
+      <div class="pbi-head">Workforce &amp; Incentive Studio<span class="ptag" style="background:#8A6512;color:#F7EBD2;">SIMULATION</span> <i>HEADCOUNT PLANNING + BONUS SIMULATION · ILLUSTRATIVE DATA</i></div>
+      <div class="xls-tabs">
+        <span data-t="wfP">Workforce plan</span>
+        <span class="off" data-t="wfB">Incentive simulator</span>
+      </div>
+
+      <div class="wb-pane on" id="wfP">
+        <div style="padding:14px 16px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="slicer">Industry template: Industrials ▾</span><span class="slicer">Scenario: reforecast 3+9 ▾</span><span class="slicer">Function: all ▾</span>
+          </div>
+          <div class="fte" aria-hidden="true">
+            <div class="col"><i class="pc" style="height:42%"></i><i class="cc" style="height:30%"></i></div>
+            <div class="col"><i class="pc" style="height:44%"></i><i class="cc" style="height:33%"></i></div>
+            <div class="col"><i class="pc" style="height:44%"></i><i class="cc" style="height:33%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:33%"></i></div>
+            <div class="col"><i class="pc" style="height:43%"></i><i class="cc" style="height:31%"></i></div>
+            <div class="col"><i class="pc" style="height:44%"></i><i class="cc" style="height:31%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:32%"></i></div>
+            <div class="col"><i class="pc" style="height:47%"></i><i class="cc" style="height:32%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:32%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:32%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:32%"></i></div>
+            <div class="col"><i class="pc" style="height:46%"></i><i class="cc" style="height:32%"></i></div>
+          </div>
+          <div class="leg" style="padding:0 12px 8px;"><span><i style="background:#2E5FE6;"></i>Revenue-generating operations</span><span><i style="background:#C3CDD9;"></i>Support functions — G&amp;A</span></div>
+          <div class="xls"><table>
+            <tbody><tr><th>Function</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Avg FTE</th></tr>
+            <tr><td>Revenue-generating operations</td><td>61</td><td>63</td><td>66</td><td>66</td><td><b>64.0</b></td></tr>
+            <tr><td>Support functions — G&amp;A</td><td>43</td><td>46</td><td>46</td><td>46</td><td><b>45.3</b></td></tr>
+            <tr><td><b>Total</b></td><td><b>104</b></td><td><b>109</b></td><td><b>112</b></td><td><b>112</b></td><td><b>109.3</b></td></tr>
+          </tbody></table></div>
+          <div class="xls" style="margin-top:10px;"><table>
+            <tbody><tr><th>Industry template — S&amp;P sector conventions</th><th>Revenue-generating</th><th>Support — G&amp;A</th><th>Workforce cost % of revenue</th><th>Key workforce driver</th></tr>
+            <tr><td>Industrials — manufacturing &amp; logistics</td><td>72%</td><td>28%</td><td>24%</td><td>Shift coverage × plant utilisation</td></tr>
+            <tr><td>Information technology — software &amp; services</td><td>58%</td><td>42%</td><td>41%</td><td>Billable ratio × bench depth</td></tr>
+            <tr><td>Health care — providers &amp; services</td><td>66%</td><td>34%</td><td>38%</td><td>Clinician licensing × patient volumes</td></tr>
+            <tr><td>Financials — banking &amp; insurance</td><td>48%</td><td>52%</td><td>33%</td><td>Regulated-role coverage × book size</td></tr>
+            <tr><td>Consumer staples — FMCG &amp; distribution</td><td>74%</td><td>26%</td><td>18%</td><td>Route-to-market × DC headcount</td></tr>
+            <tr><td>Energy — upstream &amp; services</td><td>70%</td><td>30%</td><td>21%</td><td>Rotation schedules × field crews</td></tr>
+          </tbody></table></div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">monthly FTE by scenario — joiners, leavers and new-hire phasing flow straight into workforce cost in the P&amp;L, with burden-rate monitoring per function. Staffing structures are seeded from the industry template — the direct-to-support mix that is normal for your sector — then calibrated to your org, so the plan argues from a benchmark, not a blank page.</div>
+        </div>
+      </div>
+
+      <div class="wb-pane" id="wfB">
+        <div style="padding:14px 16px;">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">What gets measured gets done — and what gets simulated gets agreed. The incentive simulator prices any bonus scheme against any scenario <b style="color:var(--ink);">before</b> it's promised:</p>
+          <div class="kpis5" style="margin-top:0;">
+            <div class="kpi"><span>TARGET ACHIEVEMENT</span><b>121%</b></div>
+            <div class="kpi"><span>SIMULATED POOL</span><b class="neg">−320K</b></div>
+            <div class="kpi"><span>POOL vs PROFIT</span><b>15%</b></div>
+            <div class="kpi"><span>PROFIT AFTER POOL</span><b class="pos">1.79M</b></div>
+          </div>
+          <div class="rl-grid">
+            <div class="xls"><table>
+              <tbody><tr><th>Achievement bracket</th><th>Soft</th><th>Medium</th><th>Hard</th></tr>
+              <tr><td>Below 80%</td><td>0.0×</td><td>0.0×</td><td>0.0×</td></tr>
+              <tr><td>Above 90%</td><td>1.0×</td><td>1.0×</td><td>1.0×</td></tr>
+              <tr><td>Above 120%</td><td>1.2×</td><td>1.4×</td><td>1.5×</td></tr>
+              <tr><td>Above 150%</td><td>1.5×</td><td>2.0×</td><td>2.5×</td></tr>
+            </tbody></table></div>
+            <div class="formsnap">
+              <div class="fr"><span>Bracket &amp; multiplier tables — parameterized</span><span class="stat s-ok">GOVERNED</span></div>
+              <div class="fr"><span>Pool funds only from incremental profit</span><span class="stat s-ok">SELF-FUNDING</span></div>
+              <div class="fr"><span>Pool sized in months of salary — sanity check</span><span class="stat s-ok">2.8 MO</span></div>
+              <div class="fr"><span>Net profit after pool — every scenario</span><span class="stat s-ok">POSITIVE</span></div>
+            </div>
+          </div>
+          <div class="snap-cap" style="border-top:none;padding:10px 0 0;">incentive simulation — achievement curves, bracket profiles and pool caps, tested against the plan, the reforecast and the R&amp;O corridor</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="text-align:center;margin-top:26px;">
+      <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Liked the test drive? The production builds run live, on your data, refreshed from your ERP.</p>
+      <a class="btn btn-p" href="index.html#contact">Book the live walkthrough →</a>
+    </div>
+  </div>
+</section>
+<section id="fineprint">
+  <div class="wrap">
+    <span class="kicker reveal" style="color:var(--muted);">03 · The fine print</span>
+    <h2 class="reveal">Standard practice, original implementation — on the record.</h2>
+    <p class="lbl reveal" style="margin-bottom:26px;"><b style="color:var(--ink);">Status:</b> this site is a dated, independent portfolio record published by Kareem Hesham. It is not a registered company, not an offer capable of acceptance, and not a solicitation of any work that would conflict with any employment, client, confidentiality, non-competition, non-solicitation or professional obligation. The plain-English summary is above; the full record, for counsel, is below.</p>
+
+    <div class="grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
+      <div class="card" style="padding:20px 22px;">
+        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--green);margin-bottom:8px;">NDA FIRST</div>
+        <p style="font-size:12.5px;color:#3D4B5C;">Engagements begin under mutual NDA before any data moves. Your data stays in your environment — access scoped, logged, revocable.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--blue);margin-bottom:8px;">FIXED SCOPE</div>
+        <p style="font-size:12.5px;color:#3D4B5C;">One quote, one timeline, one deliverable list — agreed before work starts. No discovery phases billed by the hour.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--gold-ink);margin-bottom:8px;">YOU KEEP THE KEYS</div>
+        <p style="font-size:12.5px;color:#3D4B5C;">Full handover: runbooks, administrator training, and a perpetual internal-use license. Your team runs it without me.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div class="mono" style="font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--violet);margin-bottom:8px;">CLEAR BOUNDARIES</div>
+        <p style="font-size:12.5px;color:#3D4B5C;">Management information and decision-support infrastructure — not statutory audit, tax, investment or legal advice.</p>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="font-size:22px;font-weight:700;letter-spacing:-.4px;margin-top:38px;">The Legal Record</h3>
+    <p class="reveal" style="font-size:13px;color:var(--muted);max-width:76ch;margin-top:6px;">The full clauses behind the summary above — published and dated so the independence and pre-existence of this work is a matter of public record.</p>
+    <div class="lrec reveal">
+      <details>
+        <summary><span class="sig">§1</span>Status, capacity &amp; no offer<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>"The Finance Engine" is a working title for the independent professional portfolio of Kareem Hesham, a natural person. It is not a registered company, partnership or trading entity; no ownership structure, agency or employment relationship is implied. Content on this site is informational — a documented body of work — and does not constitute an offer capable of acceptance, an invitation directed at any restricted party, or the formation of any professional engagement. Viewing this site, corresponding, or submitting the contact form creates no engagement and no duty of care.</p>
+          <p>Any future engagement would be entered into either in a personal professional capacity or through an entity to be incorporated, in each case solely under signed written agreements. Entity registration, ownership structure and trademark filings are under evaluation and will be announced when formalized; until then, references to "the practice" mean the portfolio and its author acting independently.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§2</span>Original work &amp; the Pre-Existing IP Schedule<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>All materials on this site were created by Kareem Hesham independently, on personal time and personal equipment, before and outside the scope, hours and direction of any employment or engagement. They constitute pre-existing works and are published in dated form precisely so that their prior existence is a matter of public record. © Kareem Hesham. All rights reserved.</p>
+          <p>A dated <b>Pre-Existing IP Schedule</b> is maintained for the following asset classes, evidenced by repository timestamps, file metadata, publication history and version archives: (i) this website's architecture and copy; (ii) dashboard and report page layouts; (iii) Excel and Power BI model structures; (iv) Power Query and DAX logic patterns; (v) calculators, runbooks and implementation methodology; (vi) synthetic demonstration datasets; (vii) module naming, packaging and service architecture; and (viii) the wording of these notices. The schedule is available for inspection under a mutual non-disclosure agreement.</p>
+          <p>Every commercial engagement annexes this schedule to the statement of work, listing the assets as excluded from project deliverables and from any work-made-for-hire or intellectual-property-assignment provision.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§3</span>Standard practice distinguished from original implementation<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>No claim of ownership is made over standard finance disciplines. Month-end close orchestration, FP&amp;A cadence, consolidation, direct- and indirect-method cash forecasting, balance-sheet substantiation, working-capital management, board reporting and variance analysis are <b>industry-standard practice</b> — published in professional literature, taught by certification bodies, and proprietary to no person or company. No employer or client originated these disciplines, and none can claim them.</p>
+          <p>The protected subject matter is the <b>original implementation</b>: the specific templates, data models, measure logic, calculators, page architectures, refresh pipelines, workflow designs, runbooks, naming, packaging and deployment methodology expressed in this portfolio.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§4</span>No employer or client data, materials or resources<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>No employer or client data, documents, code, templates, reports, dashboards, data models, internal communications or confidential terminology appear on this site or were used in its creation. Every system shown is a <b>generic rebuild with synthetic, illustrative figures</b> — the way professional literature illustrates standard practice.</p>
+          <p>No employer systems, email accounts, cloud storage, licenses, templates, work devices or other resources were used to create this portfolio. All work was produced on personal equipment, under personal accounts, using personally licensed tools, public sources and synthetic data. Confidential information belonging to any current or former employer or client remains where it belongs; this portfolio neither uses it nor requires it.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§5</span>Scope separation<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>This portfolio is limited to finance operating systems: reporting architecture, close and control workflows, planning and liquidity models, and finance enablement — a function that exists identically in every industry. It does not provide, and does not offer to provide, real estate brokerage, valuation, leasing, property management, capital markets advisory, asset management or any other regulated real-estate service, nor any service line of any current or former employer.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§6</span>Conflict firewall — non-solicitation &amp; conflict review<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>This portfolio does not solicit, target or accept engagements from any current employer's clients, restricted clients, prospective clients, vendors, partners or referral relationships, nor from any relationship obtained through employment.</p>
+          <p>Every prospective engagement is screened through a documented conflict review — covering current employment obligations, restricted-party lists, confidentiality duties, non-competition and non-solicitation limits, and applicable professional rules — before any discussion of scope, proposal or onboarding. Where a conflict is identified, the engagement is declined.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§7</span>License, not assignment<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>Deployed systems are delivered under a <b>non-exclusive, non-transferable, perpetual internal-use license</b>. The client owns its data, its configurations and its outputs outright, and receives full handover — runbooks, administrator training, no lock-in. The underlying architecture — master templates, frameworks, measure logic, methodology — remains pre-existing property of the practice and is licensed, not assigned.</p>
+          <p>No part of the licensed materials may be reproduced, adapted, reverse-engineered, sublicensed or shared outside the licensed organization without prior written consent. This is the standard structure of established software and advisory practice; it is what permits fixed-scope deployment in weeks rather than a consulting year.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§8</span>Client data — never pooled, never reused<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>In any engagement, client data is processed solely for that client, within client-controlled environments wherever practicable, with access scoped, logged and revocable. Work begins under <b>mutual non-disclosure agreement</b> before any client data is exchanged. Client data is never aggregated, benchmarked, pooled, resold, used to train models, or reused for research or marketing, and information obtained inside one organization is not carried into another. On conclusion of an engagement, client materials are returned or destroyed at the client's election.</p>
+          <p>Any research or benchmarking work described in the research roadmap is built exclusively from <b>public and licensed sources</b> — statistical releases, public filings, market indicators and purchased datasets. The deployment line and the research line are separated by design.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§9</span>Trademarks, standards &amp; third-party names — no endorsement<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>Microsoft Excel, Power BI, Power Query, Outlook, and all other product names referenced on this site are trademarks of their respective owners, referenced for identification of interoperability only; <b>no affiliation, sponsorship or endorsement is implied or claimed</b>. References to IFRS, US GAAP, SOX and AFP practice denote alignment with published standards, not certification, licensure, accreditation or approval by those bodies.</p>
+          <p>Employer names, role titles and career history, where referenced, are factual background only. They do not imply sponsorship, endorsement, approval, partnership, client relationship or authorization by any employer, former employer, affiliate, licensor, group company or client thereof. No third party's confidential terminology, branding, internal frameworks or proprietary materials are used in this portfolio.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§10</span>No professional advice — scope &amp; liability<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>Nothing on this site constitutes audit, assurance, tax, legal, investment, valuation, securities or other regulated advice, and nothing here should be relied upon as such. Illustrative figures are synthetic and carry no representation of accuracy. The work product of any engagement is management information and decision-support infrastructure; statutory opinions belong to the client's auditors, and filings requiring licensure are prepared for review by the client's appointed advisors.</p>
+          <p>Any liabilities, indemnities and caps applicable to an engagement are defined exclusively in its signed agreement — as standard practice, liability capped at the fees paid for the assignment, excluding indirect and consequential damages. Nothing on this website creates duties, warranties or liabilities of any kind.</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="sig">§11</span>Engagement protocol &amp; governing terms<span class="chev">›</span></summary>
+        <div class="lbody">
+          <p>Any future engagement proceeds only in the following sequence: (i) mutual non-disclosure agreement; (ii) documented conflict review under §6; (iii) signed statement of work defining scope, fees, deliverables, acceptance criteria, the intellectual-property license under §7 and data-handling terms — in each case reviewed by qualified counsel where required. Until that sequence completes, no engagement exists.</p>
+          <p>These notices are informational and are not legal advice; they create no contractual rights. Governing terms for any engagement are established solely by signed agreements, and these notices are without prejudice to any right or remedy available at law.</p>
+        </div>
+      </details>
+    </div>
+    <p class="reveal" style="margin:18px 0 0;font-size:11px;color:var(--faint);max-width:82ch;">Record last updated July 2026 · New Cairo, Egypt. Company registration, entity structure and trademark filings are under evaluation and will be announced when formalized.</p>
+  </div>
+</section>
+<footer class="sh-foot"><div class="wrap"><span>© 2026 Kareem Hesham · <a href="index.html">karim-hisham.github.io</a></span><span>Generic rebuilds on illustrative data. Company names are career history, not endorsements.</span></div></footer>
+<script>
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Tab groups (workbook / dashboard page tabs)
+  document.querySelectorAll('.xls-tabs').forEach(g => {
+    const spans = g.querySelectorAll('span[data-t]');
+    spans.forEach(t => t.addEventListener('click', () => {
+      spans.forEach(x => { x.classList.add('off'); const p = document.getElementById(x.dataset.t); if (p) p.classList.remove('on'); });
+      t.classList.remove('off');
+      const p = document.getElementById(t.dataset.t); if (p) p.classList.add('on');
+    }));
+  });
+
+  // Toggle groups (time views, AR segments) — panes share the group's data-grp
+  // Collapsible tier windows — wrap body, add toggle (Tier 1 open, 2 & 3 collapsed to cut initial length)
+  document.querySelectorAll('.tierband').forEach((band, i) => {
+    const w = band.querySelector('.wrap'); if (!w) return;
+    const head = w.querySelector('.tier-head'), sub = w.querySelector('.tier-sub');
+    let body = w.querySelector('.tier-body');
+    if (!head || !sub) return;
+    if (!body) { body = document.createElement('div'); body.className = 'tier-body';
+      let n = sub.nextElementSibling; while (n) { const nx = n.nextElementSibling; body.appendChild(n); n = nx; } w.appendChild(body); }
+    const btn = document.createElement('button'); btn.className = 'tier-toggle'; btn.type = 'button';
+    const set = (open) => { body.classList.toggle('collapsed', !open); btn.textContent = open ? '– Collapse' : '+ Show modules'; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    btn.addEventListener('click', () => set(body.classList.contains('collapsed')));
+    head.appendChild(btn); set(i === 0);
+  });
+
+  document.querySelectorAll('.tglgrp').forEach(g => {
+    const grp = g.dataset.grp;
+    const btns = g.querySelectorAll('span[data-p]');
+    btns.forEach(b => b.addEventListener('click', () => {
+      btns.forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      document.querySelectorAll('.wb-pane[data-grp="' + grp + '"]').forEach(p => p.classList.remove('on'));
+      const target = document.getElementById(b.dataset.p);
+      if (target) target.classList.add('on');
+    }));
+  });
+</script>
+</body>
+</html>
