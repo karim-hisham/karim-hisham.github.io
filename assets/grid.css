@@ -319,6 +319,7 @@ html:not(.js) .x-grid-area{position:static;clip-path:none;padding-top:var(--bar)
 html:not(.js) .x-grid-cells{position:static;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));grid-template-rows:none}
 html:not(.js) .x-grid-p{container-type:normal;overflow:hidden;padding-bottom:24px}
 html:not(.js) .x-grid-num{display:none}
+html:not(.js) .x-grid-h .blocky{font-size:24px;white-space:normal}
 html:not(.js) .x-grid-body{position:static;width:auto;height:auto;visibility:visible;opacity:1;transform:none;padding:20px 18px 0}
 html:not(.js) .x-grid-tile,html:not(.js) .x-grid-ill,html:not(.js) .x-grid-x,html:not(.js) .x-grid-arr{display:none}
 html:not(.js) .x-grid-fig{width:auto}
