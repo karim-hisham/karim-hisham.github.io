@@ -5,25 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finance operations, proof of concept</title>
 <meta name="description" content="A proof of concept: AI skills route, prepare and review the recurring work of a finance team. People approve, post and send.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23cfdff3%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M9%202h18v20H9z%22%2F%3E%3Cpath%20fill%3D%22%23f7e48b%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M6%205h18v20H6z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M3%208h18v20H3z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20data-p%3D%22route%22%20fill%3D%22%232f55d4%22%20d%3D%22M50%2050L32.4%207.5Q50%2013%2067.6%207.5Z%22%2F%3E%3Cpath%20data-p%3D%22day%22%20fill%3D%22%23ffc233%22%20d%3D%22M50%2050L67.6%207.5Q76.2%2023.8%2092.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22close%22%20fill%3D%22%230b7d5d%22%20d%3D%22M50%2050L92.5%2032.4Q87%2050%2092.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22cash%22%20fill%3D%22%235cc8f2%22%20d%3D%22M50%2050L92.5%2067.6Q76.2%2076.2%2067.6%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22plan%22%20fill%3D%22%23ff6a3d%22%20d%3D%22M50%2050L67.6%2092.5Q50%2087%2032.4%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22review%22%20fill%3D%22%23b3246b%22%20d%3D%22M50%2050L32.4%2092.5Q23.8%2076.2%207.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22standards%22%20fill%3D%22%23b7a1ff%22%20d%3D%22M50%2050L7.5%2067.6Q13%2050%207.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22industries%22%20fill%3D%22%23c9dd3e%22%20d%3D%22M50%2050L7.5%2032.4Q23.8%2023.8%2032.4%207.5Z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E">
+<script>/* a skipped page transition is not an error */['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(q){if(q&&q.catch)q.catch(function(){})})})})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..750&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="../assets/web.css">
 </head>
-<body>
+<body data-up="../" data-part="route" data-at="How it works">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap">
-<a class="title-link" href="../index.html"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path fill="#cfdff3" stroke="#1a1c22" stroke-width="1.6" d="M9 2h18v20H9z"/><path fill="#f7e48b" stroke="#1a1c22" stroke-width="1.6" d="M6 5h18v20H6z"/><path fill="#fff" stroke="#1a1c22" stroke-width="1.6" d="M3 8h18v20H3z"/></svg><span>Kareem Hesham</span></a>
-<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Main"><a href="../poc/index.html" aria-current="page">How it works</a><a href="../case-study.html">Case study</a><a href="../showroom.html">Showroom</a><a href="../about.html">About</a><a class="go" href="../index.html#contact">Get in touch</a></nav>
-</div></header>
-<div class="sub"><nav class="wrap" aria-label="In this section"><a href="index.html" aria-current="page">Overview</a><a href="architecture.html">Architecture</a><a href="capabilities.html">Capabilities</a><a href="reports.html">Reports</a><a href="index.html#pilot">Pilot</a><a href="slides.html">Slides</a></nav></div>
+<header class="w-bar"><a class="w-name" href="../index.html">Kareem Hesham</a>
+<button class="w-loc" type="button" aria-haspopup="dialog"><svg class="mini" aria-hidden="true" viewBox="0 0 100 100"><path data-p="route" fill="#2f55d4" d="M50 50L32.4 7.5Q50 13 67.6 7.5Z"/><path data-p="day" fill="#ffc233" d="M50 50L67.6 7.5Q76.2 23.8 92.5 32.4Z"/><path data-p="close" fill="#0b7d5d" d="M50 50L92.5 32.4Q87 50 92.5 67.6Z"/><path data-p="cash" fill="#5cc8f2" d="M50 50L92.5 67.6Q76.2 76.2 67.6 92.5Z"/><path data-p="plan" fill="#ff6a3d" d="M50 50L67.6 92.5Q50 87 32.4 92.5Z"/><path data-p="review" fill="#b3246b" d="M50 50L32.4 92.5Q23.8 76.2 7.5 67.6Z"/><path data-p="standards" fill="#b7a1ff" d="M50 50L7.5 67.6Q13 50 7.5 32.4Z"/><path data-p="industries" fill="#c9dd3e" d="M50 50L7.5 32.4Q23.8 23.8 32.4 7.5Z"/><circle cx="50" cy="50" r="8"/></svg><span><small>You are here</small><b>The whole web</b></span></button>
+<button class="w-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="../poc/index.html" aria-current="page">How it works</a><a href="../planning.html">Planning</a><a href="../showroom.html">Showroom</a><a href="../library.html">Library</a><a href="../about.html">Experience</a><a class="go" href="../index.html#contact">Get in touch</a></nav></header>
+<div class="w-sub"><nav aria-label="In this section"><a href="index.html" aria-current="page">Overview</a><a href="architecture.html">Architecture</a><a href="capabilities.html">Capabilities</a><a href="reports.html">Reports</a><a href="index.html#pilot">Pilot</a><a href="slides.html">Slides</a></nav></div>
 <main id="main">
 
-<section class="hero"><div class="wrap">
-<div class="hero-top"><h1>Finance work, checked before anyone signs it</h1>
-<div><p class="lead">A proof of concept. 41 AI skills route, prepare and review the recurring work of a finance team. People approve, post and send.</p>
-<div class="btns"><a class="btn solid" href="slides.html">Open the slides</a><a class="btn" href="architecture.html">See how it works</a></div></div></div>
+<section class="w-land"><div class="w-stage"></div><div class="w-sheet"><h1>Finance work, checked before anyone signs it</h1><p>A proof of concept. 41 AI skills route, prepare and review the recurring work of a finance team. People approve, post and send.</p><div class="w-acts"><a class="w-btn full" href="slides.html">Open the slides</a><a class="w-btn" href="architecture.html">Follow one file</a></div></div></section>
+<section><div class="wrap">
 <div data-run><div class="map">
 <div class="feed"><b>Daily intake</b><span>Meetings, email and chat become one tracker with owners and sources.</span></div>
 <div class="sheet route"><span class="n">Stage 1</span><span class="nm">Route</span><span class="d">Reads the request and decides who takes it.</span><span class="o">Leaves with a clear owner</span></div>
@@ -60,11 +59,7 @@
 <div class="btns"><a class="btn" href="capabilities.html">Browse the capabilities</a></div>
 </div></section>
 
-<section class="on-paper"><div class="wrap">
-<div class="head"><h2>What one live finance team saw</h2></div>
-<div class="results"><div><strong>4 days</strong><p>Business days taken off the month-end close, in the first month.</p></div><div><strong>~250</strong><p>Checklist lines tracked in each close.</p></div><div><strong>~1,500</strong><p>Bank lines a month put through matching.</p></div></div>
-<p class="caveat">Observed in one team in 2026, with no added headcount. These are not a forecast for another team, and the full review loop is <a href="architecture.html#status">still to be proven</a>. Apart from these results and the skill count, the figures in this concept are invented and labelled illustrative.</p>
-</div></section>
+<section class="on-paper"><div class="wrap"><div class="head"><h2>What one live team saw</h2><p class="lead">Holding the web together took four business days off the month-end close in the first month, with no added headcount. It is one team’s result, and the full review loop is <a href="architecture.html#status">still to be proven</a>. Apart from that result and the skill count, every figure here is invented.</p></div></div></section>
 
 <section><div class="wrap">
 <div class="head"><h2>Three ways into a finance transformation</h2><p class="lead">The skeleton stays the same. The starting point depends on where the pressure is.</p></div>
@@ -84,7 +79,8 @@
 <div class="ask"><h3>Questions worth discussing first</h3><ul><li>Which file do you trust least at month end?</li><li>Who reviews it today, and what do they look for?</li><li>Where do requests reach your team?</li><li>What must a person always approve?</li><li>Which data may not leave your systems?</li></ul></div></div>
 </div></section>
 </main>
-<footer class="foot"><div class="wrap"><span>© 2027 Kareem Hesham. All rights reserved.<br>Company names are career history, not endorsements.</span><span class="fl"><a href="../index.html#contact">Contact</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a><a href="../poc/terms.html">Terms of use</a></span></div></footer>
+<footer class="w-foot"><div><span>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</span><span><a href="../index.html#contact">Contact</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a><a href="../poc/terms.html">Terms of use</a></span></div></footer>
+<script src="../assets/corpus.js"></script><script src="../assets/web.js"></script><script src="../assets/ui.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

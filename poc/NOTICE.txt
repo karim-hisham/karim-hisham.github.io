@@ -4,5 +4,5 @@ No licence is granted for reuse. The text, diagrams, layout and code in this
 folder may be viewed. They may not be copied, republished, adapted or used
 commercially without written permission from the copyright holder.
 
-The site uses the Archivo typeface, loaded from Google Fonts under its own
+The site uses the Overpass typeface, loaded from Google Fonts under its own
 licence (SIL Open Font License 1.1).

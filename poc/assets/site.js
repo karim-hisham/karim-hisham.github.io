@@ -4,10 +4,6 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=n=>n<0?'('+Math.abs(n).toLocaleString('en-US')+')':n.toLocaleString('en-US');
 const cell=(n,c='')=>'<td class="num '+(n<0?'neg ':'')+c+'">'+fmt(n)+'</td>';
 
-// menu
-const mb=$('.menu'),nav=$('.top nav');
-if(mb){mb.onclick=()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};$$('a',nav).forEach(a=>a.onclick=()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded','false')})}
-
 // travelling file on the home map
 const run=$('[data-run]');
 if(run){

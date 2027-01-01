@@ -1,4 +1,4 @@
-.deck{background:#dfe1e0}
+.deck{background:#d9dcf0}
 .slide{background:var(--bg);width:1280px;height:720px;padding:58px 72px 92px;position:absolute;left:0;top:0;transform-origin:0 0;display:none;flex-direction:column;overflow:hidden}
 .js .slide.on{display:flex}
 .slide h2{font-size:50px;margin-bottom:38px}
@@ -46,3 +46,5 @@
 .split h3{font-size:38px}.split li{font-size:27px;padding:14px 0}.split>div{min-height:390px}
 .talk{font-size:23px}.qs li{font-size:34px;padding-block:16px}
 }
+
+.slide .results.one{grid-template-columns:1fr}
