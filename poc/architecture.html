@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture | Finance operations, proof of concept</title>
+<meta name="description" content="Five stages, one return loop and a set of fixed rules: how the finance operations concept fits together.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cpath%20fill%3D%22%23cfdff3%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M9%202h18v20H9z%22%2F%3E%3Cpath%20fill%3D%22%23f7e48b%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M6%205h18v20H6z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%231a1c22%22%20stroke-width%3D%221.6%22%20d%3D%22M3%208h18v20H3z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..750&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="title-link" href="index.html"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path fill="#cfdff3" stroke="#1a1c22" stroke-width="1.6" d="M9 2h18v20H9z"/><path fill="#f7e48b" stroke="#1a1c22" stroke-width="1.6" d="M6 5h18v20H6z"/><path fill="#fff" stroke="#1a1c22" stroke-width="1.6" d="M3 8h18v20H3z"/></svg><span>Finance operations, proof of concept</span></a>
+<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="architecture.html" aria-current="page">Architecture</a><a href="capabilities.html">Capabilities</a><a href="reports.html">Reports</a><a href="index.html#pilot">Pilot</a><a class="go" href="slides.html">Open the slides</a></nav>
+</div></header>
+<main id="main">
+
+<section class="page-hero"><div class="wrap"><div class="head"><h1>Five stages and one way back</h1><p class="lead">Every piece of work follows the same path. Select any part of the map to read what it does.</p></div>
+<div class="map">
+<button class="feed" type="button" data-stage="intake" aria-pressed="false"><b>Daily intake</b><span>Meetings, email and chat become one tracker with owners and sources.</span></button>
+<button class="sheet route" type="button" data-stage="route" aria-pressed="false"><span class="n">Stage 1</span><span class="nm">Route</span><span class="d">Reads the request and decides who takes it.</span><span class="o">Leaves with a clear owner</span></button>
+<button class="sheet prepare" type="button" data-stage="prepare" aria-pressed="false"><span class="n">Stage 2</span><span class="nm">Prepare</span><span class="d">Builds the file from its sources.</span><span class="o">Leaves with a hand-off note</span></button>
+<button class="sheet review" type="button" data-stage="review" aria-pressed="false"><span class="n">Stage 3</span><span class="nm">Review</span><span class="d">Checks the file and gives a verdict.</span><span class="o">Leaves with a verdict</span></button>
+<button class="sheet read" type="button" data-stage="read" aria-pressed="false"><span class="n">Stage 4</span><span class="nm">Executive read</span><span class="d">Reads it as a senior reader would.</span><span class="o">Leaves with one clear message</span></button>
+<button class="sheet people" type="button" data-stage="people" aria-pressed="false"><span class="n">Stage 5</span><span class="nm">People</span><span class="d">Approve, post and send.</span><span class="o">Leaves with a signature</span></button>
+<div class="loop" aria-hidden="true"></div><div class="loop-t">Returned to the preparer, twice at most</div>
+<button class="base" type="button" data-stage="stand" aria-pressed="false"><b>House standards</b><span>One set of formats, wording and definitions under every stage.</span></button>
+</div>
+<div class="detail" data-detail aria-live="polite"></div>
+<script type="application/json" id="stage-data">{"intake":{"t":"Daily intake","c":"9 skills","a":"Requests reach a finance team through meetings, email and chat. This group gathers them into one tracker, ranks them and reports where things stand.","b":"Every line keeps a link to where it came from, so anyone can check what was actually asked."},"route":{"t":"Route","c":"3 skills","a":"A request can be a plain sentence. The router decides which skill should take it, in what order, and who will review the result.","b":"It also knows where each file stands, so “is the pack ready?” has an answer."},"prepare":{"t":"Prepare","c":"10 skills","a":"Preparers build the file: a reconciliation, a draft entry, a cash forecast, a report or an audit workpaper.","b":"Each file ends with a hand-off note that states what was done, what it ties to and what is still open."},"review":{"t":"Review","c":"7 skills","a":"A reviewer reads the file separately from the skill that built it. It gives one of three verdicts: the file passes, passes with points to fix, or goes back.","b":"A file can be returned twice on the same point. After that, a person decides."},"read":{"t":"Executive read","c":"1 skill","a":"The last check reads the file the way a senior reader would. It asks whether the message is clear and what question will come back.","b":"This is where correct but unclear work is caught."},"people":{"t":"People","c":"No skill works here","a":"People approve, post and send. No skill records an entry, pays a supplier or sends a report outside the team.","b":"Preparation and checking are already done, so the time goes to judgement."},"stand":{"t":"House standards","c":"11 skills","a":"Formats, wording, definitions and policies live in one place. Every other skill follows them.","b":"A change to a standard is made once and reaches every output."}}</script>
+</div></section>
+
+<section><div class="wrap">
+<div class="head"><h2>One file, start to finish</h2><p class="lead">A payables reconciliation is returned once, corrected and approved. All figures are illustrative.</p></div>
+<div class="walk" data-walk><div><ol><li><button type="button"><i class="route"></i>Route</button></li><li><button type="button"><i class="prepare"></i>Prepare, first version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="prepare"></i>Prepare, second version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="read"></i>Executive read</button></li><li><button type="button"><i class="people"></i>People</button></li></ol><div class="walk-nav"><button class="btn" type="button" data-prev>Back</button><button class="btn solid" type="button" data-next>Next step</button></div></div>
+<div aria-live="polite"><article class="doc route"><p class="who" style="margin-top:0">Route</p><h3>“Please prepare the payables reconciliation for the month”</h3><p>The router picks the preparer, names the reviewer and logs the request in the tracker.</p></article>
+<article class="doc prepare" hidden><p class="who" style="margin-top:0">Prepare, first version</p><h3>The ledger and the supplier listing differ by 5,400</h3><table><tr><td>Ledger balance</td><td class="num">482,300</td></tr><tr><td>Supplier listing</td><td class="num">476,900</td></tr><tr class="t"><td>Difference</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> tied to both reports. The difference is open and not yet explained.</p></article>
+<article class="doc review" hidden><span class="stamp bad">Return</span><p class="who" style="margin-top:0">Review</p><h3>The difference has to be explained before this can pass</h3><p>The balance ties to its sources, but 5,400 has no explanation. The file goes back with one point to answer.</p></article>
+<article class="doc prepare" hidden><p class="who" style="margin-top:0">Prepare, second version</p><h3>The difference is now explained in full</h3><table><tr><td>Goods received, not yet invoiced</td><td class="num">4,150</td></tr><tr><td>Supplier invoice entered twice</td><td class="num">1,250</td></tr><tr class="t"><td>Difference explained</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> nothing is left unexplained. One correction is proposed.</p></article>
+<article class="doc review" hidden><span class="stamp ok">Pass with points</span><p class="who" style="margin-top:0">Review</p><h3>Supported, with one point to act on</h3><p>Cancel the duplicate invoice before the next payment run. Nothing else is open.</p></article>
+<article class="doc read" hidden><p class="who" style="margin-top:0">Executive read</p><h3>Payables are supported, and one duplicate of 1,250 needs cancelling before payment</h3><p>That is the sentence the manager reads first. The detail sits behind it.</p></article>
+<article class="doc people" hidden><span class="stamp ok">Approved</span><p class="who" style="margin-top:0">People</p><h3>A manager approves the file, and a person posts the correction</h3><p>The approval, the file and both versions stay together, so the history can be followed later.</p></article></div></div>
+</div></section>
+
+<section class="on-paper"><div class="wrap"><div class="head"><h2>The story behind the map</h2></div><div class="story">
+<div><h3>It begins with a list</h3><p>A finance team rarely lacks effort. What it lacks is one list. The first skills did nothing clever: they read where requests arrive and wrote them down in one place, with an owner and a source.</p></div>
+<div><h3>Then the work itself</h3><p>Once the list was reliable, the repeating files could follow: reconciliations, entries, bank matching, forecasts and reports. Each became a skill that prepares a draft in the same way every time.</p></div>
+<div><h3>Then doubt, on purpose</h3><p>A draft that arrives quickly is only useful if someone questions it. So the reviewer was kept apart from the preparer, with the right to send work back.</p></div>
+<div><h3>And it ends with a person</h3><p>Nothing leaves the loop without one. The system prepares and checks. Responsibility stays with the person who signs.</p></div></div></div></section>
+
+<section><div class="wrap"><div class="head"><h2>Rules that do not change</h2></div>
+<div class="rules"><div><h3>Skills draft only</h3><p>They do not post entries, make payments or send reports outside the team.</p></div><div><h3>People approve</h3><p>Each type of work has a named approver before it moves.</p></div><div><h3>Every figure has a source</h3><p>A number that cannot be traced back is returned.</p></div><div><h3>Preparer and reviewer are separate</h3><p>No skill passes its own work.</p></div><div><h3>Two returns, then a person</h3><p>The same point cannot circle forever.</p></div><div><h3>Ledger access is read-only</h3><p>Skills read the ledger through exports or read-only access.</p></div></div>
+</div></section>
+
+<section class="on-paper" id="status"><div class="wrap"><div class="head"><h2>What has run, and what is still a concept</h2></div>
+<div class="state"><div class="live"><h3>Has run in a live team</h3><p>Daily capture, triage, team plans, the close checklist, readiness reporting, bank line matching and the first review skills.</p></div><div class="plan"><h3>Still to be proven</h3><p>The full loop as drawn here: a formal hand-off note, three verdicts and the two-return limit. It has been traced on paper against typical requests. A pilot would test it in practice.</p></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© 2027 Kareem Hesham. All rights reserved.</span><span class="fl"><a href="mailto:Karim.Hisham.Elshafei@gmail.com">Contact</a><a href="terms.html">Terms of use</a></span></div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
