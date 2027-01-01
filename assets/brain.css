@@ -1,30 +1,36 @@
-/* Chapter 6: strategy, expansion and IPO. The brain on the left, the CFO's desk on the right. */
+/* Chapter 6: strategy, expansion and IPO. The open currency print on the left, the CFO's desk on the right. */
 .x-brain{background:var(--night);color:#eef3f5}
 .x-brain-in{width:min(1240px,100% - 2*var(--gut) - 40px);margin-inline:auto;min-height:100svh;padding:calc(var(--bar) + 14px) 0 56px}
-/* two columns: the words and the brain on the left, the desk on the right from the same top line */
+/* two columns: the words and the print on the left, the desk on the right from the same top line */
 .x-brain-in{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,58fr);grid-template-rows:auto 1fr;grid-template-areas:"head tool" "brain tool";column-gap:4%;align-content:start}
-.x-brain-head{grid-area:head;padding-top:6px}
+.x-brain-head{grid-area:head;position:relative;z-index:2;padding-top:6px}
 .x-brain-idx{font-size:14px;font-weight:600;line-height:1;margin-bottom:12px;color:var(--g6)}
 .x-brain-head h2{color:#fff;max-width:11em}
 .x-brain-lead{margin-top:14px;font-size:16px;line-height:1.5;color:#c9d3de;max-width:29em}
 
-/* ---- the brain and its four areas ---- */
-.x-brain-left{grid-area:brain;align-self:start;position:sticky;top:calc(var(--bar) + 4px);height:clamp(500px,calc(100svh - var(--bar) - 226px),560px);margin-top:8px}
+/* ---- the print and the four areas ---- */
+.x-brain-left{grid-area:brain;z-index:1;align-self:start;position:sticky;top:calc(var(--bar) + 4px);height:clamp(500px,calc(100svh - var(--bar) - 226px),560px);margin-top:8px}
 .x-brain-stage{position:absolute;inset:0}
-.x-brain-cv{position:absolute;left:0;top:0;pointer-events:none}
+/* both canvases are sized by the script: they run to the page edge and under the desk */
+.x-brain-print,.x-brain-cv{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+/* the lines end softly at the foot of the picture, never in a straight edge */
+.x-brain-print{opacity:0;transition:opacity .8s var(--out);-webkit-mask-image:linear-gradient(#000 calc(100% - 96px),transparent);mask-image:linear-gradient(#000 calc(100% - 96px),transparent)}
+.x-brain-print.ready{opacity:1}
+.x-brain-print.no-print{opacity:.95;background:url(slides/print-levels.webp) no-repeat}
+html.still .x-brain-print{transition:none}
 .x-brain-tabs{position:absolute;inset:0;pointer-events:none}
-.x-brain-tabs button{position:absolute;pointer-events:auto;display:block;width:min(196px,46%);min-height:56px;padding:9px 0 8px;border:0;border-top:2px solid #ffffff3d;background:none;text-align:left;color:#b4c0cc;transition:border-color .3s,color .3s}
+.x-brain-tabs button{position:absolute;pointer-events:auto;display:block;width:min(212px,47%);min-height:56px;padding:9px 0 8px;border:0;border-top:2px solid #ffffff3d;background:none;text-align:left;color:#b4c0cc;text-shadow:0 0 10px var(--night),0 0 5px var(--night),0 0 2px var(--night);transition:border-color .3s,color .3s}
 .x-brain-tabs button:nth-child(1){left:0;top:10px}.x-brain-tabs button:nth-child(2){right:0;top:10px}
 .x-brain-tabs button:nth-child(3){left:0;bottom:110px}.x-brain-tabs button:nth-child(4){right:0;bottom:110px}
 .x-brain-tabs button:nth-child(even){text-align:right}
 .x-brain-tabs b{display:block;font:700 19px/1.25 var(--ui);font-stretch:108%;letter-spacing:-.01em;color:#dbe3ea;transition:color .3s}
-.x-brain-tabs span{display:block;font-size:14px;line-height:1.4}
+.x-brain-tabs span{display:block;font-size:16px;line-height:1.38}
 .x-brain-tabs button:hover{border-color:#ffffffa0;color:#dbe3ea}
 .x-brain-tabs button[aria-selected=true]{border-color:var(--g6);border-top-width:4px;padding-top:7px;color:#fff}
 .x-brain-tabs button[aria-selected=true] b{color:var(--g6)}
 
 /* ---- the desk ---- */
-.x-brain-tool{grid-area:tool;align-self:start;display:flex;flex-direction:column;min-width:0;min-height:762px;background:var(--paper);color:var(--text);padding:22px 28px 0;font-variant-numeric:tabular-nums}
+.x-brain-tool{grid-area:tool;position:relative;z-index:2;align-self:start;display:flex;flex-direction:column;min-width:0;min-height:762px;background:var(--paper);color:var(--text);padding:22px 28px 0;font-variant-numeric:tabular-nums}
 .x-brain-tool :focus-visible{outline-color:var(--d3)}
 .x-brain-panel{display:none;flex:1 0 auto;min-width:0;padding-bottom:14px}.x-brain-panel.on{display:block}
 html.js:not(.still) .x-brain-panel.fade{animation:x-brain-in .25s linear both}
@@ -184,7 +190,8 @@ html:not(.js) .x-brain :is(.x-brain-sliders,.x-brain-chart,.x-brain-res,.x-brain
  .x-brain-tool{padding:20px 20px 0}.x-brain-foot{margin:0 -20px;padding-inline:20px}
  .x-brain-lead{font-size:16px}
  .x-brain-mk{grid-template-columns:minmax(0,1fr) 184px;gap:16px}
- .x-brain-tabs button:nth-child(n+3){width:40%}
+ .x-brain-tabs button:nth-child(n+3){width:44%}
+ .x-brain-tabs b{font-size:18px}
  .x-brain-start dd{font-size:16px}
  .x-brain-planres{grid-template-columns:1fr 1fr;row-gap:10px}
  .x-brain-planres>.x-brain-val{grid-column:1/-1;border:0;border-top:1px solid var(--line);padding:8px 0 0;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}
@@ -193,12 +200,13 @@ html:not(.js) .x-brain :is(.x-brain-sliders,.x-brain-chart,.x-brain-res,.x-brain
  .x-brain-4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* one column: the brain on top, its four areas below it, then the desk */
+/* one column: the print on top, the four tabs below it, then the desk */
 @media(max-width:999px){
  .x-brain-in{display:block;width:calc(100% - 2*var(--gut) - 30px);max-width:760px}
  .x-brain-head{margin-bottom:10px;padding:0}.x-brain-lead{max-width:38em}
  .x-brain-left{position:static;height:auto;margin:0}
- .x-brain-stage{position:relative;height:clamp(270px,52vw,410px)}
+ .x-brain-stage{position:relative;height:clamp(300px,86vw,430px)}
+ .x-brain-tabs button b{line-height:1.2}
  .x-brain-tabs{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
  .x-brain-tabs button,.x-brain-tabs button:nth-child(n){position:static;display:flex;flex-direction:column;justify-content:flex-start;width:auto;text-align:left}
  .x-brain-tool{min-height:0}

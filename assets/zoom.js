@@ -36,38 +36,45 @@ CO.forEach(function(o,i){V['r'+i+'no']=o.no;V['r'+i+'date']=F.date(o.date);V['r'
 SB.forEach(function(o,i){V['s'+i+'no']=o.no;V['s'+i+'date']=F.date(o.date);V['s'+i+'due']=F.date(o.due);V['s'+i+'late']=String(o.late);V['s'+i+'amt']=F.k(o.bal);V['s'+i+'st']=o.hold?'On hold':'Approved'});
 RU.lines.forEach(function(l,i){V['l'+i+'name']=l.name;V['l'+i+'text']=l.text});
 $$('[data-v]').forEach(function(e){var v=V[e.getAttribute('data-v')];if(v!==undefined&&e.textContent!==v)e.textContent=v});
-/* ---- the brain of the opening screen: the same outline, folds, cerebellum and stem as assets/net.js draws ---- */
-var HEMI=[[5,30],[14,12],[36,2],[66,0],[98,7],[126,22],[145,46],[157,76],[158,104],[150,126],[134,143],[112,150],[102,163],[80,171],[56,166],[42,150],[22,146],[8,136],[4,112],[5,70]];
-var brainCache={};
-function brainShape(small){if(brainCache[small])return brainCache[small];
- var q=small?{r1:1,r2:4,cell:3.6,level:.25,rows:4}:{r1:1,r2:4,cell:3.15,level:.2,rows:6},rnd=rng(20270101),BX=3,BY=92,BS=1.09,out={rims:[],folds:[],cereb:[]};
- function spline(p,per){var o=[],n=p.length,i,j;for(i=0;i<n;i++){var a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];for(j=0;j<per;j++){var t=j/per,t2=t*t,t3=t2*t;o.push([0,1].map(function(k){return .5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-e[k])*t2+(-a[k]+3*b[k]-3*c[k]+e[k])*t3)}))}}o.push(o[0].slice());return o}
- function inside(pts,x,y){var c=false,i,j;for(i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
- function edgeDist(pts,x,y){var m=1e9,i;for(i=1;i<pts.length;i++){var ax=pts[i-1][0],ay=pts[i-1][1],dx=pts[i][0]-ax,dy=pts[i][1]-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/((dx*dx+dy*dy)||1)),h=Math.sqrt(Math.pow(x-ax-dx*t,2)+Math.pow(y-ay-dy*t,2));if(h<m)m=h}return m}
- function labyrinth(w,h,r1,r2){var u=new Float32Array(w*h),tmp=new Float32Array(w*h),i,it;for(i=0;i<w*h;i++)u[i]=rnd()-.5;
-  function blur(src,r){var o=new Float32Array(w*h),x,y,k,s,n;for(y=0;y<h;y++)for(x=0;x<w;x++){s=0;n=0;for(k=-r;k<=r;k++){var xx=x+k;if(xx>=0&&xx<w){s+=src[y*w+xx];n++}}tmp[y*w+x]=s/n}for(y=0;y<h;y++)for(x=0;x<w;x++){s=0;n=0;for(k=-r;k<=r;k++){var yy=y+k;if(yy>=0&&yy<h){s+=tmp[yy*w+x];n++}}o[y*w+x]=s/n}return o}
-  for(it=0;it<22;it++){var a=blur(blur(u,r1),r1),b=blur(blur(u,r2),r2);for(i=0;i<w*h;i++){var v=(a[i]-b[i])*5;u[i]=v<-1?-1:v>1?1:v}}return u}
- function contours(u,w,h,level,ok){var ends={},list=[],x,y;
-  var key=function(x,y,e){return e===0?'h'+x+','+y:e===1?'v'+(x+1)+','+y:e===2?'h'+x+','+(y+1):'v'+x+','+y};
-  var pt=function(x,y,e){var a,b,f;if(e===0||e===2){var yy=e===0?y:y+1;a=u[yy*w+x];b=u[yy*w+x+1];f=(level-a)/((b-a)||1e-6);return[x+f,yy]}var xx=e===1?x+1:x;a=u[y*w+xx];b=u[(y+1)*w+xx];f=(level-a)/((b-a)||1e-6);return[xx,y+f]};
-  var Q={1:[[3,0]],2:[[0,1]],3:[[3,1]],4:[[1,2]],5:[[3,0],[1,2]],6:[[0,2]],7:[[3,2]],8:[[2,3]],9:[[2,0]],10:[[0,1],[2,3]],11:[[2,1]],12:[[1,3]],13:[[1,0]],14:[[0,3]]};
-  for(y=0;y<h-1;y++)for(x=0;x<w-1;x++){var c=(u[y*w+x]>level?1:0)|(u[y*w+x+1]>level?2:0)|(u[(y+1)*w+x+1]>level?4:0)|(u[(y+1)*w+x]>level?8:0);if(!Q[c])continue;
-   Q[c].forEach(function(s){var a=key(x,y,s[0]),b=key(x,y,s[1]),g={a:a,b:b,pa:pt(x,y,s[0]),pb:pt(x,y,s[1]),used:false};if(!ok(g.pa[0],g.pa[1])||!ok(g.pb[0],g.pb[1]))return;(ends[a]=ends[a]||[]).push(g);(ends[b]=ends[b]||[]).push(g);list.push(g)})}
-  var res=[];function walk(g,from){var line=[from===g.a?g.pa:g.pb];while(g&&!g.used){g.used=true;var to=from===g.a?g.b:g.a;line.push(from===g.a?g.pb:g.pa);var nx=(ends[to]||[]).filter(function(q){return!q.used})[0];g=nx;from=to}res.push(line)}
-  list.forEach(function(g){if(!g.used&&ends[g.a].length===1)walk(g,g.a);else if(!g.used&&ends[g.b].length===1)walk(g,g.b)});list.forEach(function(g){if(!g.used)walk(g,g.a)});return res}
- var base=spline(HEMI,8);
- [-1,1].forEach(function(side){var o=[],i,arc=0;
-  for(i=0;i<base.length;i++){var a=base[Math.max(0,i-1)],b=base[Math.min(base.length-1,i+1)],p=base[i];if(i)arc+=Math.sqrt(Math.pow(p[0]-a[0],2)+Math.pow(p[1]-a[1],2));var nx=b[1]-a[1],ny=-(b[0]-a[0]),m=Math.sqrt(nx*nx+ny*ny)||1,inner=p[0]<12?.25:1,bump=(Math.pow(Math.abs(Math.sin(arc*Math.PI/(side<0?34:31)+side)),.55)-.6)*7*inner;o.push([p[0]+nx/m*bump,p[1]+ny/m*bump])}
-  var world=function(l){return l.map(function(p){return[side*(BX+p[0]*BS*.98),BY+p[1]*BS*(side<0?1:.985)]})};
-  out.rims.push(world(o));
-  var C=q.cell,gw=Math.round(164/C),gh=Math.round(176/C),u=labyrinth(gw,gh,q.r1,q.r2);
-  contours(u,gw,gh,q.level,function(x,y){var X=x*C,Y=y*C;return inside(o,X,Y)&&edgeDist(o,X,Y)>11}).forEach(function(line){var l=line.map(function(p){return[p[0]*C,p[1]*C]}),i,k,L=0;
-   for(i=1;i<l.length;i++)L+=Math.sqrt(Math.pow(l[i][0]-l[i-1][0],2)+Math.pow(l[i][1]-l[i-1][1],2));if(L<20)return;
-   for(k=0;k<2;k++)for(i=1;i<l.length-1;i++)l[i]=[(l[i-1][0]+2*l[i][0]+l[i+1][0])/4,(l[i-1][1]+2*l[i][1]+l[i+1][1])/4];
-   out.folds.push(world(l))})});
- for(var r=0;r<q.rows;r++){var t=r/(q.rows-1),y=262+t*42,half=lerp(92,40,t*t);[-1,1].forEach(function(side){var p=[[side*22,y+7],[side*half*.42,y+11],[side*half*.75,y+7],[side*half,y-6-t*5]],line=[],i;
-   for(i=0;i<=16;i++){var k=i/16,v=1-k,a=v*v*v,b=3*v*v*k,c=3*v*k*k,e=k*k*k;line.push([a*p[0][0]+b*p[1][0]+c*p[2][0]+e*p[3][0],a*p[0][1]+b*p[1][1]+c*p[2][1]+e*p[3][1]])}out.cereb.push(line)})}
- return brainCache[small]=out}
+/* ---- the open print, small: on the Finance picture the globe stands over the cord, the pound, the riyal and the dirham on its curve.
+   It is a still taken from the print itself at the very size it is seen, once for each size; without WebGL, a saved picture of it ---- */
+var stills={},wanted={},flatPic=null;
+/* the saved picture: its size, the side of a currency in it, and the foot of the riyal */
+var PIC={w:1080,h:480,g:130,b:200};
+/* in the picture's own units: the centre, the side g of a currency, the foot of the riyal b, how far the other two stand from it,
+   the box the still fills, and the top of the cord */
+function spot(nw){return nw?{cx:134,b:86,g:50,off:98,x:-53,y:0,w:375,hh:184,top:122,pitch:2.2}
+ :{cx:368,b:152,g:96,off:187,x:8,y:0,w:720,hh:328,top:186,pitch:2.7}}
+/* the riyal in the middle and highest, the pound and the dirham a third of a side lower; and the horizon under them */
+function cells(q){return[[q.cx,q.b],[q.cx-q.off,q.b+q.g*.32],[q.cx+q.off,q.b+q.g*.32]]}
+function horizonY(q){return q.b+q.g*.47}
+/* the still fades out towards its own edges, so that it never ends in a line; where it reaches past the left of the art, from there */
+function soften(x,W,H,from,to){x.globalCompositeOperation='destination-out';
+ [[from,0,to,0],[W,0,W*.88,0],[0,0,0,H*.1],[0,H,0,H*.72]].forEach(function(e){var g=x.createLinearGradient(e[0],e[1],e[2],e[3]);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)});x.globalCompositeOperation='source-over'}
+function saved(){if(flatPic)return;flatPic=new Image();flatPic.onload=function(){paintTextures()};flatPic.src='assets/slides/print-levels.webp'}
+function takeStill(nw,k){var key=(nw?'n':'w')+k;if(wanted[key])return key;wanted[key]=true;
+ var q=spot(nw),c=d.createElement('canvas'),made=null,at=cells(q).map(function(p){return[p[0]-q.x,p[1]-q.y,q.g]});
+ try{made=window.PRINT&&window.PRINT.mount(c,{still:true,keep:true,w:q.w,h:q.hh,dpr:k,time:7,
+   place:function(){return{sar:at[0],gbp:at[1],aed:at[2],y:horizonY(q)-q.y,pitch:q.pitch,span:q.g*4,gain:1.14}},
+   onready:function(){var o=d.createElement('canvas');o.width=c.width;o.height=c.height;var x=o.getContext('2d');x.drawImage(c,0,0);var z=o.width/q.w,l=Math.max(0,-q.x)*z;soften(x,o.width,o.height,l,l+(nw?20*z:o.width*.12));stills[key]=o;
+    var gl=c.getContext('webgl'),lose=gl&&gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();setTimeout(paintTextures,0)}})}catch(e){made=null}
+ if(!made)saved();return key}
+function drawPrint(x,nw){var q=spot(nw),k=Math.round(x.getTransform().a*100)/100,im=stills[takeStill(nw,k)],n;
+ /* until the still of this size is ready, one of another size stands in */
+ if(!im)for(n in stills)if(n.charAt(0)===(nw?'n':'w'))im=stills[n];
+ if(im){x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(im,Math.round(q.x*k),Math.round(q.y*k),Math.round(q.w*k),Math.round(q.hh*k));x.restore()}
+ else if(flatPic&&flatPic.complete&&flatPic.naturalWidth){var z=q.g/PIC.g;x.drawImage(flatPic,q.cx-PIC.w*z/2,q.b-PIC.b*z,PIC.w*z,PIC.h*z)}}
+/* the print in a few strokes: a small globe with its meridians and parallels, long lines out to both sides and a bridge arch over it */
+function tinyPrint(x,y,u){var p=function(a){return a.map(function(v,i){return i%2?n1(y+v*u):n1(x+v*u)}).join(' ')},out='';
+ out+=P('M'+p([-14,9])+'A'+n1(14*u)+' '+n1(14*u)+' 0 0 1 '+p([14,9]),sk(PC[1],1.1));
+ [[-12.1,3,6],[-9.3,-.5,1.8]].forEach(function(l){out+=P('M'+p([l[0],l[1]])+'Q'+p([0,l[2]])+' '+p([-l[0],l[1]]),sk(PC[1],.8,.8))});
+ [-7.5,0,7.5].forEach(function(m){out+=P('M'+p([0,-4])+'Q'+p([m,0])+' '+p([m,9]),sk(PC[1],.8,.8))});
+ out+=P('M'+p([-24,10])+'Q'+p([-12,7.6])+' '+p([0,9])+'Q'+p([12,10.4])+' '+p([24,8]),sk(PC[4],.9,.95))+P('M'+p([-19,13])+'Q'+p([0,11.4])+' '+p([19,13]),sk(PC[4],.8,.6));
+ out+=P('M'+p([-18,5])+'Q'+p([-10,-11])+' '+p([0,-7.5])+'Q'+p([10,-11])+' '+p([18,5]),sk(GLYPH,1.2));
+ [[-18,5,PC[0]],[0,-7.5,PC[1]],[18,5,PC[3]]].forEach(function(m){out+=C(x+m[0]*u,y+m[1]*u,1.9*u,f(m[2]))});return out}
+/* where the ledger characters run: out of the head of the cord and along the horizon to one side, under the currencies */
+function horizon(nw,s){var q=spot(nw),x0=q.cx+s*(nw?12:22),xe=q.cx+s*(nw?(s<0?110:150):340),y0=q.top-(nw?1:3),y1=horizonY(q)+(nw?9:0),l=[],i;
+ for(i=0;i<=40;i++){var u=i/40;l.push([x0+(xe-x0)*Math.pow(u,1.15),y0-(y0-y1)*Math.sin(Math.min(1,u*3.2)*Math.PI/2)+Math.sin(u*8+s*2)*(nw?2:4.5)*u])}return l}
 /* ---- drawing helpers ---- */
 var INK='#13253f',MUTED='#5a6470',CLAY='#a55a3f',GLYPH='#dff1ec',SEGC=['#2f5f94','#c98f2b','#2a9d84','#c8644c','#8d7fcb'];
 var TINT=['#e6bfa8','#afcdbd','#adc7e0','#c9c3e2','#ead7a6','#e4c2c9'],TONE=['#a55a3f','#37725f','#335e8b','#625d9b','#86631c','#98506a'],GL=['#e8b8a0','#aadece','#a0c8e8','#c8c2e8','#ecd6a0','#e8bcc6'];
@@ -146,7 +153,7 @@ function company(nw){var w=nw?360:900,h=nw?480:700,c=nw?[180,240]:[450,350],M=nw
   txt+=T(q.x,q.y+(nw?5:8),q.n,nw?15:22,MID+' '+B7+' '+f(INK))});
  /* Finance, the brightest organ, already holds the next picture */
  art+=E(c[0],c[1],o.fx*1.24,o.fy*1.24,f('#f1f8f5')+' fill-opacity=".1"')+E(c[0],c[1],o.fx*1.12,o.fy*1.12,f('#f1f8f5')+' fill-opacity=".16"')+E(c[0],c[1],o.fx,o.fy,f('#f1f8f5'))+E(c[0],c[1],o.cx,o.cy,f(BG[2]));
- var ks=[o.cx/34,o.cy/28];art+=P('M'+c[0]+' '+n1(c[1]-o.cy*.52)+'V'+n1(c[1]+o.cy*.72),sk(GLYPH,1.4,.8))+E(c[0],c[1]-o.cy*.52,o.cx*.18,o.cy*.15,f(GLYPH));
+ var ks=[o.cx/34,o.cy/28];art+=P('M'+c[0]+' '+n1(c[1]-o.cy*.34)+'V'+n1(c[1]+o.cy*.72),sk(GLYPH,1.4,.8))+tinyPrint(c[0],c[1]-o.cy*.5,o.cy*.027);
  [-.24,-.06,.12,.3,.48].forEach(function(v,i){var y=c[1]+v*o.cy;[-1,1].forEach(function(s){art+=P('M'+c[0]+' '+n1(y)+'q'+n1(s*o.cx*.25)+' 0 '+n1(s*o.cx*(i===1&&s>0?.5:.62))+' '+n1(o.cy*.1),sk(PC[i],1.2))})});
  txt+=T(c[0],c[1]+o.fy-(nw?11:15),'Finance',nw?15:23,MID+' '+B8+' '+f(INK));
  return{w:w,h:h,f:c,ring:nw?52:90,plate:P(mem,f(BG[1])+' stroke="'+TINT[1]+'" stroke-width="'+(nw?2:3)+'"'),art:art,txt:txt,
@@ -189,18 +196,15 @@ function report(nw,ap){var ch=aged(nw,ap),fc=ch.f,w=nw?360:900,h=nw?480:700,art=
  return{w:w,h:h,f:fc,ringBox:ap?(nw?[fc[0]>0?22:22,32]:[86,32]):(nw?[14,30]:[86,14]),pulse:nw?6:9,plate:plate,art:art+ch.art,txt:txt+ch.txt,thread:nw?'M104 480 C 104 400 106 330 '+fc:ap?'M306 700 C 306 640 298 590 '+fc:'M306 700 C 306 630 310 598 '+fc}}
 
 /* ======== 3. Finance: a small nervous system written in ledger characters, with the AI strand round its cord ======== */
-function finance(nw,ap){var w=nw?360:900,h=nw?480:700,cx=nw?116:368,art='',txt='',strands=[],nerves=[],names=['Plan to perform','Order to cash','Purchase to pay','Cash and treasury','Record to report'];
+function finance(nw,ap){var w=nw?360:900,h=nw?480:700,q=spot(nw),cx=q.cx,art='',txt='',strands=[],nerves=[],names=['Plan to perform','Order to cash','Purchase to pay','Cash and treasury','Record to report'];
  var ys=nw?[138,196,300,388,438]:[236,318,444,536,604],RCS=nw?[[300,202],[300,308]]:[[810,308],[810,462]],RS=nw?[344/7,464/7]:[860/7,660/7],side=ap?1:0,RC=RCS[side];
- /* the brain of the opening screen */
- var shape=brainShape(nw),bk=nw?.42:.78,btop=nw?20:34,world=function(l){return l.map(function(q){return[cx+q[0]*bk,btop+(q[1]-92)*bk]})};
- var rims=shape.rims.map(world),folds=shape.folds.map(world),cereb=shape.cereb.map(world);
+ /* the globe of the open print stands over the cord */
+ var cordTop=q.top,runs=[horizon(nw,-1),horizon(nw,1)];
  var line=function(l){return 'M'+l.map(function(q){return n1(q[0])+' '+n1(q[1])}).join('L')};
- art+=P(rims.map(function(l){return line(l)+'Z'}).join(''),f(GLYPH)+' fill-opacity=".07" stroke="'+GLYPH+'" stroke-opacity=".3" stroke-width="1.1" stroke-linejoin="round"');
- art+=P(folds.map(line).join(''),sk(GLYPH,nw?.9:1.1,.26))+P(cereb.map(line).join(''),sk(GLYPH,1,.24));
- var by=btop+(170-92)*bk;
- [-1,0,1].forEach(function(s){strands.push([[cx+s*(nw?3:7),by],[cx+s*(nw?5:9),btop+(320-92)*bk]])});
+ /* the top of the cord opens into the globe */
+ [-1,0,1].forEach(function(s){strands.push(sample('M'+(cx+s*(nw?4:8))+' '+(cordTop+(nw?8:14))+'Q'+(cx+s*(nw?5:9))+' '+(cordTop-(nw?6:10))+' '+(cx+s*(nw?22:40))+' '+(cordTop-(s?(nw?11:20):(nw?17:30))),10))});
  var end=nw?446:644;
- var cordTop=btop+(300-92)*bk,cord='M'+cx+' '+n1(cordTop)+'L'+cx+' '+end;art+=P(cord,sk(GLYPH,nw?7:11,.1))+P(cord,sk(GLYPH,1,.3));
+ var cord='M'+cx+' '+n1(cordTop)+'L'+cx+' '+end;art+=P(cord,sk(GLYPH,nw?7:11,.1))+P(cord,sk(GLYPH,1,.3));
  [-1,0,1].forEach(function(s){var x=cx+s*(nw?5:9);strands.push([[x,cordTop],[x,end-(s?16:0)]])});
  [-1,0,1].forEach(function(s){var p='M'+cx+' '+(end-6)+'Q'+(cx+s*(nw?8:16))+' '+(end+(nw?2:10))+' '+(cx+s*(nw?14:30))+' '+(end+(nw?14:32));art+=P(p,sk(GLYPH,1,.3));strands.push(sample(p,10))});
  /* the AI strand: two fine waves crossing, wound round the cord */
@@ -213,7 +217,7 @@ function finance(nw,ap){var w=nw?360:900,h=nw?480:700,cx=nw?116:368,art='',txt='
   nerves.push({p:rp,c:c,i:i},{p:lp,c:c,i:i});art+=P(rp,sk(c,focal?3.2:1.8,focal?1:.75))+P(lp,sk(c,1.6,.75))+tuft(xl,yl,-1,c,i*13+3);
   /* each name starts a clear step after the last dot of its fibre */
   if(to<0){art+=tuft(xr,yr,1,c,i*17+9);txt+=T(reach+(nw?9:15),yr+(nw?5:7),names[i],nw?15:20,B7+' '+f(c))}
-  else txt+=nw?T(cx+20,y-16,names[i],15,B7+' '+f(c)):T(cx+196,y-22,names[i],20,B7+' '+f(c))});
+  else txt+=nw?T(cx+15,y-16,names[i],15,B7+' '+f(c)):T(cx+196,y-22,names[i],20,B7+' '+f(c))});
  /* the two reports, waiting at the end of Order to cash and of Purchase to pay: true miniatures of the next picture */
  var mc=nw?[180,240]:[450,350];
  [0,1].forEach(function(to){var rep=report(nw,!!to),c=RCS[to],on=to===side;
@@ -224,11 +228,16 @@ function finance(nw,ap){var w=nw?360:900,h=nw?480:700,cx=nw?116:368,art='',txt='
    :(ap?'M900 590 C 898 540 896 480 '+[RC[0]+RS[0]/2+10,RC[1]]:'M900 150 C 850 160 820 200 '+[RC[0]+16,RC[1]-RS[1]/2-10]);
  return{w:w,h:h,f:RC,ringBox:[RS[0]+(nw?14:16),RS[1]+(nw?14:16)],texKey:'finance',
   pulse:nw?8:10,plate:E(w/2,h/2,nw?175:440,nw?235:360,f(BG[2])),art:art+waves.map(function(l){return P(line(l),sk('#ffffff',nw?1.3:1.8,.92)+' stroke-linejoin="round"')}).join(''),txt:txt,thread:thr,
-  tex:function(x){rims.forEach(function(p,i){along(x,p,nw?4.4:7.6,nw?5.2:9,GLYPH,.98,i+3)});folds.forEach(function(p,i){along(x,p,nw?4:6.8,nw?4.4:7,i%5===2?PC[1]:GLYPH,.84,i+19)});cereb.forEach(function(p,i){along(x,p,nw?4.2:6.6,nw?4.4:6.8,GLYPH,.72,i+61)});
+  tex:function(x){drawPrint(x,nw);
+    /* a soft light where the cord enters the globe, then the characters run out along the horizon and thin away */
+    var gy=cordTop-(nw?4:6),gr=x.createRadialGradient(cx,gy,0,cx,gy,q.g*.9);gr.addColorStop(0,'rgba(176,222,204,.16)');gr.addColorStop(1,'rgba(176,222,204,0)');x.fillStyle=gr;x.fillRect(cx-q.g*.9,gy-q.g*.9,q.g*1.8,q.g*1.8);
+    runs.forEach(function(l,k){var far=k?'#f0d9a4':'#cfc6ee',below=l.map(function(p,j){return[p[0],p[1]+(nw?7:11)*Math.min(1,j/8)]});
+      /* set from left to right on both sides, so that they are never upside down */
+      [.8,.54,.32,.15].forEach(function(a,j){var at=j*10,set=function(v){var c=v.slice(at,at+11);return k?c:c.reverse()};along(x,set(l),nw?5.6:9.6,nw?4.8:8,j<2?GLYPH:far,a,3+j+k*9);along(x,set(below),nw?8:14,nw?4.2:6.6,far,a*.55,31+j+k*9)})});
     strands.forEach(function(p,i){along(x,p,nw?6:9.5,nw?6:9,GLYPH,.8,i+41)});
     nerves.forEach(function(n,i){var pts=sample(n.p,30).map(function(q){return[q[0],q[1]-(nw?5:8)]});along(x,pts,nw?7:11,nw?5.5:8.5,n.c,.7,i+71)});
-    var r=rng(23),i;x.fillStyle=GLYPH;for(i=0;i<(nw?50:120);i++){x.globalAlpha=.07+r()*.18;dot(x,w*.04+r()*w*.92,h*.03+r()*h*.94,.7+r()*1.5)}x.globalAlpha=1},
-  live:function(g,t){nerves.forEach(function(n,k){var c=n.c2||(n.c2=parseCurve(n.p)),j;g.fillStyle='#fff';for(j=0;j<2;j++){var u=((t*(.16+.02*n.i)+j/2+k*.17)%1+1)%1,v=(k%2)^j?1-u:u,q=bez(c,v*.999);g.globalAlpha=Math.min(1,u*6,(1-u)*6);dot(g,q[0],q[1],nw?2.4:3.6)}});
+    var r=rng(23),i,on=cells(q),free=function(px,py){return on.every(function(c){return Math.abs(px-c[0])>q.g*.55||py<c[1]-q.g*1.05||py>c[1]+q.g*.05})};x.fillStyle=GLYPH;for(i=0;i<(nw?50:120);i++){x.globalAlpha=.07+r()*.18;var px=w*.04+r()*w*.92,py=h*.03+r()*h*.94,pr=.7+r()*1.5;if(free(px,py))dot(x,px,py,pr)}x.globalAlpha=1},
+  live:function(g,t){runs.forEach(function(l,k){var n=l.length-1,j;for(j=0;j<3;j++){var u=((t*.11+j/3+k*.17)%1+1)%1,v=u*n,i=Math.min(n-1,Math.floor(v)),m=v-i;g.fillStyle=j?'#fff':k?'#f0d9a4':'#cfc6ee';g.globalAlpha=Math.min(1,u*6,(1-u)*2.2);dot(g,lerp(l[i][0],l[i+1][0],m),lerp(l[i][1],l[i+1][1],m),nw?1.8:2.8)}});g.globalAlpha=1;nerves.forEach(function(n,k){var c=n.c2||(n.c2=parseCurve(n.p)),j;g.fillStyle='#fff';for(j=0;j<2;j++){var u=((t*(.16+.02*n.i)+j/2+k*.17)%1+1)%1,v=(k%2)^j?1-u:u,q=bez(c,v*.999);g.globalAlpha=Math.min(1,u*6,(1-u)*6);dot(g,q[0],q[1],nw?2.4:3.6)}});
     waves.forEach(function(l,k){var n=l.length-1,j;g.fillStyle='#fff';for(j=0;j<2;j++){var u=((t*.14+j/2+k*.25)%1+1)%1,v=(k?1-u:u)*n,i=Math.min(n-1,Math.floor(v)),m=v-i;g.globalAlpha=Math.min(1,u*8,(1-u)*8);dot(g,lerp(l[i][0],l[i+1][0],m),lerp(l[i][1],l[i+1][1],m),nw?2.2:3.2)}});g.globalAlpha=1}}}
 
 /* ======== 5. Customer: the statement of one account ======== */

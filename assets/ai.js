@@ -9,19 +9,21 @@ var $=S.$,$$=S.$$,F=D.F,clamp=S.clamp,lerp=S.lerp,smooth=S.smooth;
 var wall=$('.x-ai-wall',root),stage=$('.x-ai-stage',root),type=$('.x-ai-type',stage),lines=$$('.x-ai-line',type),verbs=$$('.x-ai-verbs li',stage),room=$('.x-ai-room path',stage),shades=$$('.x-ai-shade',stage);
 var W=0,H=0,floorY=0,p=0,time=0,phone=false,form='wide',keep=[],barH=76,DRIFT=[.045,-.03,.024,-.022];
 var texts=['.x-ai-head','.x-ai-verbs','.x-ai-lede'].map(function(q){return $(q,stage)});
-/* each object: size, content radius and turn; then for wide screens, phones and upright tablets:
-   centre at the start of the scroll, centre at the end, size, and the place it rests when movement is paused (shares of the stage) */
+/* each object: size, content radius (and half height for a wide one, ry) and turn; then for wide screens, phones and
+   upright tablets: centre at the start of the scroll, centre at the end, size, and the place it rests when movement is
+   paused (shares of the stage) */
 var OBJ={
  knot:{max:360,rad:.44,r:[-8,16],f:0,
    wide:[[.885,.45],[.66,.58],.25,[.885,.44]],phone:[[.22,.31],[.68,.50],.50,[.22,.30]],upright:[[.74,.30],[.60,.56],.40,[.75,.31]]},
- coin:{max:320,rad:.45,r:[0,10],f:0,
-   wide:[[.545,.37],[.36,.62],.15,[.56,.35]],phone:[[.60,.74],[.30,.62],.24,[.72,.70]],upright:[[.66,.755],[.34,.62],.20,[.66,.76]]},
+ /* the waving note: 24 moments of one wave, about one and a half times as wide as it is high */
+ note:{max:400,rad:.47,ry:.31,r:[-7,4],f:2,
+   wide:[[.542,.375],[.672,.325],.212,[.56,.355]],phone:[[.68,.755],[.60,.745],.50,[.68,.755]],upright:[[.66,.755],[.40,.70],.31,[.66,.76]]},
  hammer:{max:470,rad:.43,r:[37,-4],f:0,
    wide:[[.18,.568],[.215,.556],.255,[.19,.562]],phone:[[.75,.29],[.56,.25],.42,[.73,.29]],upright:[[.30,.255],[.72,.29],.36,[.32,.26]]},
  clip:{max:280,rad:.40,r:[-6,-34],f:0,
    wide:[[.91,.71],[.85,.62],.15,[.915,.69]],phone:[[.14,.76],[.36,.66],.24,[.16,.74]],upright:[[.12,.74],[.16,.755],.18,[.14,.73]]},
  check:{max:240,rad:.41,r:[-10,14],f:0,
-   wide:[[.60,.715],[.72,.69],.12,[.63,.71]],phone:[[.24,.745],[.38,.765],.27,[.26,.745]],upright:[[.30,.80],[.64,.80],.20,[.34,.80]]}
+   wide:[[.60,.715],[.72,.69],.12,[.63,.71]],phone:[[.15,.865],[.19,.88],.25,[.16,.865]],upright:[[.30,.80],[.64,.80],.20,[.34,.80]]}
 };
 var objs=$$('.x-ai-obj',stage).map(function(el,i){
  var name=el.className.match(/x-ai-o-(\w+)/)[1],o=OBJ[name];
@@ -30,7 +32,8 @@ var objs=$$('.x-ai-obj',stage).map(function(el,i){
 
 function drawSprite(x,frame){
  if(!x.img||!x.img.complete||!x.img.naturalWidth)return;
- var f=((frame%24)+24)%24,a=Math.floor(f),m=Math.round(smooth(clamp((f-a-.3)/.4))*6)/6,key=a+':'+m;
+ /* a turning object holds each moment and cross-fades to the next; a wave never rests, so it fades all the way */
+ var f=((frame%24)+24)%24,a=Math.floor(f),m=x.name==='note'?Math.round((f-a)*8)/8:Math.round(smooth(clamp((f-a-.3)/.4))*6)/6,key=a+':'+m;
  if(key===x.key)return;x.key=key;x.el.classList.add('live');
  var g=x.cv.getContext('2d'),b=(a+1)%24,s=320;
  g.globalCompositeOperation='source-over';g.clearRect(0,0,s,s);
@@ -58,16 +61,16 @@ function place(){
   if(still){cx=g[3][0]*W;cy=g[3][1]*H;rot=o.r[0]*.9}
   else{cx=lerp(A[0],B[0],p)*W+Math.sin(t*.23+k)*W*.006;cy=lerp(A[1],B[1],p)*H+Math.sin(t*.37+k*2.1)*H*.012;rot=lerp(o.r[0],o.r[1],p)+Math.sin(t*.29+k)*3.5}
   /* no object may cross the title, the verbs, the lines at the bottom left or the header */
-  var rr=x.size*o.rad+18;
-  for(var j=0;j<keep.length;j++){var z=keep[j],dx=cx-clamp(cx,z.l,z.r),dy=cy-clamp(cy,z.t,z.b),dd=Math.sqrt(dx*dx+dy*dy);
-   if(dd>=rr)continue;if(dd>.5){cx+=dx/dd*(rr-dd);cy+=dy/dd*(rr-dd)}else cy=z.t<H/2?z.b+rr:z.t-rr}
-  cy=Math.max(cy,barH+x.size*o.rad*.9);
+  var ry=o.ry||o.rad,rx=x.size*o.rad+18,rv=x.size*ry+18;
+  for(var j=0;j<keep.length;j++){var z=keep[j],dx=cx-clamp(cx,z.l,z.r),dy=cy-clamp(cy,z.t,z.b),dd=Math.sqrt(dx*dx/(rx*rx)+dy*dy/(rv*rv));
+   if(dd>=1)continue;if(dx*dx+dy*dy>.25){cx+=dx*(1/dd-1);cy+=dy*(1/dd-1)}else cy=z.t<H/2?z.b+rv:z.t-rv}
+  cy=Math.max(cy,barH+x.size*ry*.9);
   x.el.style.transform='translate3d('+(cx-x.size/2).toFixed(1)+'px,'+(cy-x.size/2).toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg)';
-  if(x.cv){if(still){if(x.key!=='still'){x.key='still';x.el.classList.remove('live')}}else drawSprite(x,o.f+(x.name==='coin'?t*3.4+p*22:t*4.2+p*16))}
+  if(x.cv){if(still){if(x.key!=='still'){x.key='still';x.el.classList.remove('live')}}else drawSprite(x,o.f+(x.name==='note'?t*5.5+p*16:t*4.2+p*16))}
   /* a contact shadow only when the object comes near the floor */
   var low=clamp(1-(floorY-(cy+x.size*.3))/(H*.08));
   x.shade.style.opacity=(low*.9).toFixed(3);
-  if(low>0)x.shade.style.transform='translate3d('+cx.toFixed(1)+'px,'+Math.max(cy+x.size*.43,floorY+H*.035).toFixed(1)+'px,0) scale('+(x.size/210*(0.8+low*.2)).toFixed(3)+',1)';
+  if(low>0)x.shade.style.transform='translate3d('+cx.toFixed(1)+'px,'+Math.max(cy+x.size*(o.ry?o.ry+.06:.43),floorY+H*.035).toFixed(1)+'px,0) scale('+(x.size/210*(0.8+low*.2)).toFixed(3)+',1)';
  }
 }
 
@@ -113,7 +116,7 @@ function layout(){
  keep=texts.map(function(el){var r=el.getBoundingClientRect();return{l:r.left-sr.left,r:r.right-sr.left,t:r.top-sr.top,b:r.bottom-sr.top}});
  var unit=form==='wide'?Math.min(W,H*1.6):W;
  objs.forEach(function(x){
-  x.shown=!(phone&&(x.name==='coin'||x.name==='clip'));
+  x.shown=!(phone&&x.name==='clip');
   x.el.style.display=x.shown?'':'none';x.shade.style.display=x.shown?'':'none';
   x.size=Math.round(Math.min(x.o.max,x.o[form][2]*unit));
   /* a short phone has no room for the check mark between the type and the two sentences: it stays out */

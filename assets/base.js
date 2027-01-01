@@ -1,6 +1,8 @@
 /* Shared behaviour: header tone, chapter strip, pause button, tooltips, and one clock for every moving scene */
 (function(){
 'use strict';
+/* a copy on another address without guard.js gets it from here */
+if(!window.KH&&/^http/.test(location.protocol)&&!/^(karim-hisham\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)){var gs=document.createElement('script');gs.src=document.currentScript.src.replace(/base\.js.*/,'guard.js');document.head.appendChild(gs);return}
 var d=document,root=d.documentElement,$=function(s,e){return(e||d).querySelector(s)},$$=function(s,e){return[].slice.call((e||d).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion: reduce)'),stillFns=[],saved=null;try{saved=localStorage.getItem('k-still')}catch(e){}
 var S={$:$,$$:$$,still:saved===null?rm.matches:saved==='1',small:function(){return innerWidth<=900},dpr:function(){return Math.min(devicePixelRatio||1,2)},

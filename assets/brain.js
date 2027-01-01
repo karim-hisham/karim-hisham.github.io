@@ -1,5 +1,5 @@
 /* Chapter 6: strategy, expansion and IPO.
-   First the calculations, as pure functions (exported for node). Then the brain and the four tools.
+   First the calculations, as pure functions (exported for node). Then the four tools and the open print.
    All amounts inside the calculations are in thousands. */
 (function(){
 'use strict';
@@ -202,12 +202,12 @@ $$('.x-brain-countries button').forEach(function(b){var svg=$('svg',b);
  b.addEventListener('click',function(){st.country=b.dataset.c;$$('.x-brain-countries button').forEach(function(q){q.setAttribute('aria-pressed',q===b)});render()})});
 
 /* ---- choosing an area ---- */
-var tabs=$$('[role=tab]'),KEYS=tabs.map(function(t){return t.dataset.k}),panels=$$('[role=tabpanel]'),timer=0,brain=null;
+var tabs=$$('[role=tab]'),KEYS=tabs.map(function(t){return t.dataset.k}),panels=$$('[role=tabpanel]'),timer=0,pic=null;
 function drawOnce(){[chPlan,chMarket].forEach(function(c){var e=c.el;e.classList.remove('drawing');void e.offsetWidth;e.classList.add('drawing')});clearTimeout(timer);timer=setTimeout(function(){chPlan.el.classList.remove('drawing');chMarket.el.classList.remove('drawing')},800)}
 function select(k){if(k===st.tab)return;st.tab=k;S.tip();chPlan.i=chMarket.i=-1;
  tabs.forEach(function(t){var on=t.dataset.k===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
  panels.forEach(function(p){var on=p.id==='x-brain-'+k;p.classList.toggle('on',on);p.classList.toggle('fade',on)});
- drawOnce();render();if(brain)brain.choose(KEYS.indexOf(k))}
+ drawOnce();render();if(pic)pic.choose(KEYS.indexOf(k))}
 tabs.forEach(function(t,i){t.addEventListener('click',function(){select(t.dataset.k)});
  t.addEventListener('keydown',function(e){var j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:tabs.length-1}[e.key];if(j===undefined)return;e.preventDefault();j=(j+tabs.length)%tabs.length;tabs[j].focus();select(tabs[j].dataset.k)})});
 $('#x-brain-tofund').addEventListener('click',function(){var gap=outside();st.from=gap;st.amount=S.clamp(Math.round(gap*10)/10,200,4000);select('fund');
@@ -219,141 +219,156 @@ render();
 new IntersectionObserver(function(e,o){if(e[e.length-1].isIntersecting){o.disconnect();drawOnce();render()}},{threshold:.25}).observe($('.x-brain-tool'));
 if(document.fonts)document.fonts.ready.then(function(){render()});
 
-/* ======== the brain ======== */
-var stage=$('.x-brain-stage'),cv=$('.x-brain-cv'),g=cv.getContext('2d');
+/* ======== the print ======== */
+/* The open currency print (print.js) fills the left of the chapter: one globe whose lines open into a horizon that runs to the page edge
+   and under the desk. The pound, the riyal and the dirham stand on its curve, the same size each, and the arches of a bridge join them.
+   A cord of ledger characters rises into the globe and thins out along the horizon, and the signals of the five workflows climb it and
+   run out to both sides. Each tab lights its part: market entry the currencies and the bridge, the others the globe and its lines.
+   Two canvases of one size: the print, and over it the cord and the signals. Nothing written ever crosses a currency. */
+var stage=$('.x-brain-stage'),pcv=$('.x-brain-print'),cv=$('.x-brain-cv'),g=cv.getContext('2d'),print=null;
 var TAU=Math.PI*2,CHARS='DrCr0123456789=+−%DrCr·',MONO='"Martian Mono",ui-monospace,monospace';
-var HEMI=[[5,30],[14,12],[36,2],[66,0],[98,7],[126,22],[145,46],[157,76],[158,104],[150,126],[134,143],[112,150],[102,163],[80,171],[56,166],[42,150],[22,146],[8,136],[4,112],[5,70]];
-var BX=3,BY=92,BS=1.09;
-function rng(s){return function(){s=(s*48271)%2147483647;return s/2147483647}}
-function spline(p,per){var o=[],n=p.length,i,j;for(i=0;i<n;i++){var a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];for(j=0;j<per;j++){var t=j/per,t2=t*t,t3=t2*t;o.push([0,1].map(function(k){return .5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-e[k])*t2+(-a[k]+3*b[k]-3*c[k]+e[k])*t3)}))}}o.push(o[0].slice());return o}
-function inside(p,x,y){var c=false,i,j;for(i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function edgeDist(p,x,y){var m=1e9,i;for(i=1;i<p.length;i++){var ax=p[i-1][0],ay=p[i-1][1],dx=p[i][0]-ax,dy=p[i][1]-ay,t=S.clamp(((x-ax)*dx+(y-ay)*dy)/((dx*dx+dy*dy)||1)),h=Math.hypot(x-ax-dx*t,y-ay-dy*t);if(h<m)m=h}return m}
-/* band-pass filtered noise settles into winding ridges, like the folds of a cortex */
-function labyrinth(w,h,rnd){var u=new Float32Array(w*h),tmp=new Float32Array(w*h),i,it;for(i=0;i<w*h;i++)u[i]=rnd()-.5;
- function blur(src,r){var o=new Float32Array(w*h),x,y,k,s,n;for(y=0;y<h;y++)for(x=0;x<w;x++){s=0;n=0;for(k=-r;k<=r;k++){var xx=x+k;if(xx>=0&&xx<w){s+=src[y*w+xx];n++}}tmp[y*w+x]=s/n}for(y=0;y<h;y++)for(x=0;x<w;x++){s=0;n=0;for(k=-r;k<=r;k++){var yy=y+k;if(yy>=0&&yy<h){s+=tmp[yy*w+x];n++}}o[y*w+x]=s/n}return o}
- for(it=0;it<22;it++){var a=blur(blur(u,1),1),b=blur(blur(u,4),4);for(i=0;i<w*h;i++){var v=(a[i]-b[i])*5;u[i]=v<-1?-1:v>1?1:v}}return u}
-function contours(u,w,h,level,ok){var ends={},list=[],x,y;
- var key=function(x,y,e){return e===0?'h'+x+','+y:e===1?'v'+(x+1)+','+y:e===2?'h'+x+','+(y+1):'v'+x+','+y};
- var pt=function(x,y,e){var a,b,f;if(e===0||e===2){var yy=e===0?y:y+1;a=u[yy*w+x];b=u[yy*w+x+1];f=(level-a)/((b-a)||1e-6);return[x+f,yy]}var xx=e===1?x+1:x;a=u[y*w+xx];b=u[(y+1)*w+xx];f=(level-a)/((b-a)||1e-6);return[xx,y+f]};
- var Q={1:[[3,0]],2:[[0,1]],3:[[3,1]],4:[[1,2]],5:[[3,0],[1,2]],6:[[0,2]],7:[[3,2]],8:[[2,3]],9:[[2,0]],10:[[0,1],[2,3]],11:[[2,1]],12:[[1,3]],13:[[1,0]],14:[[0,3]]};
- for(y=0;y<h-1;y++)for(x=0;x<w-1;x++){var c=(u[y*w+x]>level?1:0)|(u[y*w+x+1]>level?2:0)|(u[(y+1)*w+x+1]>level?4:0)|(u[(y+1)*w+x]>level?8:0);if(!Q[c])continue;
-  Q[c].forEach(function(s){var a=key(x,y,s[0]),b=key(x,y,s[1]),q={a:a,b:b,pa:pt(x,y,s[0]),pb:pt(x,y,s[1]),used:false};if(!ok(q.pa[0],q.pa[1])||!ok(q.pb[0],q.pb[1]))return;(ends[a]=ends[a]||[]).push(q);(ends[b]=ends[b]||[]).push(q);list.push(q)})}
- var res=[];function walk(q,from){var l=[from===q.a?q.pa:q.pb];while(q&&!q.used){q.used=true;var to=from===q.a?q.b:q.a;l.push(from===q.a?q.pb:q.pa);var nx=(ends[to]||[]).filter(function(z){return!z.used})[0];q=nx;from=to}res.push(l)}
- list.forEach(function(q){if(!q.used&&ends[q.a].length===1)walk(q,q.a);else if(!q.used&&ends[q.b].length===1)walk(q,q.b)});list.forEach(function(q){if(!q.used)walk(q,q.a)});return res}
-/* the deep groove that parts the upper areas from the lower ones, the same on both sides */
-var groove=function(x){return 99-.15*x+9*Math.sin(x/23)},GAP=7.2;
-/* keep the points of a line that fulfil ok, as separate runs */
-function runs(l,ok){var o=[],r=[];l.forEach(function(p){if(ok(p))r.push(p);else{if(r.length>1)o.push(r);r=[]}});if(r.length>1)o.push(r);return o}
-function fine(l,d){var o=[l[0]],i,j;for(i=1;i<l.length;i++){var a=l[i-1],b=l[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/d));for(j=1;j<=n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return o}
-var SHAPE=null;
-function shape(){if(SHAPE)return SHAPE;var rnd=rng(20270101),base=spline(HEMI,8),areas=[],hulls=[],i;
- /* 0 upper left, 1 upper right, 2 lower left, 3 lower right */
- [0,1,2,3].forEach(function(){areas.push({rim:[],folds:[],extra:[],dust:[],outline:null,side:0,up:0,c:[0,0]})});
- [-1,1].forEach(function(side){var o=[],arc=0,i;
-  for(i=0;i<base.length;i++){var a=base[Math.max(0,i-1)],b=base[Math.min(base.length-1,i+1)],p=base[i];if(i)arc+=Math.hypot(p[0]-a[0],p[1]-a[1]);var nx=b[1]-a[1],ny=-(b[0]-a[0]),m=Math.hypot(nx,ny)||1,inner=p[0]<12?.25:1,bump=(Math.pow(Math.abs(Math.sin(arc*Math.PI/(side<0?34:31)+side)),.55)-.6)*7*inner;o.push([p[0]+nx/m*bump,p[1]+ny/m*bump])}
-  var world=function(l){return l.map(function(p){return[side*(BX+p[0]*BS*.98),BY+p[1]*BS*(side<0?1:.985)]})};
-  var C=3.15,gw=Math.round(164/C),gh=Math.round(176/C),u=labyrinth(gw,gh,rnd);
-  var folds=function(level){return contours(u,gw,gh,level,function(x,y){var X=x*C,Y=y*C;return inside(o,X,Y)&&edgeDist(o,X,Y)>10}).map(function(l){l=l.map(function(p){return[p[0]*C,p[1]*C]});for(var k=0;k<2;k++)for(var i=1;i<l.length-1;i++)l[i]=[(l[i-1][0]+2*l[i][0]+l[i+1][0])/4,(l[i-1][1]+2*l[i][1]+l[i+1][1])/4];return l})};
-  var main=folds(.2),more=folds(-.34);
-  [1,0].forEach(function(up){var A=areas[(up?0:2)+(side>0?1:0)],d=up?-1:1;A.side=side;A.up=up;
-   var is=function(p){return(p[1]-groove(p[0]))*d>GAP};
-   var edge=[],x;for(x=0;x<=166;x+=3)edge.push([x,groove(x)+d*GAP]);
-   runs(o,is).concat(runs(edge,function(p){return inside(o,p[0],p[1])})).forEach(function(l){A.rim.push(world(fine(l,3)))});
-   [[main,A.folds],[more,A.extra]].forEach(function(s){s[0].forEach(function(l){runs(l,function(p){return is(p)&&edgeDist([[0,0]].concat(edge),p[0],p[1])>3}).forEach(function(r){var L=0,i;for(i=1;i<r.length;i++)L+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);if(L>13)s[1].push(world(r))})})});
-   var sx=0,sy=0,n=0,j=0;while(n<230&&j++<4000){var px=rnd()*160,py=rnd()*172;if(!is([px,py])||!inside(o,px,py))continue;sx+=px;sy+=py;n++;if(n<=150)A.dust.push(world([[px,py]])[0])}
-   A.c=world([[sx/n,sy/n]])[0];
-   if(up)hulls.push(world(o));
-   A.fill={o:world(o),edge:world([[-20,groove(-20)+d*GAP]].concat(edge).concat([[190,groove(190)+d*GAP],[190,d<0?-40:220],[-20,d<0?-40:220]]))}})});
- var low=[],r,side;for(r=0;r<6;r++){var t=r/5,y=262+t*42,half=S.lerp(92,40,t*t);for(side=-1;side<=1;side+=2){var p=[[side*22,y+7],[side*half*.42,y+11],[side*half*.75,y+7],[side*half,y-6-t*5]],l=[];for(i=0;i<=16;i++){var k=i/16,v=1-k,a=v*v*v,b=3*v*v*k,c=3*v*k*k,e=k*k*k;l.push([a*p[0][0]+b*p[1][0]+c*p[2][0]+e*p[3][0],a*p[0][1]+b*p[1][1]+c*p[2][1]+e*p[3][1]])}
-  low.push({row:r,l:runs(fine(l,3),function(q){return!hulls.some(function(h){return inside(h,q[0],q[1]-4)})})})}}
- var stem=[-9,-3,3,9].map(function(x){return[[x*.6,176],[x*.8,215],[x,262],[x*1.5,318]]});
- return SHAPE={areas:areas,low:low,stem:stem}}
-
-/* ---- sprites: each area twice, resting and lit ---- */
-var BOX={x:-188,y:76,w:376,h:250};
-var geo={W:0,H:0,k:1,cx:0,top:0,wide:true,portX:0,bl:[]},spr=null,mix=[1,0,0,0],target=0,burst=0,clock=0,flows=[];
-var PX=function(x){return geo.cx+x*geo.k},PY=function(y){return geo.top+(y-88)*geo.k};
-function along(x,l,step,size,color,alpha,rnd){var i,acc=step/2;x.fillStyle=color;x.font='600 '+size+'px '+MONO;
- for(i=1;i<l.length;i++){var a=l[i-1],b=l[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(!len)continue;while(acc<=len){var k=acc/len;x.save();x.translate(a[0]+dx*k,a[1]+dy*k);x.rotate(Math.atan2(dy,dx));x.globalAlpha=alpha*(.65+.35*rnd());x.fillText(CHARS.charAt(Math.floor(rnd()*CHARS.length)),0,0);x.restore();acc+=step}acc-=len}}
-function sheet(draw){var c=document.createElement('canvas'),s=geo.k*geo.dpr;c.width=Math.ceil(BOX.w*s);c.height=Math.ceil(BOX.h*s);var x=c.getContext('2d');x.setTransform(s,0,0,s,-BOX.x*s,-BOX.y*s);x.textAlign='center';x.textBaseline='middle';draw(x);return c}
-function build(){var sh=shape();spr={rest:[],lit:[],low:null};
- sh.areas.forEach(function(A,i){
-  spr.rest.push(sheet(function(x){var rnd=rng(31+i);A.rim.forEach(function(l){along(x,l,5.6,8.2,'#e8f4f3',1,rnd)});A.folds.forEach(function(l){along(x,l,5.4,7.2,'#cfe6e6',.92,rnd)})}));
-  spr.lit.push(sheet(function(x){var rnd=rng(71+i);
-   x.save();var path=function(p){x.beginPath();p.forEach(function(q,j){x[j?'lineTo':'moveTo'](q[0],q[1])});x.closePath()};path(A.fill.o);x.clip();path(A.fill.edge);x.clip();
-   x.fillStyle='#e8bcc6';x.globalAlpha=.17;x.fillRect(BOX.x,BOX.y,BOX.w,BOX.h);x.restore();
-   A.extra.forEach(function(l){along(x,l,5,5.8,'#e8bcc6',.62,rnd)});
-   x.fillStyle='#e8bcc6';A.dust.forEach(function(p){x.globalAlpha=.25+rnd()*.4;x.beginPath();x.arc(p[0],p[1],.5+rnd()*.9,0,TAU);x.fill()});
-   A.folds.forEach(function(l){along(x,l,4.8,7.6,rnd()<.25?'#ffffff':'#f3d3db',1,rnd)});
-   A.rim.forEach(function(l){along(x,l,5.2,8.5,'#ffffff',.96,rnd);along(x,l,8,6,'#e8bcc6',.7,rnd)})}))});
- spr.low=sheet(function(x){var rnd=rng(5);sh.low.forEach(function(o){o.l.forEach(function(l){along(x,l,5.6,6.8,'#cfe6e6',1-o.row*.07,rnd)})});sh.stem.forEach(function(l){along(x,l,6.4,7.4,'#dff1ec',.85,rnd)})})}
-/* glyphs of the cord, drawn once and then moved */
-var glyphs={};
-function glyph(ch){var k=ch+geo.k.toFixed(2);if(glyphs[k])return glyphs[k];var c=document.createElement('canvas'),s=Math.ceil(16*geo.dpr*Math.max(1,geo.k));c.width=c.height=s;var x=c.getContext('2d');x.font='600 '+(8.4*geo.k*geo.dpr)+'px '+MONO;x.fillStyle='#c4e8e0';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,s/2,s/2);return glyphs[k]=c}
-var cordRnd=rng(9),CORD=[];(function(){for(var i=0;i<120;i++)CORD.push({u:i/120,v:i%3,ch:CHARS.charAt(Math.floor(cordRnd()*CHARS.length)),a:.4+cordRnd()*.55})})();
 var HUES=['#c8c2e8','#aadece','#e8b8a0','#ecd6a0','#a0c8e8'];
+/* for each tab: light on the riyal, the pound, the dirham and the lines; the glow; how strongly money runs through the open lines; and over the bridge */
+var LIT=[[.86,.86,.86,1],[1,1,1,.8],[.84,.84,.84,1],[.94,.94,.94,1]],GLOW=[0,0,1,1],FLOW=[0,0,1,.45],ARCH=[0,1,0,0];
+/* the side currencies stand this many sides from the riyal. Then the saved picture for a browser without WebGL: its size, the side of a
+   currency in it, and the foot of the riyal */
+var OFF=1.95;
+var PIC={w:1080,h:480,g:130,b:200};
+var geo=null,target=0,lit=LIT[0].slice(),from=lit.slice(),mixK=1,glow=0,glow0=0,flow=0,flow0=0,arch=0,arch0=0,shown=0,clock=2.4,pclock=7,stillGain=0;
+function rng(s){return function(){s=(s*48271)%2147483647;return s/2147483647}}
+var smooth=function(t){return t<=0?0:t>=1?1:t*t*(3-2*t)};
 
-function measure(){var W=stage.clientWidth,H=stage.clientHeight,wide=innerWidth>=1000,bt=tabs[0].offsetHeight||58;if(!W||!H)return false;
- geo.wide=wide;geo.W=W;geo.H=H;geo.dpr=Math.min(devicePixelRatio||1,2);
- if(wide){geo.k=Math.min(W/354,(H-2*bt-128)/224,1.34);geo.top=Math.max(bt+40,(H-224*geo.k)*.36);
-  var tool=$('.x-brain-tool').getBoundingClientRect(),sr=stage.getBoundingClientRect();geo.portX=tool.left-sr.left;geo.full=Math.max(W,geo.portX)}
- else{geo.k=Math.min(W/352,(H-34)/224,1.34);geo.top=4;geo.full=W;geo.portX=0}
- geo.cx=W/2;
- tabs.forEach(function(t,i){if(i<2)return;t.style.top=wide?Math.round(Math.min(H-bt-70,PY(308)))+'px':'';t.style.bottom=wide?'auto':''});
- cv.width=Math.round(geo.full*geo.dpr);cv.height=Math.round(H*geo.dpr);cv.style.width=geo.full+'px';cv.style.height=H+'px';
- /* where each label's leader starts */
- var s=stage.getBoundingClientRect();geo.bl=tabs.map(function(t,i){var r=t.getBoundingClientRect(),right=i%2===1;return[right?r.right-s.left-44:r.left-s.left+44,i<2?r.bottom-s.top+3:r.top-s.top-3]});
+/* ---- sizes ---- */
+function measure(){var W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return false;
+ var wide=innerWidth>=1000,sr=stage.getBoundingClientRect(),cr=root.getBoundingClientRect(),th=0;tabs.forEach(function(t){th=Math.max(th,t.offsetHeight)});
+ var left=Math.max(0,Math.round(sr.left-cr.left)),top=wide?12:0,vis=wide?$('.x-brain-tool').getBoundingClientRect().left-cr.left:cr.width;
+ var cw=Math.round(wide?Math.min(cr.width,vis+170):cr.width),ch=Math.round(H+top+(wide?56:0)),cx=left+W/2,cell,b,low=0;
+ /* a currency is a square of side cell; all three must be whole, with a little air before the page edge and the desk */
+ var half=Math.max(0,Math.min(cx,vis-cx)-12),byWidth=half/(OFF+.47);
+ if(wide){
+  /* between the two rows of tabs; on a low wide screen the lower row is in view as soon as the chapter is */
+  var seen=innerHeight-($('.x-brain-head').getBoundingClientRect().bottom-cr.top)-8,vh=Math.min(H,Math.max(390,seen)),first=10+th+4,last=vh-th-4;
+  cell=Math.max(48,Math.min(byWidth,(last-first)/2.2,132));
+  b=first+cell*1.3+Math.max(0,(last-first-cell*2.5)*.36);
+  low=Math.round(Math.min(last,b+cell*2.15));b+=top}
+ else{cell=Math.max(48,Math.min(byWidth,H/3.2,132));b=cell*1.3+Math.max(0,(H-cell*3)*.4)}
+ var h=cell*3,off=cell*OFF,side=b+cell*.32;
+ geo={wide:wide,cw:cw,ch:ch,left:left,top:top,vis:vis,cx:cx,g:cell,h:h,k:h/330,slim:wide?S.clamp(W/440,.68,1):1,b:b,hz:b+cell*.47,cb:b+cell*.18,
+  cells:[[cx,b,cell],[cx-off,side,cell],[cx+off,side,cell]],dpr:Math.min(devicePixelRatio||1,2),pitch:S.clamp(cell/36,2.3,3.2)};
+ tabs.forEach(function(t,i){if(i<2)return;t.style.top=wide?low+'px':'';t.style.bottom=wide?'auto':''});
+ [pcv,cv].forEach(function(c){c.style.left=-left+'px';c.style.top=-top+'px';c.style.width=cw+'px';c.style.height=ch+'px'});
+ var w=Math.round(cw*geo.dpr),hh=Math.round(ch*geo.dpr);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  return true}
+/* where print.js puts the three currencies and the horizon */
+function place(){var q=geo,c=q.cells;return{sar:c[0],gbp:c[1],aed:c[2],y:q.hz,pitch:q.pitch,span:q.g*4,gain:1.1*(1+.14*stillGain)}}
+/* without WebGL a still picture of the same print stands in its place */
+function fallback(){if(!pcv.classList.contains('no-print'))return;var s=geo.g/PIC.g;pcv.style.backgroundSize=PIC.w*s+'px '+PIC.h*s+'px';pcv.style.backgroundPosition=(geo.cx-PIC.w*s/2)+'px '+(geo.b-PIC.b*s)+'px'}
+function mount(){if(print||!geo)return;
+ if(window.PRINT)try{print=window.PRINT.mount(pcv,{place:place,time:pclock,onready:function(){setTimeout(function(){if(S.still)still()},0)}})}catch(e){print=null}
+ if(!print){pcv.classList.add('no-print');fallback()}else print.lit=lit}
 
-var areaC=function(i){return shape().areas[i].c};
-/* one line from each area to the desk: it runs in the groove between the upper and lower areas and ends at one port */
-var routes=[];
-function bez(c,t){var u=1-t,a=u*u*u,b=3*u*u*t,d=3*u*t*t,e=t*t*t;return[a*c[0][0]+b*c[1][0]+d*c[2][0]+e*c[3][0],a*c[0][1]+b*c[1][1]+d*c[2][1]+e*c[3][1]]}
-function makeRoutes(){var gw=function(x){return[BX+x*BS*.98,BY+groove(x)*BS*.985]};
- routes=[0,1,2,3].map(function(i){var a=areaC(i),w=[],n,x,end=gw(152),to=i%2?end:[0,gw(0)[1]],c=i%2?[a,[a[0]+34,a[1]],[to[0]-30,to[1]],to]:[a,[a[0]*.45,a[1]],[-18,to[1]],to];
-  for(n=0;n<=20;n++)w.push(bez(c,n/20));if(!(i%2)){for(x=4;x<152;x+=6)w.push(gw(x));w.push(end)}
-  var p=w.map(function(q){return[PX(q[0]),PY(q[1])]});p.push([geo.portX-2,PY(end[1])]);var L=[0];for(n=1;n<p.length;n++)L.push(L[n-1]+Math.hypot(p[n][0]-p[n-1][0],p[n][1]-p[n-1][1]));return{p:p,L:L}})}
-function at(r,t){var s=S.clamp(t)*r.L[r.L.length-1],i=1;while(i<r.L.length-1&&r.L[i]<s)i++;var f=(s-r.L[i-1])/((r.L[i]-r.L[i-1])||1);return[S.lerp(r.p[i-1][0],r.p[i][0],f),S.lerp(r.p[i-1][1],r.p[i][1],f)]}
+/* ---- the characters: made once, then only moved ---- */
+var R0=rng(9),CORD=[],ROWS=[],FAN=[],RUN=[],any=function(){return R0()*CHARS.length|0};
+(function(){var i,j,n;
+ for(j=0;j<5;j++)for(i=0;i<34;i++)CORD.push({u:(i+R0()*.6)/34,j:j,c:any(),a:.52+R0()*.42,v:R0()});
+ for(i=0;i<12;i++)for(j=-3;j<=3;j++)ROWS.push({row:i,k:j/3,c:any(),a:.34+R0()*.36,v:R0()});
+ for(j=-1;j<2;j+=2)for(i=0;i<3;i++)for(n=0;n<12;n++)FAN.push({sd:j,lane:i,u:(n+R0()*.6)/12,c:any(),a:.45+R0()*.5,hue:(n+i*2)%5});
+ for(j=-1;j<2;j+=2)for(i=0;i<3;i++)for(n=0;n<26;n++)RUN.push({sd:j,lane:i,u:(n+R0()*.8)/26,c:any(),a:.55+R0()*.45,v:R0()})})();
+var sprites={};
+/* how much of a mark may show at a point: nothing on a currency, then back in full a few pixels away from it */
+function clear(x,y){var i,c,dx,dy,d,m=1;for(i=0;i<3;i++){c=geo.cells[i];dx=Math.max(0,Math.abs(x-c[0])-c[2]*.47);dy=Math.max(0,c[1]-c[2]-y,y-c[1]);d=dx*dx+dy*dy;if(d<144)m=Math.min(m,smooth((Math.sqrt(d)-3)/9))}return m}
+function put(c,col,size,x,y,a){if(a<.03)return;a*=clear(x,y);if(a<.03)return;var key=c+col+size,im=sprites[key],d=geo.dpr;
+ if(!im){im=sprites[key]=document.createElement('canvas');var s=Math.ceil((size+4)*d);im.width=im.height=s;var q=im.getContext('2d');q.font='600 '+size*d+'px '+MONO;q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.fillText(CHARS.charAt(c),s/2,s/2)}
+ var w=im.width/d;g.globalAlpha=a>1?1:a;g.drawImage(im,x-w/2,y-w/2,w,w)}
+
+/* ---- where things run ---- */
+/* the swell of the open lines, the same as in print.js, so that signals ride the lines */
+function ride(x){var T=pclock,open=Math.abs(x-geo.cx)/Math.max(geo.cx,geo.cw-geo.cx);return-(Math.sin(x*.0058+T*.16)*9+Math.sin(x*.0127-T*.11+1.3)*4.5+Math.sin(x*.0023+T*.07)*14)*(.35+.65*open)}
+function cordX(y){var d=y-geo.cb;return geo.cx+6*geo.k*Math.sin(d/58)*smooth(d/80)}
+function cordW(y){return S.lerp(23,13,S.clamp((y-geo.cb)/(geo.ch-geo.cb)))*Math.max(.8,geo.k)*geo.slim}
+/* out of the cord's head and along the horizon to (ex,ey): u from 0 to 1; calm holds the swell off a signal that ends under a currency */
+var PT=[0,0];
+function out_(ex,ey,u,calm){var y0=geo.cb+geo.g*.3,x0=cordX(y0),x=x0+(ex-x0)*Math.pow(u,1.55);PT[0]=x;PT[1]=y0-(y0-ey)*Math.sin(Math.min(1,u*1.6)*Math.PI/2)+(calm?0:ride(x)*smooth(u*1.7-.2));return PT}
+function room(sd){return sd<0?geo.cx-6:geo.vis-geo.cx+26}
+/* the arches of the bridge, as print.js hangs them: the height of the cable over x, or null beyond its ends */
+function bridgeY(x){var c=geo.cells,s=geo.g,tc=c[0][1]-s*.98,ts=c[1][1]-s*.98,l=c[1][0],m=c[0][0],r=c[2][0],e=s*2.4,
+  hang=function(x0,y0,x1,y1,sag){var u=(x-x0)/(x1-x0);return y0+(y1-y0)*u-sag*s*4*u*(1-u)};
+ return x<l-e||x>r+e?null:x<l?hang(l-e,geo.hz,l,ts,.16):x<m?hang(l,ts,m,tc,.27):x<r?hang(m,tc,r,ts,.27):hang(r,ts,r+e,geo.hz,.16)}
+
+/* ---- signals in the five workflow colours: up the cord, into the globe, out along the horizon ---- */
+var br=rng(77),beads=[],rings=[];
+function launch(b){var q=geo;
+ if(target===1){/* to the foot of each currency in turn */var w=b.n++%3,c=q.cells[w];b.ex=c[0];b.ey=c[1]+(w?13:Math.max(11,q.g*.13));b.sd=w===1?-1:1;b.scene=true}
+ else{b.sd=b.n++%2?1:-1;b.ex=q.cx+b.sd*room(b.sd)*(target===2?.9+.1*br():.55+.45*br());b.ey=q.hz+(br()-.5)*q.g*.3;b.scene=false}
+ b.climb=q.ch-(q.cb+q.g*.3);b.across=Math.abs(b.ex-q.cx)+Math.abs(q.cb+q.g*.3-b.ey);b.L=b.climb+b.across}
+function seed(){br=rng(77);beads=[];rings=[];for(var i=0;i<5;i++)for(var j=0;j<3;j++){var b={i:i,n:i+j,v:46+i*4};launch(b);b.d=b.L*((i*.2+j/3+.17)%1);beads.push(b)}}
+function step(dt){beads.forEach(function(b){b.d+=b.v*(1+.5*glow)*dt*Math.max(.8,geo.k);if(b.d>=b.L){if(b.scene)rings.push({x:b.ex,y:b.ey,i:b.i,a:0});launch(b);b.d=0}});
+ for(var i=rings.length-1;i>=0;i--){rings[i].a+=dt/.9;if(rings[i].a>=1)rings.splice(i,1)}}
+function beadAt(b,d){var q=geo;if(d<b.climb){var y=q.ch-d;PT[0]=cordX(y)+(b.i-2)*3.6*q.k*(1-smooth((d/b.climb-.4)/.5));PT[1]=y;return PT}return out_(b.ex,b.ey,Math.min(1,(d-b.climb)/b.across),b.scene)}
 function disc(x,y,r){g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
-function frame(t){if(!spr)return;var k=geo.k,i,j;g.setTransform(geo.dpr,0,0,geo.dpr,0,0);g.clearRect(0,0,geo.full,geo.H);
- var breathe=S.still?1:1+.007*Math.sin(t*.75),bx=PX(0),by=PY(190);
- var put=function(c,a){if(a<.004)return;g.globalAlpha=a;g.drawImage(c,bx+(PX(BOX.x)-bx)*breathe,by+(PY(BOX.y)-by)*breathe,BOX.w*k*breathe,BOX.h*k*breathe)};
- /* cord: three braided strands of characters rising into the stem */
- var y0=PY(292),y1=geo.H+8,len=y1-y0,s=Math.max(.72,Math.min(1,k));
- var cordx=function(y){return geo.cx+4*s*Math.sin((y-y0)/58)};
- if(len>10){for(i=0;i<CORD.length;i++){var c=CORD[i],u=(c.u-t*10/len)%1;if(u<0)u+=1;var y=y0+u*len;if(len<120&&i%3)continue;var x=cordx(y)+(6+5*u)*k*Math.sin(y*.052+c.v*2.094+t*.34),im=glyph(c.ch),w=im.width/geo.dpr;
-    g.globalAlpha=c.a*Math.min(1,(y-y0)/30,(geo.H-y)/46)*(1-.35*u);if(g.globalAlpha<=0)continue;g.drawImage(im,x-w/2,y-w/2,w,w)}
-  /* signals in the five workflow colours */
-  for(i=0;i<5;i++)for(j=0;j<3;j++){var q=((t*(46+i*3)/Math.max(200,len)+j/3+i*.137)%1+1)%1,yy=y1-q*(y1-PY(214)),xx=cordx(Math.max(y0,yy))+(i-2)*4.4*k*(1-S.clamp((q-.55)/.45));
-    g.fillStyle=HUES[i];g.globalAlpha=Math.min(1,q*8,(1-q)*3.5);disc(xx,yy,2.7*s);g.globalAlpha*=.4;disc(xx,yy+6*s,1.8*s);g.globalAlpha*=.6;disc(xx,yy+11*s,1.2*s)}
-  /* the AI strand: two fine white waves beside the cord */
-  g.strokeStyle='#fff';g.lineWidth=1.15;g.lineCap='round';var off=(geo.wide?34:28)*s;
-  [0,Math.PI].forEach(function(ph){for(var y=y1;y>PY(288);y-=4){var x=cordx(Math.max(y0,y))+off-S.clamp((y0+36-y)/70)*off*.75+5*s*Math.sin(y*.17+t*2.2+ph),a=.8*S.clamp((y-PY(288))/26)*S.clamp((geo.H-y)/46);
-     if(y!==y1){g.globalAlpha=a;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()}var px=x,py=y}})}
- /* leaders from the labels */
- if(geo.wide)for(i=0;i<4;i++){var A=areaC(i),on=i===target,L=geo.bl[i];g.strokeStyle=on?'#e8bcc6':'#fff';g.globalAlpha=on?.85:.22;g.lineWidth=1;g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(L[0],L[1]+(i<2?14:-14));g.lineTo(PX(A[0]),PY(A[1]));g.stroke()}
- /* the brain */
- put(spr.low,.55);
- for(i=0;i<4;i++){var m=S.io(mix[i]);put(spr.rest[i],.45*(1-m));put(spr.lit[i],m)}
- /* quiet signals along the folds of the lit area */
- var F=flows[target];
- if(F&&F.length){g.fillStyle='#fff';for(i=0;i<F.length;i++){var f=F[i],d=(((t*f.sp+f.ph)%1+1)%1)*(f.l.length-1),n=Math.floor(d),a0=f.l[n],a1=f.l[Math.min(n+1,f.l.length-1)],fr=d-n;
-   g.globalAlpha=mix[target]*.9*Math.sin(Math.PI*d/(f.l.length-1));var wx=S.lerp(a0[0],a1[0],fr),wy=S.lerp(a0[1],a1[1],fr);disc(bx+(PX(wx)-bx)*breathe,by+(PY(wy)-by)*breathe,1.9*s)}}
- /* the line to the desk, with atoms running along it */
- if(geo.wide&&routes[target]){var P=routes[target],a2=P.p[0],e2=P.p[P.p.length-1];g.strokeStyle='#e8bcc6';g.globalAlpha=.65*mix[target];g.lineWidth=1.3;g.lineJoin='round';g.beginPath();g.moveTo(a2[0],a2[1]);for(i=1;i<P.p.length;i++)g.lineTo(P.p[i][0],P.p[i][1]);g.stroke();
-  g.globalAlpha=1;g.fillStyle='#e8bcc6';g.fillRect(geo.portX-5,e2[1]-16,5,32);disc(a2[0],a2[1],4.5);g.globalAlpha=.3;disc(a2[0],a2[1],10);
-  for(i=0;i<8;i++){var v=((t*.17+i/8)%1+1)%1,z=at(P,v);g.fillStyle=i%3?'#e8bcc6':'#fff';g.globalAlpha=Math.min(1,v*8,(1-v)*12);disc(z[0],z[1],i%3?2.5:3.1)}
-  if(burst>0){var run=1-burst;for(i=0;i<14;i++){var w2=run*1.6-i*.043;if(w2<0||w2>1)continue;var b=at(P,S.io(w2));g.fillStyle=i%4?'#e8bcc6':'#fff';g.globalAlpha=Math.min(1,(1-w2)*8);disc(b[0],b[1],3.8-i*.12)}}}
- g.globalAlpha=1}
-function makeFlows(){var rnd=rng(44);flows=shape().areas.map(function(A){var ls=A.folds.filter(function(l){return l.length>6}).sort(function(a,b){return b.length-a.length}).slice(0,14);return ls.map(function(l){return{l:l,ph:rnd(),sp:.12+rnd()*.14}})})}
-var built='';
-function layout(){if(!measure())return;var sig=geo.k.toFixed(3)+'/'+geo.dpr;if(sig!==built){built=sig;glyphs={};build()}if(!flows.length)makeFlows();makeRoutes()}
 
-brain={choose:function(i){target=i;burst=1;if(S.still){mix=[0,0,0,0];mix[i]=1;burst=0;frame(2.4)}}};
-var scene=S.scene(stage,{
- init:function(){layout();if(document.fonts&&document.fonts.load)document.fonts.load('600 12px "Martian Mono"').then(function(){built='';layout();if(S.still)frame(2.4)}).catch(function(){})},
- resize:function(){layout();if(S.still)frame(2.4);else frame(clock)},
- tick:function(t,dt){clock=t;for(var i=0;i<4;i++){var to=i===target?1:0;if(mix[i]!==to)mix[i]=S.clamp(mix[i]+(to?1:-1)*dt/.5)}if(burst>0)burst=Math.max(0,burst-dt/.95);frame(t)},
- draw:function(){mix=[0,0,0,0];mix[target]=1;burst=0;layout();frame(2.4)}});
-addEventListener('resize',function(){if(built){layout();frame(S.still?2.4:clock)}});
+/* ---- one picture of the cord and the signals ---- */
+function helix(t,front){var q=geo,ph,y,on=false;g.strokeStyle='#fff';g.lineWidth=front?1.15:.9;g.lineCap='round';
+ for(ph=0;ph<2;ph++){var px,py,pa=0;for(y=q.ch;y>q.cb-6;y-=4){var th=y*TAU/156+t*.55+ph*Math.PI,R=(cordW(y)+15*Math.max(.8,q.k)*q.slim)*(.16+.84*smooth((y-q.cb+8)/(q.g*1.02))),x=cordX(y)+R*Math.sin(th),c=Math.cos(th),
+     a=(front?.3+.55*Math.max(0,c):.22)*S.clamp((q.ch-y)/50)*S.clamp((y-q.cb+8)/22);
+   if(on&&(c>=0)===front&&a>.02){g.globalAlpha=a;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()}px=x;py=y;on=true}on=false}}
+function paint(t){if(!geo)return;var q=geo,s=q.g,k=q.k,i,j,m,fs=Math.round(9.6*S.clamp(k,.88,1.12)*2)/2,small=fs-1.5,W=q.cw;
+ g.setTransform(q.dpr,0,0,q.dpr,0,0);g.clearRect(0,0,W,q.ch);
+ var up=smooth(shown*1.25),wider=smooth(shown*1.6-.5);
+ /* a soft light where the cord enters the globe */
+ var gr=g.createRadialGradient(q.cx,q.cb+s*.12,0,q.cx,q.cb+s*.12,s);gr.addColorStop(0,'rgba(176,222,204,'+(.11+.05*glow)+')');gr.addColorStop(1,'rgba(176,222,204,0)');g.globalAlpha=up;g.fillStyle=gr;g.fillRect(q.cx-s,q.cb-s*.88,s*2,s*2);
+ helix(t,false);
+ /* the cord: five braided strands of characters, rising */
+ var top=q.cb-s*.08,len=q.ch-top,strand=['#c4e8e0','#aadece','#eef8f5','#c8c2e8','#ecd6a0'];
+ for(i=0;i<CORD.length;i++){var c=CORD[i],p=c.u*len,y=q.ch-(p+t*(12+c.v*3))%len,x=cordX(y)+cordW(y)*Math.sin(p*.031+c.j*TAU/5+t*.34)+2*Math.sin(c.v*40),
+   a=c.a*S.clamp((q.ch-y)/54)*(y<q.cb?.75*smooth((y-top)/(q.cb-top)):1)*up;
+  put(c.c,strand[c.j],fs,x,y,a)}
+ /* short bundles across it, one for each close of the year */
+ for(i=0;i<ROWS.length;i++){var r=ROWS[i],ry=q.cb+s*.42+r.row*27*Math.max(.85,k);if(ry>q.ch-22)continue;var hw=cordW(ry)+12;
+  put(r.c,'#dff1ec',small,cordX(ry)+r.k*hw,ry-5*(1-r.k*r.k)+1.2*Math.sin(t*.8+r.v*9),r.a*S.clamp((q.ch-ry)/70)*(1-.45*Math.abs(r.k))*up)}
+ /* the head of the cord: characters spreading into the globe */
+ for(i=0;i<FAN.length;i++){var f=FAN[i],u=(f.u+t*.045)%1,v=1-u,ax=q.cx+f.sd*3,ay=q.cb+s*.48,bx=q.cx+f.sd*s*.15,by=q.cb-s*.06,ex=q.cx+f.sd*s*(.6+.24*f.lane),ey=q.cb+s*(-.02+.2*f.lane);
+  put(f.c,HUES[f.hue],small,v*v*ax+2*v*u*bx+u*u*ex,v*v*ay+2*v*u*by+u*u*ey,f.a*Math.sin(Math.PI*u)*.9*wider)}
+ /* and on along the horizon to both sides, until only the lines are left */
+ for(i=0;i<RUN.length;i++){var n=RUN[i],u2=(n.u+t*.022)%1,reach=Math.min(room(n.sd),s*3.4),z=out_(q.cx+n.sd*reach,q.hz+s*(.02+.24*n.lane),u2);
+  /* they loosen and thin out as they go, until only the lines are left */
+  put(n.c,u2<.2?'#c4e8e0':n.sd<0?'#dcd5f4':'#f5e3b6',u2<.45?small:small-1.5,z[0],z[1]+(n.v-.5)*s*.2*u2+2.5*Math.sin(t*.9+n.v*20),1.25*n.a*smooth(u2*7)*Math.pow(1-u2,1.2)*wider*(n.lane===2?.7:1))}
+ helix(t,true);
+ /* money running through the open lines */
+ if(flow>.01){var lanes=[-.18,-.07,.04,.17,.31,.46,.63],span=q.vis+140;g.lineCap='round';
+  for(i=0;i<lanes.length;i++)for(j=0;j<3;j++){var o=lanes[i]*s,head=(((j/3+i*.381)+t*(62+(i*37%50))/span)%1)*span-40,env=flow*(1-Math.abs(lanes[i])*.8)*wider,col=(i+j)%2?'#f0d9a4':'#b9dccc';
+   var ly=function(x){return q.hz+o+ride(x)};
+   g.strokeStyle=g.fillStyle=col;
+   for(m=0;m<6;m++){var x0=head-56+m*9.4,x1=x0+9.4;if(x1<4||x0>q.vis+20)continue;g.globalAlpha=env*Math.pow((m+1)/6,1.6)*clear(x1,ly(x1))*S.clamp(x1/60);g.lineWidth=1+m*.28;g.beginPath();g.moveTo(x0,ly(x0));g.lineTo(x1,ly(x1));g.stroke()}
+   if(head>4&&head<q.vis+20){g.globalAlpha=env*clear(head,ly(head))*S.clamp(head/60);disc(head,ly(head),2.3);g.globalAlpha*=.16;disc(head,ly(head),6.5)}}}
+ /* light crossing the bridge, from one currency to the next */
+ if(arch>.01){var c3=q.cells,xl=c3[1][0]-s*2.4,wd=c3[2][0]+s*2.4-xl;g.lineCap='round';
+  for(j=0;j<7;j++){var hx=xl+wd*((j/7+t*.055)%1);
+   for(m=0;m<9;m++){var a0=hx-(9-m)*s*.06,a1=a0+s*.06,y0=bridgeY(a0),y1=bridgeY(a1);if(y0===null||y1===null)continue;
+    var tone=a1<q.cx-s*.9?'#dcd5f4':a1>q.cx+s*.9?'#f8e6b8':'#d8f2e6',ea=arch*up*clear(a1,y1)*S.clamp((a1-xl)/s)*S.clamp((xl+wd-a1)/s);
+    g.globalAlpha=ea*Math.pow((m+1)/9,1.5);g.strokeStyle=tone;g.lineWidth=1+m*.25;g.beginPath();g.moveTo(a0,y0);g.lineTo(a1,y1);g.stroke();
+    if(m===8){g.fillStyle='#fff';g.globalAlpha=ea;disc(a1,y1,2.4);g.globalAlpha=ea*.2;g.fillStyle=tone;disc(a1,y1,7.5)}}}}
+ /* the signals: a dot and its two followers */
+ for(i=0;i<beads.length;i++){var b=beads[i];for(m=0;m<3;m++){var d=b.d-m*7.5;if(d<0)continue;var pt=beadAt(b,d),near=(pt[1]-q.cb)/(s*.24),al=Math.min(1,d/16,(b.L-d)/Math.max(14,b.across*.28))*(1-.5*Math.exp(-near*near))*[1,.45,.22][m]*up*clear(pt[0],pt[1]);if(al<.02)continue;
+   g.fillStyle=HUES[b.i];g.globalAlpha=al;disc(pt[0],pt[1],(2.8-m*.7)*S.clamp(k,.8,1.1));if(!m){g.globalAlpha=al*(.13+.09*glow);disc(pt[0],pt[1],7.5*S.clamp(k,.8,1.1))}}}
+ g.lineWidth=1.2;rings.forEach(function(e){g.strokeStyle=HUES[e.i];g.globalAlpha=(1-e.a)*.9;g.beginPath();g.ellipse(e.x,e.y,3+24*e.a,1.5+7*e.a,0,0,TAU);g.stroke()});
+ g.globalAlpha=1}
+
+/* ---- moving and resting ---- */
+/* one complete picture, for the pause button and reduced motion */
+function still(){if(!geo)return;lit=LIT[target].slice();mixK=1;glow=GLOW[target];flow=FLOW[target];arch=ARCH[target];shown=1;stillGain=glow;rings=[];seed();
+ if(print){print.lit=lit;if(print.ready){print.stop();print.resize()}}paint(2.4)}
+function layout(){if(!measure())return false;seed();fallback();return true}
+pic={choose:function(i){if(i===target)return;from=lit.slice();glow0=glow;flow0=flow;arch0=arch;target=i;mixK=0;if(S.still)still()}};
+S.scene(stage,{
+ init:function(){if(layout()){mount();paint(clock)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px "Martian Mono"').then(function(){sprites={};if(S.still)still();else paint(clock)}).catch(function(){})},
+ resize:function(){if(!layout())return;mount();if(print)print.resize();if(S.still)still();else paint(clock)},
+ tick:function(t,dt){if(!geo)return;clock=t;pclock+=dt;
+  if(stillGain){stillGain=0;if(print)print.resize()}
+  if(shown<1)shown=Math.min(1,shown+dt/1.6);
+  if(mixK<1){mixK=Math.min(1,mixK+dt/.5);var e=S.io(mixK);lit=lit.map(function(_,j){return S.lerp(from[j],LIT[target][j],e)});glow=S.lerp(glow0,GLOW[target],e);flow=S.lerp(flow0,FLOW[target],e);arch=S.lerp(arch0,ARCH[target],e)}
+  if(print){print.lit=lit;if(print.ready)print.frame(dt,shown,glow)}
+  step(dt);paint(t)},
+ draw:function(){if(S.still){if(geo||layout())still()}else paint(clock)}});
+addEventListener('resize',function(){if(geo&&layout()){if(print)print.resize();if(S.still)still();else paint(clock)}});
 })();

@@ -2,7 +2,8 @@
    1. R: the pictures, as pure functions that read the data files and return markup. The page is generated with the same
       functions (so every figure is already text in the HTML) and the browser writes them again at run time.
       env = {D, C (CLOSE), K (SKILLS), RU (RULES), M (MAPS), flow: true on a phone, and on a tablet held upright}
-   2. The deck: stage scaling, navigation, overview, build and loops, print. */
+   2. The deck: stage scaling, navigation, movement between slides, overview, build and loops, print.
+   Scenes of single slides are in assets/scenes/*.js: {R:{name:function(env)}, loops:{name:function(slide,api)}} */
 (function(){
 'use strict';
 var R={};
@@ -202,9 +203,10 @@ R.mini=function(e){var D=e.D,k=D.F.k,c=D.cash(),a=D.aging(),mo=monthly(D),mm=Mat
 if(typeof module!=='undefined'&&module.exports){module.exports=R;return}
 
 /* =================== the deck =================== */
+var SCN={};(window.SCENES||[]).forEach(function(x){Object.keys(x.R||{}).forEach(function(k){R[k]=x.R[k]});Object.keys(x.loops||{}).forEach(function(k){SCN[k]=x.loops[k]})});
 var S=window.SITE,root=document.documentElement,d=document,$=S.$,$$=S.$$;
 var deck=$('.deck'),frame=$('.frame'),slides=$$('.slide'),N=slides.length,cur=0,flow=root.classList.contains('flow');
-var env={D:window.DATA,C:window.CLOSE,K:window.SKILLS,RU:window.RULES,M:window.MAPS,flow:flow};
+var env={D:window.DATA,C:window.CLOSE,K:window.SKILLS,RU:window.RULES,M:window.MAPS,T:window.THINGS,flow:flow};
 var phone=matchMedia('(max-width:1024px) and (orientation:portrait),(max-height:519px) and (orientation:landscape)'),printing=false;
 function fill(scope){env.flow=root.classList.contains('flow');$$('[data-r]',scope).forEach(function(el){var f=R[el.getAttribute('data-r')];if(f)el.innerHTML=f(env)})}
 
@@ -237,6 +239,10 @@ function brandStep(slide,i){var pre=(window.BRAND&&BRAND.presets)||[['Navy','#1f
  var col=function(k){return mine&&k%(set.length+1)===0?mine:set[k%set.length][1]};
  $$('.screen',slide).forEach(function(sc,j){sc.style.setProperty('--mb',col(i+j*2));$$('.mp',sc).forEach(function(p,k){p.classList.toggle('on',k===(i+j*2)%PAGES)})});
  $$('.swatches i',slide).forEach(function(s,k){s.classList.toggle('on',!mine&&k===i%set.length)})}
+/* the currency globe: data-p holds the places as parts of the width and the height of the canvas, see print.js; data-p.flow holds what differs on a phone */
+function printOf(c){if(c._print!==undefined)return c._print;var p=null,base=JSON.parse(c.dataset.p||'{}');
+ if(window.PRINT)try{p=PRINT.mount(c,{ink:c.hasAttribute('data-ink'),keep:1,dpr:function(){return Math.min(2,(window.devicePixelRatio||1)*(flow?1:deckK))},place:function(w,h){var o=flow&&base.flow?Object.assign({},base,base.flow):base,q={y:(o.y||.6)*h,pitch:(flow?.86:1)*(o.pitch||3.6),face:o.face,gain:o.gain,span:o.span?o.span*h:0};['gbp','sar','aed','globe','mark'].forEach(function(k){var v=o[k];if(v)q[k]=[v[0]*w,v[1]*h,v[2]*h]});return q}})}catch(e){c.classList.add('no-print')}
+ return c._print=p}
 function makeLoop(i){var sl=slides[i],fns=[],kind=sl.dataset.loop||'';
  if(kind==='cover'){var c=coverLoop(sl);if(c)fns.push(c)}
  var at=atomsFor(sl);if(at.length)fns.push(function(t){placeAtoms(at,t)});
@@ -244,19 +250,22 @@ function makeLoop(i){var sl=slides[i],fns=[],kind=sl.dataset.loop||'';
    var reportsAt=0,best=1e9;for(var j=0;j<=s.n;j++){var dx=Math.abs(s.a[j*2]-800)+Math.abs(s.a[j*2+1]-+dot.dataset.top);if(dx<best){best=dx;reportsAt=s.L*j/s.n}}
    fns.push(function(t){var x=(t*230+reportsAt-330)%s.L,u=x/s.L*s.n,k=u|0,f=u-k,a=s.a;dot.setAttribute('transform','translate('+(a[k*2]+(a[k*2+2]-a[k*2])*f).toFixed(1)+' '+(a[k*2+1]+(a[k*2+3]-a[k*2+1])*f).toFixed(1)+')');
      if(t*230>=330)sl.classList.remove('pre')})}}
+ if(SCN[kind]){var sc=SCN[kind](sl,{still:function(){return S.still||printing},flow:function(){return flow},scale:function(){return flow?1:deckK},step:function(){return+sl.dataset.step||1},S:S});if(sc){if(sc.frame)fns.push(sc.frame);fns.scene=sc}}
  if(kind==='brand'){var step=-1;fns.push(function(t){var n=Math.floor(t/3.4);if(n!==step){step=n;brandStep(sl,n)}})}
- return fns.length?fns:null}
+ $$('canvas.pr',sl).forEach(function(c){var p=printOf(c),l=0;if(p)fns.push(function(t){p.frame(Math.max(0,Math.min(.1,t-l)),t>1.3||t===0&&l>1.3?1:Math.max(.001,t/1.3));l=t})});
+ return fns.length||fns.scene?fns:null}
 var raf=0,last=0,visible={};
 function active(){return flow?Object.keys(visible).filter(function(k){return visible[k]}).map(Number):[cur]}
 var clock=slides.map(function(){return 0});
 function tick(now){raf=0;var dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;var any=false;
- active().forEach(function(i){var l=loops[i];if(l){any=true;clock[i]+=dt;for(var k=0;k<l.length;k++)l[k](clock[i])}});
+ active().forEach(function(i){var l=loops[i];if(l&&l.length){any=true;clock[i]+=dt;for(var k=0;k<l.length;k++)l[k](clock[i])}});
  if(any&&!S.still&&!printing&&!d.hidden&&ovEl.hidden)raf=requestAnimationFrame(tick)}
 function wake(){if(!raf&&!S.still&&!printing&&!d.hidden){last=performance.now();raf=requestAnimationFrame(tick)}}
 /* a finished, still picture */
 function rest(i){var sl=slides[i];if(!loops[i])loops[i]=makeLoop(i);sl.classList.remove('pre');
+ if(loops[i]&&loops[i].scene){if(loops[i].scene.rest)loops[i].scene.rest();else if(loops[i].scene.frame)loops[i].scene.frame(1e3)}
  if(sl.dataset.loop==='brand')brandStep(sl,0);
- (loops[i]||[]).forEach(function(f){if(sl.dataset.loop==='brand'||sl.dataset.loop==='story')return;f(2.4)});
+ (loops[i]||[]).forEach(function(f){if(sl.dataset.loop==='brand'||sl.dataset.loop==='story'||(loops[i].scene&&f===loops[i].scene.frame))return;f(2.4)});
  if(sl.dataset.loop==='story'){var at=atomsFor(sl);placeAtoms(at,2.4);var dot=$('.runner',sl);if(dot)dot.setAttribute('transform','translate(1180 '+dot.dataset.top+')')}}
 function start(i){var sl=slides[i];if(!loops[i])loops[i]=makeLoop(i);clock[i]=0;
  if(sl.dataset.loop==='story')sl.classList.toggle('pre',!S.still&&!flow);
@@ -273,39 +282,75 @@ function fit(){if(root.classList.contains('flow')){frame.style.transform='';fitD
 function fitDev(){var b=$('.devices');if(!b)return;var i=b.firstElementChild;if(root.classList.contains('flow')){var k=b.clientWidth/880;i.style.transform='scale('+k+')';b.style.height=(560*k)+'px'}else{i.style.transform='';b.style.height=''}}
 
 /* ---- navigation ---- */
-var count=$$('.count'),ticks=$$('.ticks button'),prevB=$$('.prev'),nextB=$$('.next'),live=$('.live');
+var count=$$('.count'),ticks=$$('.ticks button'),prevB=$$('.prev'),nextB=$$('.next'),live=$('.live'),idx=$$('.idx6 a');
 function mark(i){count.forEach(function(c){c.textContent=(i+1)+' / '+N});ticks.forEach(function(t,k){if(k===i)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current')});
- prevB.forEach(function(b){b.disabled=i===0});nextB.forEach(function(b){b.disabled=i===N-1});
+ prevB.forEach(function(b){b.disabled=i===0});
+ idx.forEach(function(a){if(a.dataset.ch===slides[i].dataset.ch)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});frame.classList.toggle('no-idx',i===0||i===N-1);nextB.forEach(function(b){b.disabled=i===N-1&&(+slides[i].dataset.step||1)>=(+slides[i].dataset.steps||1)});
  if(live)live.textContent='Slide '+(i+1)+' of '+N+': '+slides[i].dataset.title;
  try{history.replaceState(null,'',i===0&&!location.hash?location.pathname+location.search:'#'+(i+1))}catch(e){}
  root.dataset.tone=slides[i].classList.contains('dark')?'dark':'light'}
-var anims=[];
-function finish(){anims.forEach(function(a){a.cancel()});anims=[];slides.forEach(function(s,k){s.classList.remove('prev','over');if(k!==cur)s.classList.remove('cur','on')})}
+/* ---- movement between slides: the same movements as the website ----
+   Each one is written for going forward, under = the slide that leaves, over = the slide that arrives; going back plays it in reverse.
+   data-tr on the arriving slide: rise (a panel slides up over the page), pan (the picture moves on to the side), panels (coloured columns),
+   number (the chapter number grows until you are inside it), through (a dive into a point, data-at="x,y"), out (back out to the whole picture) */
+var anims=[],extras=[],IO='cubic-bezier(.66,0,.2,1)',OUTE='cubic-bezier(.16,1,.3,1)';
+var TR={
+ rise:{ms:850,on:330,run:function(u,v,o){o(v,[{transform:'translateY(100%)'},{transform:'none'}]);o(u,[{transform:'none',filter:'brightness(1)'},{transform:'translateY(-10%) scale(.95)',filter:'brightness(.5)'}])}},
+ pan:{ms:900,on:330,run:function(u,v,o){o(v,[{transform:'translateX(100%)'},{transform:'none'}]);o(u,[{transform:'none'},{transform:'translateX(-100%)'}])}},
+ through:{ms:1100,on:620,top:'under',run:function(u,v,o,at){u.style.transformOrigin=at;o(u,[{transform:'none',opacity:1},{transform:'scale(3.4)',opacity:1,offset:.5},{transform:'scale(7)',opacity:0}]);o(v,[{transform:'scale(.62)'},{transform:'none'}])}},
+ out:{ms:1000,on:480,run:function(u,v,o,at){u.style.transformOrigin=at;o(u,[{transform:'none'},{transform:'scale(.3)'}]);o(v,[{transform:'scale(2.1)',opacity:0},{transform:'scale(1.5)',opacity:1,offset:.42},{transform:'none',opacity:1}])}},
+ panels:{ms:1150,on:640,run:function(u,v,o){var w=box('wipe'),i;for(i=1;i<=6;i++){var c=d.createElement('i');c.style.cssText='left:'+((i-1)*100/6)+'%;background:var(--t'+i+')';w.appendChild(c);var t=(i-1)*.045;
+   o(c,[{transform:'translateY(100%)',offset:0},{transform:'translateY(100%)',offset:t+.001},{transform:'none',offset:t+.38},{transform:'none',offset:t+.44},{transform:'translateY(-100%)',offset:Math.min(1,t+.77)},{transform:'translateY(-100%)',offset:1}])}
+   o(v,[{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.501},{opacity:1}],'linear')}},
+ number:{ms:1400,on:1150,run:function(u,v,o){var n=+v.dataset.n||1,w=box('zoomn'),P={1:[59,60],2:[30,88],3:[74,66],4:[67,60],5:[32,34],6:[24,60]}[n],b=d.createElement('b');w.style.setProperty('--c','var(--t'+n+')');b.textContent=n;b.style.transformOrigin=P[0]+'% '+P[1]+'%';b.style.color=v.dataset.tint;w.appendChild(b);
+   o(w,[{clipPath:'inset(100% 0 0 0)',easing:OUTE},{clipPath:'inset(0 0 0 0)',offset:.34},{clipPath:'inset(0 0 0 0)'}],'linear');
+   o(b,[{transform:'translate(-50%,-30%) scale(.92)',easing:OUTE},{transform:'translate(-50%,-50%) scale(1)',offset:.44,easing:'cubic-bezier(.7,0,.75,.4)'},{transform:'translate(-50%,-50%) scale(46)',offset:.93},{transform:'translate(-50%,-50%) scale(46)'}],'linear');
+   o(v,[{opacity:0},{opacity:0,offset:.9},{opacity:1}],'linear');v.classList.add('top')}}
+};
+function box(cls){var e=d.createElement('div');e.className='trx '+cls;e.setAttribute('aria-hidden','true');frame.appendChild(e);extras.push(e);return e}
+function finish(){anims.forEach(function(a){a.cancel()});anims=[];extras.forEach(function(e){e.remove()});extras=[];$$('.trav.away',frame).forEach(function(c){c.classList.remove('away')});
+ slides.forEach(function(s,k){s.classList.remove('prev','over','top');s.style.transformOrigin='';if(k!==cur)s.classList.remove('cur','on')})}
+/* the receipt goes with you: it leaves its place on one slide and arrives at its place on the next. kind: receipt (it lies there) or point (it goes into the picture there) */
+function travOf(s){var e=$('.trav',s);return e?{el:e,x:+e.dataset.x,y:+e.dataset.y,r:+e.dataset.rad,point:e.classList.contains('point')}:null}
+function fly(from,to,ms,fwd){var a=travOf(from),b=travOf(to);if((!a&&!b)||!window.THINGS)return;var side=fwd?1:-1;
+ if(a)a.el.classList.add('away');if(b)b.el.classList.add('away');
+ var A=a||{x:fwd?-b.r*2:1600+b.r*2,y:b.y-60,r:b.r},B=b||{x:A.x+side*120,y:900+A.r*2.4,r:A.r};
+ var f=box('trav flyer');f.innerHTML=THINGS.paper();
+ var at=function(x,y,r,z,t){return'translate('+(x-72).toFixed(1)+'px,'+(y-100).toFixed(1)+'px) scale('+(r/100).toFixed(4)+') rotate('+z+'deg) rotateX('+t+'deg)'},up=Math.min(A.y,B.y)-(a&&b?90+Math.abs(A.x-B.x)*.08:0),ra=A.point?A.r*.4:A.r,rb=B.point?B.r*.4:B.r;
+ var fr=a&&b?[{transform:at(A.x,A.y,ra,0,0),opacity:A.point?0:1,easing:'cubic-bezier(.3,0,.6,1)'},{opacity:1,offset:.14},{transform:at((A.x+B.x)/2,up,Math.max(46,(A.r+B.r)/2),side*13,38),easing:'cubic-bezier(.35,0,.25,1)',offset:.48},{opacity:1,offset:.84},{transform:at(B.x,B.y,rb,0,0),opacity:B.point?0:1}]:[{transform:at(A.x,A.y,A.r,0,0)},{transform:at(B.x,B.y,B.r,side*10,0)}];
+ anims.push(f.animate(fr,{duration:ms,easing:a&&b?'linear':IO,fill:'both'}))}
+/* steps inside a slide: data-steps="2" gives data-step="1", then "2"; print, overview and the phone show the last one */
+function setStep(i,k){var sl=slides[i],m=+sl.dataset.steps||1;sl.dataset.step=S.clamp(k,1,m);mark(i);if(loops[i]&&loops[i].scene&&loops[i].scene.step)loops[i].scene.step(+sl.dataset.step);if(S.still)rest(i)}
 function go(i,how){i=S.clamp(i,0,N-1);
  if(flow){var el=slides[i];el.classList.add('on');scrollTo({top:el.offsetTop,behavior:S.still||how==='jump'?'auto':'smooth'});cur=i;mark(i);return}
  if(i===cur&&slides[i].classList.contains('cur'))return;
- finish();var from=slides[cur],to=slides[i],fwd=i>cur,changed=i!==cur;
+ finish();var was=cur,from=slides[cur],to=slides[i],fwd=i>cur,changed=i!==cur;
+ if(to.dataset.steps)to.dataset.step=fwd||how==='jump'||!changed?1:to.dataset.steps;
  if(changed){from.classList.remove('cur');from.classList.add('prev')}
  to.classList.add('cur');cur=i;mark(i);
  var still=S.still||how==='jump'||!changed||!to.animate;
- var ready=function(){from.classList.remove('prev','over');if(from!==slides[cur])from.classList.remove('on')};
  to.classList.remove('on');void to.offsetWidth;
- if(still){ready();to.classList.add('on');start(i);return}
- var o={duration:450,easing:'cubic-bezier(.16,1,.3,1)'};
- if(fwd){anims=[to.animate([{transform:'translateX(100%)'},{transform:'none'}],o),from.animate([{transform:'none'},{transform:'translateX(-18%)'}],o)]}
- else{from.classList.add('over');anims=[from.animate([{transform:'none'},{transform:'translateX(100%)'}],o),to.animate([{transform:'translateX(-18%)'},{transform:'none'}],o)]}
- anims[0].onfinish=ready;
- setTimeout(function(){if(slides[cur]===to){to.classList.add('on');start(i)}},140)}
-var step=function(n){go(cur+n)};
+ if(still){finish();to.classList.add('on');start(i);return}
+ /* the way between neighbours belongs to the later of the two; a longer jump rises */
+ var late=fwd?to:from,early=fwd?from:to,name=Math.abs(i-was)===1?late.dataset.tr:'rise',T=TR[name]||TR.rise,ms=T.ms,main=null;
+ (T.top==='under'?early:late).classList.add('over');
+ var o=function(e,fr,ease){var a=e.animate(fr,{duration:ms,easing:ease||IO,fill:'both',direction:fwd?'normal':'reverse'});anims.push(a);if(!main)main=a;return a};
+ var pt=(late.dataset.at||'800,450').split(',');
+ T.run(early,late,o,pt[0]+'px '+pt[1]+'px');
+ fly(from,to,ms,fwd);
+ main.onfinish=function(){if(cur===i)finish()};
+ setTimeout(function(){if(slides[cur]===to&&!to.classList.contains('on')){to.classList.add('on');start(i)}},fwd?T.on:Math.round(ms*.45))}
+var step=function(n){if(!flow){var sl=slides[cur],m=+sl.dataset.steps||1,k=+sl.dataset.step||1;if(m>1&&(n>0?k<m:k>1)){setStep(cur,k+(n>0?1:-1));return}}go(cur+n)};
 prevB.forEach(function(b){b.onclick=function(){step(-1)}});nextB.forEach(function(b){b.onclick=function(){step(1)}});
 ticks.forEach(function(b,k){b.onclick=function(){go(k)}});
+idx.forEach(function(a){a.onclick=function(e){e.preventDefault();go(parseInt(a.getAttribute('href').slice(1),10)-1)}});
 
 /* ---- overview ---- */
 var ovEl=$('.ov'),ovList=$('.ov ol'),ovBuilt='',ovFrom=null;
 function buildOverview(){var mode=flow?'cards':'thumbs';if(ovBuilt===mode)return;ovBuilt=mode;ovList.innerHTML='';
  slides.forEach(function(s,i){var li=d.createElement('li'),b=d.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(i+1)+': '+s.dataset.title);
   var t=d.createElement('span');t.className='thumb';t.setAttribute('aria-hidden','true');t.style.background=s.dataset.tint;
-  if(mode==='thumbs'){var c=s.cloneNode(true);c.removeAttribute('id');$$('[id]',c).forEach(function(x){x.removeAttribute('id')});c.classList.remove('cur','prev','over','pre');c.classList.add('on','copy');$$('a,button',c).forEach(function(x){x.tabIndex=-1});c.setAttribute('inert','');t.appendChild(c)}
+  if(mode==='thumbs'){var c=s.cloneNode(true);c.removeAttribute('id');$$('[id]',c).forEach(function(x){x.removeAttribute('id')});if(c.dataset.steps)c.dataset.step=c.dataset.steps;c.classList.remove('cur','prev','over','pre','top');c.classList.add('on','copy');var src=$$('canvas.pr',s);$$('canvas.pr',c).forEach(function(x,k){var q=printOf(src[k]),n=0;if(!q)return;(function copy(){if(!q.ready){if(n++<50)setTimeout(copy,120);return}q.frame(.1,1);x.width=src[k].width;x.height=src[k].height;x.getContext('2d').drawImage(src[k],0,0);x.classList.add('ready')})()});$$('a,button',c).forEach(function(x){x.tabIndex=-1});c.setAttribute('inert','');t.appendChild(c)}
   var lab=d.createElement('span');lab.className='lab';lab.innerHTML='<b>'+(i<9?'0':'')+(i+1)+'</b> '+esc(s.dataset.title);
   b.appendChild(t);b.appendChild(lab);li.appendChild(b);ovList.appendChild(li);b.onclick=function(){shutOv();go(i,'jump')}})}
 function sizeThumbs(){var t=$('.ov .thumb');if(t&&t.clientWidth)ovList.style.setProperty('--tk',(t.clientWidth/1600).toFixed(5))}
@@ -360,7 +405,8 @@ function watchCard(){var card=$('.story');if(!card)return;var sl=card.closest('.
  cardIo.observe(card)}
 function watch(){if(io){io.disconnect();io=null}if(cardIo){cardIo.disconnect();cardIo=null}visible={};if(!flow)return;watchCard();
  io=new IntersectionObserver(function(es){es.forEach(function(en){var i=slides.indexOf(en.target);visible[i]=en.isIntersecting;
-   if(en.isIntersecting&&!en.target.classList.contains('on')){en.target.classList.add('on');start(i)}});wake()},{rootMargin:'0px 0px -12% 0px',threshold:0});
+   /* a slide reached by its address or from the overview is already on, but its movement and its globe still have to start */
+   if(en.isIntersecting&&(!en.target.classList.contains('on')||!loops[i])){en.target.classList.add('on');start(i)}});wake()},{rootMargin:'0px 0px -12% 0px',threshold:0});
  slides.forEach(function(s){io.observe(s)})}
 var sq=false;addEventListener('scroll',function(){if(!flow||sq||!ovEl.hidden)return;sq=true;requestAnimationFrame(function(){sq=false;var mid=innerHeight*.45,i=0;slides.forEach(function(s,k){if(s.getBoundingClientRect().top<=mid)i=k});if(i!==cur){cur=i;mark(i)}})},{passive:true});
 
@@ -369,7 +415,7 @@ if(window.BRAND)BRAND.on(function(b){$$('.brandmark').forEach(function(el){el.in
 
 /* ---- start, resize, print ---- */
 function hashSlide(){var n=parseInt(location.hash.slice(1),10);return n>=1&&n<=N?n-1:null}
-function layout(first){flow=root.classList.contains('flow');loops=slides.map(function(){return null});finish();slides.forEach(function(s){s.classList.remove('cur','on','pre')});
+function layout(first){flow=root.classList.contains('flow');loops=slides.map(function(){return null});finish();slides.forEach(function(s,i){s.classList.remove('cur','on','pre');if(s.dataset.steps)s.dataset.step=flow||i!==cur?s.dataset.steps:1});
  fill();fit();ovBuilt='';
  if(flow){watch();mark(cur);if(cur||!first){slides[cur].classList.add('on');setTimeout(function(){scrollTo({top:slides[cur].offsetTop,behavior:'auto'})},30)}if(S.still)slides.forEach(function(s,i){s.classList.add('on');rest(i)})}
  else{watch();scrollTo(0,0);slides[cur].classList.add('cur');mark(cur);
@@ -385,7 +431,7 @@ d.addEventListener('visibilitychange',function(){if(!d.hidden)wake()});
 if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){if(!flow){loops[cur]=null;start(cur)}});
 var wasFlow=false;
 function beforePrint(){if(printing)return;printing=true;wasFlow=root.classList.contains('flow');finish();root.classList.remove('flow');root.classList.add('stage','printing');frame.style.transform='';flow=false;loops=slides.map(function(){return null});fill();fitDev();
- slides.forEach(function(s,i){s.classList.add('cur','on');rest(i)})}
+ slides.forEach(function(s,i){if(s.dataset.steps)s.dataset.step=s.dataset.steps;s.classList.add('cur','on');rest(i)})}
 function afterPrint(){if(!printing)return;printing=false;root.classList.remove('printing');if(wasFlow){root.classList.add('flow');root.classList.remove('stage')}layout(false)}
 addEventListener('beforeprint',beforePrint);addEventListener('afterprint',afterPrint);
 window.DECK={go:go,overview:openOv,beforePrint:beforePrint,afterPrint:afterPrint,slide:function(){return cur+1}};

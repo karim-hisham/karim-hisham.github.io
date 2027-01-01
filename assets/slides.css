@@ -1,7 +1,6 @@
 /* Web slides (slides.html). Everything is scoped under body.x-slides.
    1 deck and controls  2 looks  3 the 16:9 stage (html.stage): positions in slide units, 1600 x 900
    4 a phone held upright (html.flow): one scrolling page  5 movement  6 print */
-
 /* ================= 1 deck, control bar, overview ================= */
 .x-slides{background:var(--night)}
 html.stage .x-slides{overflow:hidden}
@@ -13,7 +12,6 @@ html.stage .x-slides .slide.prev{visibility:visible;z-index:1}
 html.stage .x-slides .slide.over{z-index:3}
 .x-slides .deck.at-prev{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2313253f' stroke='%23fff' stroke-width='1.500'/%3E%3Cpath d='M23 12l-8 8 8 8' fill='none' stroke='%23fff' stroke-width='2.500'/%3E%3C/svg%3E") 20 20,w-resize}
 .x-slides .deck.at-next{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2313253f' stroke='%23fff' stroke-width='1.500'/%3E%3Cpath d='M17 12l8 8-8 8' fill='none' stroke='%23fff' stroke-width='2.500'/%3E%3C/svg%3E") 20 20,e-resize}
-
 .x-slides .ctl{position:fixed;z-index:20;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;color:#eef3f5;font:500 14px/1 var(--ui)}
 .x-slides .ctl{transition:color .5s}.x-slides .ctl.idle{color:#a9b8c9}.x-slides .ctl .ticks{transition:opacity .5s}.x-slides .ctl.idle .ticks{opacity:.5}
 .x-slides .ctl:hover,.x-slides .ctl:focus-within{color:#eef3f5}.x-slides .ctl:hover .ticks,.x-slides .ctl:focus-within .ticks{opacity:1}
@@ -48,7 +46,6 @@ html.stage .x-slides .slide.over{z-index:3}
 .x-slides .ov button[aria-current] .thumb{box-shadow:0 0 0 4px #fff}
 html .x-slides .ov .thumb .slide{position:absolute;left:0;top:0;visibility:visible;transform:scale(var(--tk,.16));transform-origin:0 0;pointer-events:none;text-align:left}
 .x-slides .ov .lab{display:block;margin-top:9px;font:400 14px/1.35 var(--ui);color:#c9d3dc}.x-slides .ov .lab b{color:#fff;margin-right:4px}
-
 /* ================= 2 looks ================= */
 .x-slides .slide{position:relative;width:1600px;height:900px;overflow:hidden;background:var(--paper);color:var(--text);font:400 23px/1.45 var(--ui)}
 .x-slides .bg-night{background:var(--night);color:#c9d3dc}.x-slides .bg-navy{background:var(--ink);color:#d5dde6}.x-slides .bg-sage{background:var(--t2)}.x-slides .bg-sky{background:var(--t3)}.x-slides .bg-sand{background:var(--t5)}.x-slides .bg-lilac{background:var(--t4)}.x-slides .bg-rose{background:var(--t6)}.x-slides .bg-white{background:#fff}
@@ -62,7 +59,6 @@ html .x-slides .ov .thumb .slide{position:absolute;left:0;top:0;visibility:visib
 .x-slides .dark .ill{color:#a8b5c3}
 .x-slides .slide .aim{width:32px;height:16px}
 .x-slides .slide .btn{min-height:60px;padding:16px 32px;font-size:21px}
-
 /* 1 cover */
 .x-slides .s1 .net img,.x-slides .s1 .net canvas{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
 .x-slides .s1 .ttl{font:600 68px/1.03 var(--say);letter-spacing:-.032em;color:#f2f6f5}
@@ -81,9 +77,6 @@ html .x-slides .ov .thumb .slide{position:absolute;left:0;top:0;visibility:visib
 .x-slides .wires .strand{stroke:#fff;stroke-width:2}.x-slides .wires .strand+.strand{opacity:.6}
 .x-slides .wf li{display:flex;align-items:center;gap:14px;font:600 22px/1.2 var(--ui);color:#f2f6f5}
 .x-slides .wf li::before{content:"";flex:none;width:12px;height:12px;background:var(--c)}
-.x-slides .ledger b{font:700 22px/1.2 var(--ui);color:#fff}
-.x-slides .ledger .tex{overflow:hidden;font:500 12px/1.9 var(--code);font-stretch:75%;color:var(--glyph);text-align:center;white-space:nowrap;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff38}
-.x-slides .ledger .tex span{display:block;opacity:.6}.x-slides .ledger .tex span:nth-child(5n+2){opacity:.95}
 .x-slides .rc li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;color:var(--ink);font:700 22px/1.15 var(--ui)}
 .x-slides .rc svg{width:86px;height:46px;flex:none;overflow:visible}
 .x-slides .dec{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#fff;color:var(--ink);text-align:center}
@@ -138,7 +131,6 @@ html.stage .x-slides .cal{position:absolute;left:0;top:16px;width:1600px;height:
 .x-slides .roll>span{display:block;transform:translateY(-60px);transition:transform .7s var(--out)}.x-slides .roll b{display:block;font:inherit}
 .x-slides .pre .roll>span{transform:none;transition:none}
 .x-slides .story .dir{display:inline-block;vertical-align:middle;width:28px;height:28px;margin-left:10px;fill:none;stroke:#2f7d66;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.x-slides .back{background:var(--ink);color:#fff;border-radius:99px;font:600 22px/1.2 var(--ui);white-space:nowrap}
 /* 7 nine reports */
 .x-slides .wall li{overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 0 0 1px #13253f14}
 .x-slides .wall li::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--brand,var(--ink))}
@@ -243,27 +235,14 @@ html.stage .x-slides .cal{position:absolute;left:0;top:16px;width:1600px;height:
 .x-slides .chart .ax.yr{font:800 22px var(--ui);fill:var(--ink)}
 .x-slides .chart .ln.base{stroke:var(--ink);stroke-width:5}.x-slides .chart .ln.best{stroke:#2f7d66;stroke-width:4}.x-slides .chart .ln.worst{stroke:#b8523a;stroke-width:4}
 .x-slides .chart .pt.base{fill:var(--ink)}.x-slides .chart .pt.best{fill:#2f7d66}.x-slides .chart .pt.worst{fill:#b8523a}
-.x-slides .s13 .chart .dl{stroke:var(--t6)}
-.x-slides .s13 .chart .dl.base{stroke:#f4e6e9}.x-slides .chart .dl.base{fill:var(--ink)}.x-slides .chart .dl.best{fill:#1d5643}.x-slides .chart .dl.worst{fill:#8c3722}
-.x-slides .s13 .chart .dl.big{fill:var(--ink)}
-.x-slides .s13 .side .text{color:var(--ink);font:600 28px/1.3 var(--say);letter-spacing:-.012em}
+.x-slides .chart .dl.base{fill:var(--ink)}.x-slides .chart .dl.best{fill:#1d5643}.x-slides .chart .dl.worst{fill:#8c3722}
 .x-slides .assume li{position:relative;color:var(--ink);padding-left:26px}
 .x-slides .assume li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;background:#2f7d66}.x-slides .assume .base::before{background:var(--ink)}.x-slides .assume .worst::before{background:#b8523a}
 .x-slides .assume b{display:block;font:800 21px/1.3 var(--ui)}.x-slides .assume span{display:block;font-size:18px;line-height:1.35}
 .x-slides .lic{font-size:18px;color:var(--ink)}
 /* 14 bundles */
-.x-slides .bundles>li{display:flex;flex-direction:column;background:#fff;color:var(--ink);box-shadow:0 0 0 1px #13253f1a}
-.x-slides .bundles header{background:var(--c)}
-.x-slides .bundles h3{font:800 30px/1.05 var(--ui);font-stretch:108%;letter-spacing:-.025em}
-.x-slides .bundles header p{font-size:18px;line-height:1.38}
-.x-slides .bundles dl div{display:grid;align-items:center;border-bottom:1px solid var(--line)}
-.x-slides .bundles dt{font:800 80px/1 var(--ui);font-stretch:108%;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.x-slides .bundles dd{margin:0;font-size:19px;line-height:1.3}
-.x-slides .bundles .in li{display:flex;align-items:center;gap:10px;font:600 19px/1.2 var(--ui)}
-.x-slides .bundles .in b{display:grid;place-items:center;width:34px;height:34px;flex:none;background:var(--c);font:800 19px/1 var(--ui)}
 .x-slides .own{color:var(--ink);font:600 27px/1.3 var(--say);letter-spacing:-.01em}
 /* 15 this website is a product */
-.x-slides .s15 .text{color:#d5dde6}
 .x-slides .gets li{position:relative;padding-left:28px;border-top:1px solid #ffffff33;color:#fff;font-size:22px;line-height:1.4}
 .x-slides .gets li::before{content:"";position:absolute;left:0;width:11px;height:11px;background:var(--brand,var(--t3))}
 .x-slides .dv{position:relative;width:880px;height:560px;font-family:var(--ui)}
@@ -271,8 +250,6 @@ html.stage .x-slides .cal{position:absolute;left:0;top:16px;width:1600px;height:
 .x-slides .lid{padding:14px 14px 16px;background:#081120;border-radius:20px 20px 0 0;box-shadow:0 0 0 2px #5a6c8c}
 .x-slides .lapfoot{position:relative;width:776px;height:22px;margin-left:-38px;background:#b9c3d1;border-radius:0 0 18px 18px}
 .x-slides .lapfoot::before{content:"";position:absolute;left:50%;top:0;width:120px;height:9px;margin-left:-60px;background:#8996aa;border-radius:0 0 10px 10px}
-.x-slides .phone{position:absolute;right:0;top:114px;width:212px;height:436px;padding:10px;background:#081120;border-radius:34px;box-shadow:0 0 0 2px #5a6c8c}
-.x-slides .phone::before{content:"";position:absolute;left:50%;top:10px;width:68px;height:17px;margin-left:-34px;background:#081120;border-radius:0 0 12px 12px;z-index:3}
 .x-slides .screen{position:relative;overflow:hidden;background:#fff;--mb:#1f4e79}
 .x-slides .screen.wide{width:672px;height:420px}.x-slides .screen.tall{width:192px;height:416px;border-radius:25px}
 .x-slides .mp{position:absolute;inset:0;overflow:hidden;background:#f8f8f6;color:#13253f;opacity:0;transition:opacity .8s}
@@ -327,7 +304,6 @@ html.stage .x-slides .cal{position:absolute;left:0;top:16px;width:1600px;height:
 .x-slides .ways dd{margin:0;font:600 33px/1.25 var(--say);letter-spacing:-.015em;color:var(--ink)}
 .x-slides .ways dd a{text-decoration:none;display:inline-block}.x-slides .ways dd a:hover{text-decoration:underline;text-underline-offset:6px}
 .x-slides .inv{font-size:20px;color:var(--ink)}
-
 /* ================= 3 the stage: positions in slide units ================= */
 html.stage .x-slides .num{position:absolute;left:96px;top:46px}
 html.stage .x-slides .ttl{position:absolute;left:96px;top:100px;margin:0}
@@ -347,9 +323,6 @@ html.stage .x-slides .panels p{max-width:300px;margin-top:16px}
 /* 3 */
 html.stage .x-slides .wires{position:absolute;left:0;top:0;width:1600px;height:900px}
 html.stage .x-slides .wf li{position:absolute;left:96px;top:calc(var(--y) * 1px - 18px);height:36px}
-html.stage .x-slides .ledger{position:absolute;left:624px;top:276px;width:100px;height:420px}
-html.stage .x-slides .ledger .tex{height:100%;padding:8px 0}
-html.stage .x-slides .ledger b{position:absolute;left:-60px;right:-60px;top:calc(100% + 14px);text-align:center}
 html.stage .x-slides .rc li{position:absolute;left:844px;top:calc(var(--y) * 1px - 46px);width:290px;height:92px;padding:0 20px 0 22px}
 html.stage .x-slides .dec{position:absolute;left:1254px;top:355px;width:250px;height:250px}
 html.stage .x-slides .strandlab{position:absolute;left:96px;top:752px}
@@ -391,7 +364,6 @@ html.stage .x-slides .nodes ul li{position:static;width:auto;padding:9px 6px}
 html.stage .x-slides .story{position:absolute;left:452px;top:480px;width:980px;padding:26px 40px 30px}
 html.stage .x-slides .story dl{margin-top:16px}
 html.stage .x-slides .story dl div+div{border-left:2px solid var(--line);padding-left:30px}
-html.stage .x-slides .back{position:absolute;left:800px;top:800px;transform:translate(-50%,-50%);padding:13px 30px}
 /* 7 */
 html.stage .x-slides .s7 .side{position:absolute;left:96px;top:100px;width:390px}
 html.stage .x-slides .s7 .ttl{position:static}
@@ -431,8 +403,6 @@ html.stage .x-slides .table{display:grid;grid-template-columns:repeat(6,minmax(0
 html.stage .x-slides .table li{padding:10px 8px 8px 10px}
 html.stage .x-slides .table span{margin-top:10px}
 html.stage .x-slides .cats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:18px;padding:0 2px}
-html.stage .x-slides .s10 .side{position:absolute;left:1076px;top:100px;width:428px}
-html.stage .x-slides .s10 .ttl{position:static;font-size:44px;line-height:1.06}
 html.stage .x-slides .total{margin-top:38px}
 html.stage .x-slides .total span{max-width:240px}
 html.stage .x-slides .lines{margin-top:32px}
@@ -465,23 +435,12 @@ html.stage .x-slides .steps{position:absolute;left:96px;top:240px;width:1044px;d
 html.stage .x-slides .steps li{height:62px;padding:0 18px}
 html.stage .x-slides .steps li+li::before{content:"";position:absolute;right:100%;top:50%;width:28px;height:3px;margin-top:-1.5px;background:var(--ink)}
 html.stage .x-slides .axis-t{position:absolute;left:96px;top:330px}
-html.stage .x-slides .s13 .plot{position:absolute;left:96px;top:350px}
-html.stage .x-slides .s13 .side{position:absolute;left:1196px;top:240px;width:308px}
 html.stage .x-slides .assume{margin-top:36px}
 html.stage .x-slides .assume li{padding-top:0;padding-bottom:18px}
 html.stage .x-slides .lic{margin-top:22px;border-top:3px solid var(--ink);padding-top:14px}
 /* 14 */
-html.stage .x-slides .bundles{position:absolute;left:96px;top:190px;width:1408px;height:602px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-html.stage .x-slides .bundles header{height:180px;padding:22px 22px 0}
-html.stage .x-slides .bundles header p{margin-top:12px}
-html.stage .x-slides .bundles dl{padding:0 22px}
-html.stage .x-slides .bundles dl div{grid-template-columns:100px minmax(0,1fr);gap:12px;height:88px}
-html.stage .x-slides .bundles .in{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding:0 22px 18px}
 html.stage .x-slides .own{position:absolute;left:96px;top:808px}
 /* 15 */
-html.stage .x-slides .s15 .side{position:absolute;left:96px;top:100px;width:480px}
-html.stage .x-slides .s15 .ttl{position:static;font-size:50px;line-height:1.05}
-html.stage .x-slides .s15 .text{margin-top:30px;font-size:23px}
 html.stage .x-slides .gets{margin-top:30px}
 html.stage .x-slides .gets li{padding-top:13px;padding-bottom:13px}html.stage .x-slides .gets li::before{top:23px}
 html.stage .x-slides .devices{position:absolute;left:624px;top:160px}
@@ -504,7 +463,6 @@ html.stage .x-slides .ways{position:absolute;left:846px;top:100px;width:658px}
 html.stage .x-slides .ways dl div{padding:18px 0 26px}
 html.stage .x-slides .ways .btn{margin-top:18px;min-height:68px;padding:18px 48px;font-size:23px}
 html.stage .x-slides .inv{margin-top:38px}
-
 /* ================= 4 a phone, or a tablet held upright: one page that scrolls, its text column at most 600px wide ================= */
 @media screen{
 html.flow .x-slides .deck,html.flow .x-slides .frame{position:static;width:auto;height:auto}
@@ -540,14 +498,11 @@ html.flow .x-slides .panels .n{font-size:250px;bottom:-14px;right:-4px}
 html.flow .x-slides .panels .corner{right:14px;bottom:14px;width:26px;height:26px;border-width:0 6px 6px 0}
 /* 3 */
 html.flow .x-slides .map{display:flex;flex-direction:column;align-items:stretch}
-html.flow .x-slides .s3 .wires{display:none}
 html.flow .x-slides .wf{display:grid;gap:6px}
 html.flow .x-slides .wf li{padding:11px 14px;background:#ffffff12;border-left:4px solid var(--c);font-size:17px}
 html.flow .x-slides .wf li::before{display:none}
-html.flow .x-slides .ledger,html.flow .x-slides .rc,html.flow .x-slides .dec{position:relative;margin-top:44px}
-html.flow .x-slides .ledger::before,html.flow .x-slides .rc::before,html.flow .x-slides .dec::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:44px;margin-left:-1px;background:#6d82a6}
-html.flow .x-slides .ledger b{display:block;margin-top:10px;text-align:center;font-size:19px}
-html.flow .x-slides .ledger .tex{height:84px;width:200px;margin:0 auto;columns:2;column-gap:0;padding:6px 0}
+html.flow .x-slides .rc,html.flow .x-slides .dec{position:relative;margin-top:44px}
+html.flow .x-slides .rc::before,html.flow .x-slides .dec::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:44px;margin-left:-1px;background:#6d82a6}
 html.flow .x-slides .rc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html.flow .x-slides .rc li{flex-direction:column;align-items:flex-start;padding:14px;font-size:17px}
 html.flow .x-slides .dec{align-self:center;width:220px;height:220px}
@@ -600,7 +555,6 @@ html.flow .x-slides .story dt{font-size:17px}html.flow .x-slides .story .from{gr
 html.flow .x-slides .story dd{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
 html.flow .x-slides .story .from{display:inline}
 html.flow .x-slides .roll{height:46px;font-size:40px;line-height:46px}html.flow .x-slides .roll>span{transform:translateY(-46px)}html.flow .x-slides .pre .roll>span{transform:none;transition:none}
-html.flow .x-slides .back{margin-top:16px;padding:13px 20px;text-align:center;white-space:normal;font-size:17px}
 /* 7 */
 html.flow .x-slides .s7 .text{margin-bottom:20px}html.flow .x-slides .brandmark{margin-top:18px;font-size:22px}
 html.flow .x-slides .wall{display:grid;gap:10px;margin-top:24px}
@@ -632,9 +586,7 @@ html.flow .x-slides .s9 .text{margin:24px 0}
 html.flow .x-slides .keys .onflow{display:inline}
 html.flow .x-slides .keys li{font-size:17px;margin-top:10px}
 /* 10 */
-html.flow .x-slides .s10{display:flex;flex-direction:column}
-html.flow .x-slides .s10 .side{display:contents}
-html.flow .x-slides .s10 .ttl{order:0}html.flow .x-slides .total{order:1;margin-bottom:22px}html.flow .x-slides .total strong{font-size:72px}html.flow .x-slides .total span{font-size:18px}
+html.flow .x-slides .total{order:1;margin-bottom:22px}html.flow .x-slides .total strong{font-size:72px}html.flow .x-slides .total span{font-size:18px}
 html.flow .x-slides .sheet{order:2;padding:8px;margin:0 -8px}
 html.flow .x-slides .table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 html.flow .x-slides .table li{padding:8px 7px 9px;min-height:92px}
@@ -667,20 +619,11 @@ html.flow .x-slides .asat{margin-top:26px;font-size:16px}
 html.flow .x-slides .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
 html.flow .x-slides .steps li{padding:12px;gap:10px;font-size:17px}html.flow .x-slides .steps b{width:28px;height:28px;font-size:16px}
 html.flow .x-slides .axis-t{font-size:16px;margin-bottom:6px}
-html.flow .x-slides .s13 .side .text{margin:22px 0;font-size:21px}
 html.flow .x-slides .assume li{padding-bottom:14px}html.flow .x-slides .assume b{font-size:18px}html.flow .x-slides .assume span{font-size:16px}
 html.flow .x-slides .lic{font-size:16px}
 /* 14 */
-html.flow .x-slides .bundles{display:grid;gap:14px}
-html.flow .x-slides .bundles header{padding:20px}html.flow .x-slides .bundles h3{font-size:25px}html.flow .x-slides .bundles header p{margin-top:8px;font-size:17px}
-html.flow .x-slides .bundles dl{padding:0 20px}
-html.flow .x-slides .bundles dl div{grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 0}
-html.flow .x-slides .bundles dt{font-size:60px}html.flow .x-slides .bundles dd{font-size:17px}
-html.flow .x-slides .bundles .in{display:flex;flex-wrap:wrap;gap:10px 18px;padding:16px 20px 20px}
-html.flow .x-slides .bundles .in li{font-size:16px}
 html.flow .x-slides .own{margin-top:22px;font-size:20px}
 /* 15 */
-html.flow .x-slides .s15 .text{margin-bottom:18px}
 html.flow .x-slides .gets li{padding:11px 0 11px 26px;font-size:17px}html.flow .x-slides .gets li::before{top:18px}
 html.flow .x-slides .devices{margin-top:30px;overflow:hidden}html.flow .x-slides .dv{transform-origin:0 0}
 /* 16 */
@@ -711,7 +654,6 @@ html.flow .x-slides .inv{margin-top:20px;font-size:16px}
 }
 /* the cover image and the words need no script */
 html:not(.js) .x-slides .ctl,html:not(.js) .x-slides .mob{display:none}
-
 /* ================= 5 movement: each picture builds once, then a few calm loops ================= */
 @keyframes xs-rise{from{opacity:0;transform:translateY(22px)}}
 @keyframes xs-fade{from{opacity:0}}
@@ -733,14 +675,46 @@ html.js:not(.still) .x-slides .slide.on .dr{stroke-dasharray:1 1;animation:xs-dr
 .x-slides .copy .atom{display:none}
 html.still .x-slides .rail i,html.still .x-slides .conv i{animation-play-state:paused}
 html.still .x-slides .roll>span,html.still .x-slides .mp,html.still .x-slides .swatches i{transition:none}
-
+/* ---- the receipt, the prints, the chapter strip and the movements between slides ---- */
+.x-slides .trav{position:absolute;width:calc(var(--th)*.72);height:var(--th);pointer-events:none}
+.x-slides .trav.point,.x-slides .trav.away{visibility:hidden}
+.x-slides .paper{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px rgba(8,18,34,.28))}
+.x-slides .paper .pp{fill:#fffdf6}.x-slides .paper .pl,.x-slides .paper .pd{fill:none;stroke:#13253f;stroke-width:3.4;stroke-linecap:round}.x-slides .paper .pd{stroke-width:2.4;stroke-dasharray:1 6}
+.x-slides .paper text{font:800 21px var(--ui);font-stretch:112%;fill:#13253f}
+.x-slides canvas.pr{position:absolute;display:block;max-width:none;opacity:0;transition:opacity .6s;pointer-events:none}
+.x-slides canvas.pr.ready{opacity:1}
+/* without WebGL or scripts: a still of the same print */
+.x-slides canvas.pr.no-print,html:not(.js) .x-slides canvas.pr{opacity:1;background:url(slides/print-cover.webp) 0 0/100% 100% no-repeat}.x-slides canvas.pl-print.no-print,html:not(.js) .x-slides canvas.pl-print{background-image:url(slides/print-plan.webp)}
+/* the last slide draws the globe of the cover smaller and around the same axis (SKY17 in design/slides/part-a.js): the same still, placed the same way */
+.x-slides .s17 canvas.pr.no-print,html:not(.js) .x-slides .s17 canvas.pr{background-size:51.35% 51.35%;background-position:66.63% 16.8%}
+html.flow .x-slides .s17 canvas.pr.no-print,html.flow:not(.js) .x-slides .s17 canvas.pr{background-size:84.7% 84.7%;background-position:66.63% 21.6%}
+/* the same for the globe of the plan, whose canvas has another shape on a phone (PLAN in design/slides/part-c.js) */
+html.flow .x-slides canvas.pl-print.no-print,html.flow:not(.js) .x-slides canvas.pl-print{background-size:108% 106%;background-position:3% 103%}
+/* on a phone the cover starts a little lower, so that the slide number stands clear of the pound */
+@media(max-width:699px){html.flow .x-slides .s1 .net{margin-top:20px;height:calc(var(--h) + 14px)}}
+.x-slides .trx{position:absolute;z-index:4;pointer-events:none}
+.x-slides .wipe,.x-slides .zoomn{inset:0;overflow:hidden}
+.x-slides .wipe i{position:absolute;top:0;height:100%;width:calc(100%/6 + 1px)}
+.x-slides .zoomn{background:var(--c)}
+.x-slides .zoomn b{position:absolute;left:50%;top:50%;font:900 900px/.8 var(--ui);font-stretch:125%;letter-spacing:-.04em}
+html.stage .x-slides .slide.top{z-index:5}
+.x-slides .flyer{left:0;top:0;--th:200px;z-index:6}
+.x-slides .idx6{display:none}
+html.stage .x-slides .idx6{position:absolute;z-index:7;right:8px;top:8px;bottom:8px;width:38px;display:flex;flex-direction:column;gap:4px;transition:transform .6s var(--out)}
+html.stage .x-slides .no-idx .idx6{transform:translateX(60px)}
+.x-slides .idx6 a{position:relative;flex:1 1 0;overflow:hidden;background:var(--c);color:var(--ink);text-decoration:none;box-shadow:0 0 0 1px #13253f1a;transition:flex-grow .7s var(--out)}
+.x-slides .idx6 b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 54px/.72 var(--ui);font-stretch:125%;letter-spacing:-.04em;color:var(--num);transition:top .7s var(--out)}
+.x-slides .idx6 span{position:absolute;left:50%;bottom:14px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:600 15px/1 var(--ui);white-space:nowrap;opacity:0;transition:opacity .3s}
+.x-slides .idx6 a[aria-current]{flex-grow:4.2}.x-slides .idx6 a[aria-current] b{top:36px}.x-slides .idx6 a[aria-current] span{opacity:1;transition-delay:.25s}
+.x-slides .idx6 a:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+html.printing .x-slides .idx6{display:none!important}
 /* ================= 6 print: one slide on each landscape page ================= */
 @page{size:1600px 900px;margin:0}
 @media print{
  html,body.x-slides{margin:0;padding:0;background:#fff;overflow:visible!important;width:1600px}
  .x-slides main{overflow:visible}
  .x-slides *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
- .x-slides .ctl,.x-slides .mob,.x-slides .ov,.x-slides .live{display:none!important}
+ .x-slides .ctl,.x-slides .idx6,.x-slides .mob,.x-slides .ov,.x-slides .live{display:none!important}
  html .x-slides .deck,html .x-slides .frame{position:static!important;transform:none!important;overflow:visible!important;width:1600px!important;height:auto!important}
  html .x-slides .slide{position:relative!important;visibility:visible!important;transform:none!important;width:1600px!important;height:900px!important;break-after:page;break-inside:avoid}
  html .x-slides .slide:last-child{break-after:auto}

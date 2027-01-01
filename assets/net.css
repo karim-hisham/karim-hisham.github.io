@@ -1,6 +1,10 @@
-/* Opening screen: a nervous system written in ledger characters, with the AI strand wound round its cord */
+/* Opening screen: a nervous system written in ledger characters, with the AI strand wound round its cord, coming down from an open currency print */
 .x-net{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--night);color:#c9d3dc}
 .x-net-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.x-net-print{position:absolute;left:0;top:0;width:100%;height:58%;max-width:none;transform-origin:66% 72%;opacity:0;transition:opacity .8s var(--out)}
+.x-net-print.ready{opacity:1}
+.x-net-print.no-print{opacity:.9;background:url(slides/print-night.webp) 50% 0/auto 100% no-repeat}
+@media(max-width:760px){.x-net-print.no-print{background-size:auto 56%;background-position:76% 16%}}
 .x-net-copy{position:absolute;z-index:2;left:56px;bottom:calc(52px - 12px);width:min(540px,calc(47% - 24px));padding-bottom:12px}
 .x-net h1{max-width:9.2em;font:600 clamp(40px,min(4.5vw,7.4vh),76px)/1 var(--say);letter-spacing:-.032em;color:#f2f6f5;text-wrap:balance}
 .x-net-lead{margin-top:20px;max-width:29em;font-size:18px;line-height:1.5;color:#c9d3dc}
@@ -14,6 +18,16 @@
 .x-net-leads{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff}
 .x-net-leads path{stroke-width:1;opacity:0;transition:opacity .5s var(--out)}
 .x-net-leads circle{fill:#fff;stroke:none;opacity:0;transition:opacity .5s var(--out)}
+/* small drawings at the ends of the threads (things.js), placed by the script */
+.x-net-things{position:absolute;inset:0}
+.x-net-thing{position:absolute;left:0;top:0;color:var(--c);opacity:0;transition:opacity .9s var(--out) var(--wait)}
+.x-net-thing.off{display:none}
+.x-net.formed .x-net-thing{opacity:1}
+.x-net.formed .x-net-thing.dim{opacity:.35}
+.x-net-thing svg{display:block;width:100%;height:100%;overflow:visible;opacity:.85;--thing-w:2.5;transition:opacity .6s var(--out),color .6s;animation:net-drift var(--t) ease-in-out infinite alternate}
+.x-net-thing.on svg{opacity:1;color:color-mix(in srgb,var(--c) 35%,#fff)}
+@keyframes net-drift{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+html.still .x-net-thing,html.still .x-net-thing svg,.x-net-map.gone .x-net-thing svg{transition:none;animation:none}
 .x-net.formed .x-net-leads path{opacity:.34}.x-net.formed .x-net-leads circle{opacity:.6}
 .x-net.formed .x-net-leads g.on path{opacity:.9}.x-net.formed .x-net-leads g.on circle{opacity:1}
 .js .x-net-labels li{position:absolute;left:0;top:0;white-space:nowrap;font:500 14px/20px var(--ui);color:#c9d3dc;text-shadow:0 0 6px var(--night),0 0 3px var(--night);opacity:0;transition:opacity .9s var(--out),color .2s}
@@ -68,6 +82,7 @@ html.still .x-net-labels li,html.still .x-net-sub,html.still .x-net-leads *{tran
  .x-net-for{margin-top:10px;font-size:14px}
  .x-net .x-net-ill{right:auto;left:var(--gut);top:auto;bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px}
  .x-net-map{transform-origin:50% 35%}
+ .x-net-print{transform-origin:50% 60%}
  .js .x-net-labels li{font-size:14px}
  .js .x-net-labels li.x-net-flow,.js .x-net-labels li.x-net-hub{font-size:14px}
  html:not(.js) .x-net-labels{padding:0 var(--gut) 72px}
@@ -98,4 +113,4 @@ html.still .x-net-labels li,html.still .x-net-sub,html.still .x-net-leads *{tran
 @media (orientation:portrait) and (min-width:601px){
  .x-net .x-net-ill{left:auto;right:max(var(--gut),64px);bottom:16px}
 }
-@media print{.x-net{position:static}.x-net-canvas{display:none}}
+@media print{.x-net{position:static}.x-net-canvas,.x-net-print,.x-net-things{display:none}}

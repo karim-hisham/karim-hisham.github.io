@@ -1,0 +1,266 @@
+/* Slides of part a: 1 cover, 2 room, 3 six services, 14 what exists, 16 who you work with, 17 contact */
+html.flow .x-slides .trav{display:none}
+
+/* ================= 1 cover ================= */
+html.stage .x-slides .s1 .ttl{font-size:70px}
+html.stage .x-slides .s1 .cv{bottom:190px;width:790px}
+
+/* ================= 2 the room ================= */
+.x-slides .room{background:#1b3152}
+.x-slides .room .rs{background:#1b3152;color:#e6eef8}
+.x-slides .room .rs>.n{color:#22395e;pointer-events:none;font-size:940px;line-height:.72}
+.x-slides .room .x-before-room{position:absolute;inset:0}
+/* each layer of the drawing is kept apart, as on the website, so that a moving person repaints only its own layer */
+.x-slides .room .x-before-room svg{position:absolute;display:block;max-width:none;will-change:transform}
+.x-slides .room.redraw .x-before-room svg{will-change:auto}
+@media print{.x-slides .room .x-before-room svg{will-change:auto}}
+/* the drawing marks its parts visible by name; they still have to follow the slide they are on */
+.x-slides .room .x-before-room [visibility=visible]{visibility:inherit}
+.x-slides .room .x-before-chips{display:none}
+.x-slides .room .notes li{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);font-size:22px;font-weight:650;line-height:1.24;text-wrap:balance}
+.x-slides .room .notes .thing{flex:none;width:46px;height:46px;--tint:var(--t1);color:var(--ink)}
+.x-slides .room .notes .thing.stamp{--tint:var(--t2)}.x-slides .room .notes .thing.calendar{--tint:var(--t3)}
+.x-slides .room .pins{pointer-events:none}
+.x-slides .room .pins path{fill:none;stroke:#fff;stroke-width:1.6}
+.x-slides .room .pins circle{fill:#fff;stroke:var(--ink);stroke-width:3}
+.x-slides .room .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.x-slides .room .ring circle{fill:none;stroke:#fff;stroke-width:5;r:0px}
+/* the receipt lies on the desk */
+.x-slides .room .trav{transform:rotate(-9deg)}
+@keyframes a-land{from{transform:scaleY(1)}}
+@media screen{.js:not(.still) .x-slides .slide.room.on:not(.copy) .trav{animation:a-land .55s var(--io) .5s backwards}}
+
+html.stage .x-slides .room .rs{position:absolute;inset:0;overflow:hidden}
+html.stage .x-slides .room .rs>.n{position:absolute;left:40px;top:120px}
+html.stage .x-slides .room .rbox{position:absolute;left:458px;top:34px;width:1036px;height:860px}
+html.stage .x-slides .room .x-before-sec,html.stage .x-slides .room .x-before-stage{position:absolute;inset:0}
+html.stage .x-slides .room .ttl{width:470px;font-size:46px;line-height:1.06}
+html.stage .x-slides .room .pins{position:absolute;left:0;top:0;width:1600px;height:900px}
+html.stage .x-slides .room .notes li{position:absolute;left:var(--x);top:var(--y);width:var(--w);min-height:76px;padding:13px 18px}
+html.stage .x-slides .room .ill{bottom:18px;color:#a9bbd3}
+/* step 2: a circle opens from the receipt and shows the same room after the change */
+html.stage .x-slides .room .after{clip-path:circle(0px at var(--cx) var(--cy));opacity:0}
+html.stage .x-slides .room[data-step="2"] .after{clip-path:circle(1320px at var(--cx) var(--cy));opacity:1}
+html.stage .x-slides .room[data-step="2"] .before{opacity:0}
+html.stage .x-slides .room[data-step="2"] .ring circle{r:1320px}
+@media screen{
+html.stage:not(.still) .x-slides .room.on .after{transition:clip-path 1.2s var(--io),opacity 0s 1.2s}
+html.stage:not(.still) .x-slides .room.on[data-step="2"] .after{transition:clip-path 1.2s var(--io)}
+html.stage:not(.still) .x-slides .room.on[data-step="2"] .before{transition:opacity 0s 1.2s}
+html.stage:not(.still) .x-slides .room.on .ring circle{transition:r 1.2s var(--io)}
+}
+
+html.flow .x-slides .room{padding-left:0;padding-right:0;padding-bottom:40px}
+html.flow .x-slides .room .rs{position:relative;padding:0 var(--pad)}
+html.flow .x-slides .room .rs.after{margin-top:46px;padding-top:34px;border-top:1px solid #ffffff3d}
+html.flow .x-slides .room .rs>.n,html.flow .x-slides .room .pins,html.flow .x-slides .room .ring{display:none}
+html.flow .x-slides .room .ttl{position:static;margin-bottom:10px}
+html.flow .x-slides .room .rbox{margin:0 calc(-1*min(var(--pad),20px))}
+html.flow .x-slides .room .x-before-stage{position:relative;width:100%;aspect-ratio:790/656}
+html.flow .x-slides .room .notes{display:grid;gap:8px;margin-top:14px}
+html.flow .x-slides .room .notes li{padding:12px 14px;font-size:17px}
+html.flow .x-slides .room .notes .thing{width:38px;height:38px}
+html.flow .x-slides .room .ill{padding:0 var(--pad);color:#a9bbd3}
+
+/* ================= 3 six services ================= */
+.x-slides .sixg li{position:relative;overflow:hidden;background:var(--c);min-width:0}
+.x-slides .sixg .pn{display:block;position:relative;height:100%;color:var(--ink);text-decoration:none}
+.x-slides .sixg .nm{position:absolute;font:900 500px/.72 var(--ui);font-stretch:125%;letter-spacing:-.05em;color:var(--num);user-select:none;transform-origin:50% 50%}
+.x-slides .sixg .no{position:absolute;left:30px;top:24px;font-size:17px;font-weight:600;line-height:1}
+.x-slides .sixg h3{position:relative;font:800 31px/1.02 var(--ui);font-stretch:112%;letter-spacing:-.03em;color:var(--ink)}
+.x-slides .sixg p{position:relative;line-height:1.42;color:#1d2c44}
+/* slides.css has classes with the names of some drawings (ledger, board) */
+html .x-slides .sixg .things .thing,html .x-slides .tdy .opens .thing{position:static;width:46px;height:46px;margin:0}
+.x-slides .sixg .things{display:flex;gap:16px;color:var(--ink);--tint:#fff}
+.x-slides .sixg .things .thing{width:46px;height:46px}
+.x-slides .sixg li:nth-child(1) .thing{--tint:var(--t1)}.x-slides .sixg li:nth-child(2) .thing{--tint:var(--t2)}.x-slides .sixg li:nth-child(3) .thing{--tint:var(--t3)}
+.x-slides .sixg li:nth-child(4) .thing{--tint:var(--t4)}.x-slides .sixg li:nth-child(5) .thing{--tint:var(--t5)}.x-slides .sixg li:nth-child(6) .thing{--tint:var(--t6)}
+.x-slides .sixg .arr{position:absolute;right:24px;top:24px;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;transition:transform .25s var(--out)}
+.x-slides .sixg .corner{position:absolute;right:22px;bottom:22px}
+.x-slides .sixg .pn:hover .arr,.x-slides .sixg .pn:focus-visible .arr{transform:translate(5px,-5px)}
+.x-slides .sixg .pn:focus-visible{outline:4px solid var(--ink);outline-offset:-10px}
+.x-slides .gaps{pointer-events:none}
+/* each numeral moves in its own slow way, as on the website */
+@keyframes a-n1{to{transform:translateY(-22px)}}
+@keyframes a-n2{to{transform:translateX(-26px)}}
+@keyframes a-n3{to{transform:rotate(3.5deg)}}
+@keyframes a-n4{to{transform:scale(1.06)}}
+@keyframes a-n5{to{transform:translate(-14px,16px)}}
+@keyframes a-n6{to{transform:rotate(-4deg)}}
+@keyframes a-gap{from{transform:translate(0,0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translate(var(--dx,0px),var(--dy,0px));opacity:0}}
+@media screen{
+.js .x-slides .slide.on .sixg li:nth-child(1) .nm{animation:a-n1 7s ease-in-out infinite alternate}
+.js .x-slides .slide.on .sixg li:nth-child(2) .nm{animation:a-n2 9s ease-in-out infinite alternate}
+.js .x-slides .slide.on .sixg li:nth-child(3) .nm{animation:a-n3 11s ease-in-out infinite alternate}
+.js .x-slides .slide.on .sixg li:nth-child(4) .nm{animation:a-n4 8s ease-in-out infinite alternate}
+.js .x-slides .slide.on .sixg li:nth-child(5) .nm{animation:a-n5 10s ease-in-out infinite alternate}
+.js .x-slides .slide.on .sixg li:nth-child(6) .nm{animation:a-n6 12s ease-in-out infinite alternate}
+html.still .x-slides .sixg .nm{animation:none!important}
+}
+
+html.stage .x-slides .sixg{position:absolute;left:0;top:186px;width:1546px;height:714px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:4px}
+html.stage .x-slides .slide.six .ttl{top:98px;font-size:52px}
+html.stage .x-slides .slide.six{background:var(--night)}
+html.stage .x-slides .sixg h3{margin:0 0 0 30px;padding-top:56px;width:430px}
+html.stage .x-slides .sixg p{margin:18px 0 0 30px;width:340px;font-size:21px}
+html.stage .x-slides .sixg .things{position:absolute;left:30px;bottom:24px}
+html.stage .x-slides .sixg li:nth-child(1) .nm{right:-14px;top:22px}
+html.stage .x-slides .sixg li:nth-child(2) .nm{right:-30px;top:44px}
+html.stage .x-slides .sixg li:nth-child(3) .nm{right:-22px;top:-6px}
+html.stage .x-slides .sixg li:nth-child(4) .nm{right:-18px;top:-22px}
+html.stage .x-slides .sixg li:nth-child(5) .nm{right:-26px;top:16px}
+html.stage .x-slides .sixg li:nth-child(6) .nm{right:-12px;top:30px}
+/* small lights in the night gaps */
+.x-slides .gaps i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--g,#fff);left:var(--x);top:var(--y);opacity:0;box-shadow:0 0 10px 2px var(--g,#fff)}
+@media screen{.js .x-slides .slide.on .gaps i{animation:a-gap var(--t,7s) linear var(--dl,0s) infinite}html.still .x-slides .gaps i{animation:none!important}}
+.x-slides .gaps i:nth-child(1){--x:0px;--y:181px;--dx:1540px;--t:11s;--g:var(--g1)}
+.x-slides .gaps i:nth-child(2){--x:1540px;--y:181px;--dx:-1540px;--t:14s;--dl:2s;--g:var(--g3)}
+.x-slides .gaps i:nth-child(3){--x:0px;--y:540px;--dx:1540px;--t:9s;--dl:1s;--g:var(--g2)}
+.x-slides .gaps i:nth-child(4){--x:1540px;--y:540px;--dx:-1540px;--t:12s;--dl:4s;--g:var(--g5)}
+.x-slides .gaps i:nth-child(5){--x:512px;--y:186px;--dy:714px;--t:6s;--g:var(--g4)}
+.x-slides .gaps i:nth-child(6){--x:512px;--y:894px;--dy:-708px;--t:8s;--dl:3s;--g:var(--g6)}
+.x-slides .gaps i:nth-child(7){--x:1028px;--y:186px;--dy:714px;--t:7s;--dl:2.5s;--g:var(--g3)}
+.x-slides .gaps i:nth-child(8){--x:1028px;--y:894px;--dy:-708px;--t:9s;--dl:.5s;--g:var(--g1)}
+.x-slides .gaps i:nth-child(9){--x:0px;--y:540px;--dx:1540px;--t:13s;--dl:7s;--g:var(--g6)}
+.x-slides .gaps i:nth-child(10){--x:1540px;--y:181px;--dx:-1540px;--t:10s;--dl:6s;--g:var(--g2)}
+
+html.flow .x-slides .slide.six{background:var(--night)}
+html.flow .x-slides .sixg{display:grid;gap:4px;margin:0 calc(-1*min(var(--pad),20px))}
+html.flow .x-slides .gaps{display:none}
+html.flow .x-slides .sixg .pn{padding:44px 20px 20px;min-height:230px}
+html.flow .x-slides .sixg .no{left:20px;top:18px}
+html.flow .x-slides .sixg h3{font-size:27px;max-width:11.5em}
+html.flow .x-slides .sixg p{font-size:16px;max-width:19em;margin-top:12px}
+html.flow .x-slides .sixg .things{margin-top:22px;position:relative}
+html.flow .x-slides .sixg .things .thing{width:38px;height:38px}
+html.flow .x-slides .sixg .nm{font-size:330px;right:-14px;top:14px}
+html.flow .x-slides .sixg .corner{right:16px;bottom:16px;width:26px;height:26px;border-width:0 6px 6px 0}
+html.flow .x-slides .sixg .arr{right:18px;top:18px}
+
+/* ================= 14 what you can open today ================= */
+.x-slides .tdy .opens li{display:flex;align-items:center;gap:20px;border-top:1px solid #ffffff33;line-height:1.36;color:#eef3f8}
+.x-slides .tdy .opens .thing{flex:none;width:46px;height:46px;color:#fff;--tint:#335e8b}
+.x-slides .tdy .brandit p{font-size:23px;font-weight:650;color:#fff}
+.x-slides .tdy .sw{display:flex;gap:10px;margin-top:14px}
+.x-slides .tdy .sw button{width:44px;height:44px;border:0;padding:0;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1.5px #ffffff73;cursor:pointer;transition:transform .2s var(--out)}
+.x-slides .tdy .sw button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px #ffffff73,0 0 0 3px #13253f,0 0 0 6px #fff}
+.x-slides .tdy .qr{display:flex;align-items:center;gap:22px;color:#fff;text-decoration:none;font-size:23px;font-weight:650;line-height:1.3}
+.x-slides .tdy .qr .code{display:block;flex:none;width:148px;height:148px}
+.x-slides .tdy .qr .code svg{width:100%;height:100%}
+.x-slides .tdy .qr>span:last-child{max-width:9.5em;text-wrap:balance}
+.x-slides .tdy .devs{--frame:#1f4e79}
+.x-slides .tdy .lid{position:relative;background:var(--frame);border-radius:22px 22px 4px 4px;padding:18px;box-shadow:0 0 0 1.5px #ffffff4d,0 40px 70px #0006;transition:background .8s}
+.x-slides .tdy .scr{position:relative;overflow:hidden;background:#0e1c31}
+.x-slides .tdy .lap .scr{aspect-ratio:16/10;border-radius:5px}
+.x-slides .tdy .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .9s ease,transform 4.6s linear;transform:scale(1.025);transform-origin:50% 0}
+.x-slides .tdy .scr img.on{opacity:1;transform:none}
+.x-slides .tdy .base{position:relative;height:24px;background:#d6dde8;border-radius:3px 3px 18px 18px}
+.x-slides .tdy .base::after{content:"";position:absolute;left:50%;top:0;width:150px;height:9px;margin-left:-75px;background:#9fb0c6;border-radius:0 0 10px 10px}
+.x-slides .tdy .ph{background:var(--frame);border-radius:38px;padding:10px;box-shadow:0 0 0 1.5px #ffffff59,0 30px 60px #0008;transition:background .8s}
+.x-slides .tdy .ph .scr{aspect-ratio:390/844;border-radius:29px}
+
+html.stage .x-slides .tdy .ttl{position:absolute;left:96px;top:96px;width:470px;margin:0;font-size:54px;line-height:1.03}
+html.stage .x-slides .tdy .opens{position:absolute;left:96px;top:250px;width:440px}
+html.stage .x-slides .tdy .opens li{min-height:90px;padding:10px 0;font-size:21px}
+html.stage .x-slides .tdy .brandit{position:absolute;left:96px;top:546px}
+html.stage .x-slides .tdy .qr{position:absolute;left:96px;top:690px}
+html.stage .x-slides .tdy .devs{position:absolute;left:576px;top:130px;width:960px;height:734px}
+html.stage .x-slides .tdy .lap{position:absolute;left:4px;top:0;width:916px}
+html.stage .x-slides .tdy .lid{margin:0 26px}
+html.stage .x-slides .tdy .ph{position:absolute;right:8px;top:200px;width:256px}
+html.stage .x-slides .tdy .ill{left:622px;bottom:24px}
+
+html.flow .x-slides .tdy .opens li{padding:12px 0;font-size:17px;gap:14px}
+html.flow .x-slides .tdy .opens .thing{width:38px;height:38px}
+html.flow .x-slides .tdy .brandit{margin-top:22px}html.flow .x-slides .tdy .brandit p{font-size:19px}
+html.flow .x-slides .tdy .sw{gap:8px;flex-wrap:wrap}
+html.flow .x-slides .tdy .devs{position:relative;margin-top:34px;padding-bottom:70px}
+html.flow .x-slides .tdy .lid{padding:8px;border-radius:12px 12px 3px 3px;margin:0 2.5%}
+html.flow .x-slides .tdy .base{height:12px}html.flow .x-slides .tdy .base::after{width:70px;margin-left:-35px;height:5px}
+html.flow .x-slides .tdy .ph{position:absolute;right:0;bottom:0;width:27%;border-radius:20px;padding:5px}
+html.flow .x-slides .tdy .ph .scr{border-radius:15px}
+html.flow .x-slides .tdy .qr{margin-top:30px;font-size:18px}
+html.flow .x-slides .tdy .qr .code{width:128px;height:128px}
+
+/* ================= 16 who you work with ================= */
+.x-slides .s16 .who{background:#f8f8f6;overflow:hidden}
+.x-slides .s16 .tiles{display:grid;grid-template-columns:repeat(2,1fr);align-content:start}
+.x-slides .s16 .tiles i{aspect-ratio:1;background:var(--num)}
+.x-slides .s16 .tiles i:nth-child(4n+2),.x-slides .s16 .tiles i:nth-child(4n+3){background:var(--t6)}
+@keyframes a-tile{0%,70%,100%{opacity:1}85%{opacity:.4}}
+@media screen{.js .x-slides .s16.on .tiles i{animation:a-tile 9s ease-in-out infinite}
+.js .x-slides .s16.on .tiles i:nth-child(3n){animation-delay:-3s}.js .x-slides .s16.on .tiles i:nth-child(3n+1){animation-delay:-6s}
+html.still .x-slides .s16 .tiles i{animation:none!important}}
+.x-slides .s16 .face{display:block;height:auto;aspect-ratio:1}
+.x-slides .s16 .me h3{font:800 44px/1.05 var(--ui);font-stretch:112%;letter-spacing:-.03em;color:var(--ink)}
+.x-slides .s16 .me p{color:#2a2f36;line-height:1.45}
+.x-slides .s16 .cos{margin:0;font-weight:650;color:var(--ink)}
+/* the rules between the names belong to the cells, so that they appear with them */
+.x-slides .s16 .cowall ul{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px;padding:1.5px}
+.x-slides .s16 .cowall li{box-shadow:0 0 0 1.5px #d6dbdf}
+.x-slides .s16 .cowall li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;min-width:0;text-align:center;line-height:1.25;color:var(--ink)}
+.x-slides .s16 .cowall img{object-fit:contain}/* this mark sits small in a white square: trim the white above and below, then enlarge it inside its own cell */
+.x-slides .s16 .cowall img.nielsen{clip-path:inset(34% 4%);transform:scale(1.5)}
+.x-slides .s16 .partner{border-top:3px solid var(--ink);color:var(--ink);line-height:1.45}
+
+html.stage .x-slides .s16 .who{position:absolute;left:0;top:0;width:664px;height:900px}
+html.stage .x-slides .s16 .tiles{position:absolute;right:0;top:0;width:104px;height:900px;overflow:hidden}
+html.stage .x-slides .s16 .face{position:absolute;left:0;bottom:0;width:560px;max-width:none}
+html.stage .x-slides .s16 .me{position:absolute;left:96px;top:104px;width:430px}
+html.stage .x-slides .s16 .me p{margin-top:16px;font-size:21px}
+html.stage .x-slides .s16 .num{top:46px}
+html.stage .x-slides .s16 .cowall{position:absolute;left:732px;top:0;width:776px;height:900px}
+html.stage .x-slides .s16 .cowall .ttl{left:0;top:98px;font-size:60px}
+html.stage .x-slides .s16 .cos{position:absolute;left:0;top:204px;margin:0;font-size:23px}
+html.stage .x-slides .s16 .cowall ul{position:absolute;left:0;right:0;top:254px}
+html.stage .x-slides .s16 .cowall li{height:222px;padding:12px 8px;font-size:18px}
+html.stage .x-slides .s16 .cowall img{width:128px;height:128px}
+html.stage .x-slides .s16 .partner{position:absolute;left:0;right:0;top:748px;padding-top:20px;font-size:21px}
+
+html.flow .x-slides .s16{padding-top:0}
+html.flow .x-slides .s16 .who{margin:0 calc(-1*var(--pad));padding:0 var(--pad);display:flex;flex-direction:column}
+html.flow .x-slides .s16 .tiles{display:none}
+html.flow .x-slides .s16 .face{order:2;width:min(100%,420px);margin:12px auto 0}
+html.flow .x-slides .s16 .me{order:1;padding-top:66px}
+html.flow .x-slides .s16 .me h3{font-size:32px}html.flow .x-slides .s16 .me p{margin-top:10px;font-size:17px}
+html.flow .x-slides .s16 .cowall{margin-top:38px}
+html.flow .x-slides .s16 .cos{margin:0 0 16px;font-size:19px}
+html.flow .x-slides .s16 .cowall ul{grid-template-columns:repeat(2,1fr)}
+html.flow .x-slides .s16 .cowall li{padding:18px 8px 14px;font-size:16px;gap:10px}
+html.flow .x-slides .s16 .cowall img{width:96px;height:96px}
+html.flow .x-slides .s16 .partner{margin-top:28px;padding-top:14px;font-size:17px}
+
+/* ================= 17 contact ================= */
+.x-slides .s17 .net img,.x-slides .s17 .net canvas{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.x-slides .s17 .ttl{color:#fff}
+.x-slides .s17 .ways dl div{border-top:1.5px solid #ffffff4d}
+.x-slides .s17 .ways dt{font-weight:600;color:#a8b5c3}
+.x-slides .s17 .ways dd{color:#fff;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.x-slides .s17 .ways dd a{color:inherit;text-decoration:none}.x-slides .s17 .ways dd a:hover{text-decoration:underline}
+.x-slides .s17 .inv{color:#b4c0cc}
+
+html.stage .x-slides .s17 .net{position:absolute}
+html.stage .x-slides .s17 .shade{position:absolute;left:-3px;top:0;width:1606px;height:900px;background:linear-gradient(270deg,#0e1c31 0,#0e1c31 4px,#0e1c3100 5%),linear-gradient(90deg,#0e1c31 0,#0e1c31 44%,#0e1c31cc 52%,#0e1c3100 60%)}
+html.stage .x-slides .s17 .ttl{top:112px;bottom:auto;font-size:104px;line-height:.96;letter-spacing:-.045em;width:760px;text-wrap:balance}
+html.stage .x-slides .s17 .ways{position:absolute;left:96px;top:388px;width:760px}
+html.stage .x-slides .s17 .ways dl{display:grid;grid-template-columns:1.06fr 1fr;column-gap:28px;width:800px}
+html.stage .x-slides .s17 .ways dl div{padding:18px 0 24px}
+html.stage .x-slides .s17 .ways dt{font-size:18px}
+html.stage .x-slides .s17 .ways dd{margin-top:8px;font-size:22px}
+html.stage .x-slides .s17 .ways .btn{margin-top:14px;min-height:68px;padding:18px 48px;font-size:23px}
+html.stage .x-slides .s17 .inv{margin-top:46px;font-size:19px}
+
+/* the cover on a phone: the picture is placed by slides.css (its height --h, its width --pw), with its print.
+   Its size is also written on the element, hence !important */
+@media(min-width:700px) and (min-height:900px){
+html.flow .x-slides .s1 .ttl{font-size:44px}}
+html.flow .x-slides .s17{padding-top:0;display:flex;flex-direction:column}
+html.flow .x-slides .s17 .net{order:-1;position:relative;height:350px;margin:0 calc(-1*var(--pad));overflow:hidden}
+html.flow .x-slides .s17 .net img,html.flow .x-slides .s17 .net canvas{width:760px;height:428px;left:calc(50% - 760px*var(--nx)/1600);top:calc(128px - 428px*var(--ny)/900)}
+html.flow .x-slides .s17 .shade{display:none}
+/* a tablet held upright: the picture of the last slide spans the whole width, as on the cover */
+@media(min-width:700px) and (min-height:900px){
+html.flow .x-slides .s17 .net{height:52.5vw}
+html.flow .x-slides .s17 .net img,html.flow .x-slides .s17 .net canvas{width:150vw;height:84.375vw;left:calc(50% - 150vw*var(--nx)/1600);top:0}}
+html.flow .x-slides .s17 .ttl{padding-top:18px;font-size:46px;margin-bottom:24px}
+html.flow .x-slides .s17 .ways .btn{margin-top:14px;width:100%}
