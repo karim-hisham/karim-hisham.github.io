@@ -28,7 +28,7 @@ var prog=[],sq=false;function run(){sq=false;prog.forEach(function(x){var r=x.el
 function ask(){if(!sq){sq=true;requestAnimationFrame(run)}}
 S.progress=function(el,fn){if(typeof el==='string')el=$(el);if(el){prog.push({el:el,fn:fn,p:null});ask()}};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',function(){prog.forEach(function(x){x.p=null});ask()});
-/* ---- header tone and the chapter strip ----  sections: data-tone="dark", data-ch="1".."6"; data-bar="#fff" gives the header that solid colour while the section scrolls under it. SITE.strip=true or false shows or hides the strip by force (undefined: automatic); call SITE.mark() after changing it */
+/* ---- header tone and the chapter strip ----  sections: data-tone="dark", data-ch="1".."6" for the six services (0 opening, 7 bundles, 8 introduction and 9 contact light no cell); data-bar="#fff" gives the header that solid colour while the section scrolls under it. SITE.strip=true or false shows or hides the strip by force (undefined: automatic); call SITE.mark() after changing it */
 var strip=$('.strip'),cells=$$('.strip a'),page=d.body.dataset.page,own=+d.body.dataset.ch||0;
 var barBg='',here=null;
 function mark(){var y=S.small()?32:40,mid=innerHeight*.5,tone='light',bg='transparent',ch=0,at=0;
@@ -52,8 +52,14 @@ var mb=$('.menu'),nav=$('.pill');if(mb){mb.onclick=function(){mb.setAttribute('a
 /* ---- tooltip: SITE.tip(html,x,y) and SITE.tip() to hide. Any element with data-tip gets one on hover and focus ---- */
 var tip;S.tip=function(html,x,y){if(!tip){tip=d.createElement('div');tip.className='tip';tip.setAttribute('role','status');d.body.appendChild(tip)}if(!html){tip.classList.remove('on');return}if(tip.innerHTML!==html)tip.innerHTML=html;var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.transform='translate('+Math.round(S.clamp(x-w/2,8,innerWidth-w-8))+'px,'+Math.round(y-h-12<8?y+20:y-h-12)+'px)';tip.classList.add('on')};
 var tipAt=function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return S.tip();var r=t.getBoundingClientRect();S.tip(t.dataset.tip,r.left+r.width/2,r.top)};d.addEventListener('mouseover',tipAt);d.addEventListener('focusin',tipAt);d.addEventListener('focusout',function(){S.tip()});
-/* ---- jump to a chapter without breaking sticky stages (an element may keep clear of the header with scroll-margin-top) ---- */
-S.go=function(sel){var e=$(sel);if(e)scrollTo({top:sel==='#top'?0:e.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(e).scrollMarginTop)||0),behavior:S.still?'auto':'smooth'})};
+/* ---- jump to a chapter without breaking sticky stages (an element may keep clear of the header with scroll-margin-top). Fonts and pictures that arrive on the way change the height of the page: once it has stopped, look again and correct, unless the reader has moved ---- */
+var trip=0;['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){trip++},{passive:true,capture:true})});
+S.go=function(sel){var e=$(sel);if(!e)return;var me=++trip,t0=performance.now(),last=-1,same=0,fixes=0;
+ var to=function(){var y=sel==='#top'?0:e.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(e).scrollMarginTop)||0);return Math.max(0,Math.min(y,root.scrollHeight-innerHeight))};
+ var look=function(){if(me!==trip||performance.now()-t0>9000)return;var y=Math.round(scrollY);same=y===last?same+1:0;last=y;
+  if(same>2){var g=to()-scrollY;if(Math.abs(g)>3&&fixes<5){fixes++;same=0;scrollTo({top:to(),behavior:S.still||Math.abs(g)>innerHeight?'instant':'smooth'})}else if(d.readyState==='complete'&&(!d.fonts||d.fonts.status!=='loading'))return}
+  setTimeout(look,90)};
+ scrollTo({top:to(),behavior:S.still?'instant':'smooth'});setTimeout(look,160)};
 d.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a||a.target||e.metaKey||e.ctrlKey)return;var h=a.getAttribute('href'),i=h.indexOf('#');if(i<0||h.length===i+1)return;var f=h.slice(0,i);if(f&&!(page==='home'&&/(^|\/)index\.html$/.test(f)))return;var t=d.getElementById(h.slice(i+1));if(!t)return;e.preventDefault();history.pushState(null,'','#'+t.id);S.go('#'+t.id);if(a.classList.contains('skip')){t.tabIndex=-1;t.focus({preventScroll:true})}});
 ['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(q){if(q&&q.catch)q.catch(function(){})})})});
 /* ---- arriving from another page at a chapter: land there at once, and again when fonts and pictures are in, unless the reader has already moved ---- */
@@ -62,5 +68,7 @@ d.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a||
  ['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){moved=true},{passive:true,once:true})});
  var land=function(){var e=d.getElementById(id);if(!e||moved)return;var y=Math.max(0,e.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(e).scrollMarginTop)||0));if(Math.abs(y-scrollY)>2)scrollTo({top:y,behavior:'instant'})};
  var all=function(){land();setTimeout(land,200);setTimeout(land,800);if(d.fonts)d.fonts.ready.then(land)};if(d.readyState==='complete')all();else{d.addEventListener('DOMContentLoaded',land);addEventListener('load',all)}})();
+/* ---- service sheets: their lines arrive when the sheet comes into view ---- */
+var sheets=$$('.svc');if(sheets.length){var so=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');so.unobserve(x.target)}})},{rootMargin:'0px 0px -22% 0px'});sheets.forEach(function(s){so.observe(s)})}
 run();addEventListener('load',ask);
 })();

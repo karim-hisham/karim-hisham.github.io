@@ -15,7 +15,6 @@
 .rk-wrap{width:min(1320px,100% - 2*var(--rk-pad));margin-inline:auto}
 .rk-tabs{display:flex;gap:4px;align-items:flex-end;position:relative;z-index:1;margin-bottom:-1px}
 .rk-tabs [role=tab]{position:relative;flex:1 1 0;min-width:max-content;height:102px;overflow:hidden;border:1px solid transparent;border-bottom:0;padding:0 14px 12px;white-space:nowrap;display:flex;align-items:flex-end;text-align:left;background:var(--c);color:var(--ink);transition:flex-grow .6s var(--out),height .3s var(--out)}
-.rk-tabs [role=tab]:nth-child(1){--c:var(--t1)}.rk-tabs [role=tab]:nth-child(2){--c:var(--t2)}.rk-tabs [role=tab]:nth-child(3){--c:var(--t3)}.rk-tabs [role=tab]:nth-child(4){--c:var(--t4)}.rk-tabs [role=tab]:nth-child(5){--c:var(--t5)}.rk-tabs [role=tab]:nth-child(6){--c:var(--t6)}
 .rk-tabs b{position:absolute;right:8px;top:11px;font:900 76px/.72 var(--ui);font-stretch:125%;letter-spacing:-.05em;color:var(--num);pointer-events:none;opacity:.85}
 .rk-tabs span:not(.vh){position:relative;font-size:16px;font-weight:600;line-height:1.2}
 .rk-tabs [aria-selected=true]{flex-grow:1.6;height:114px;background:#fff;border-color:var(--line);cursor:default}
@@ -29,8 +28,8 @@
 .rk-panel-page[hidden]{display:none}
 html:not(.rk-on) .rk-panel-page+.rk-panel-page{margin-top:40px;border-top:1px solid var(--line);padding-top:28px}
 .rk-head{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
-.rk-head h2{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.015em;padding-left:14px;border-left:4px solid var(--d1)}
-.rk-asat{font-size:16px;font-weight:700;color:var(--d1)}
+.rk-head h2{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.015em;padding-left:14px;border-left:4px solid var(--brand-text,var(--d1))}
+.rk-asat{font-size:16px;font-weight:700;color:var(--brand-text,var(--d1))}
 .rk-about,.rk-waiting{margin-top:16px;color:var(--muted)}
 .rk-waiting{min-height:320px;display:grid;place-items:center;border:1px dashed var(--line)}
 .rk-lead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 28px;margin-top:14px}
@@ -330,3 +329,48 @@ html.still .rk-drill[open]{animation:none}
 .rk-tie{width:100%}
 .rk-focus{width:100vw;max-width:100vw;padding:16px}}
 @media print{.rk-side,.rk-tools,.rk-tabs{display:none}}
+
+/* ================= nine reports in three groups ================= */
+.rk-tabs{gap:14px}
+.rk-tabset{position:relative;display:flex;gap:4px;align-items:flex-end;flex:var(--n) 1 0;min-width:0;height:144px}
+.rk-tabs .rk-tabset>.rk-tabcap{position:absolute;left:0;top:0;right:0;font-size:15px;font-weight:600;line-height:22px;color:var(--muted);white-space:nowrap}
+.rk-tabset [role=tab]{min-width:0;padding:0 12px 12px}
+.rk-tabset [role=tab] span:not(.vh){font-size:15px;white-space:normal;overflow-wrap:normal}
+.rk-tabset [aria-selected=true]{flex-grow:1.35}
+.rk-tabset [aria-selected=true] span:not(.vh){font-size:17px}
+/* the company's own brand on top of the report */
+.rk-canvas{padding-top:0}
+.rk-brand{display:flex;align-items:center;gap:12px;min-height:52px;margin:0 -32px 28px;padding:8px 32px;background:var(--brand,var(--ink));color:var(--brand-on,#fff);font-size:15px;transition:background .5s var(--out)}
+.rk-brand i{flex:none;width:28px;height:28px;display:grid;place-items:center;font:800 16px/1 var(--ui);background:var(--brand-on,#fff);color:var(--brand-text,var(--ink))}
+.rk-brand img{flex:none;max-width:110px;max-height:32px;object-fit:contain;background:#fff;padding:3px 5px}
+.rk-brand b{font-weight:700;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-brand span{margin-left:auto;white-space:nowrap}
+.rk-brand a{color:inherit;font-weight:600;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-left:12px}
+/* AI insight and suggested decision */
+.rk-insight{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-top:20px;background:#eef2f6;border-top:2px solid var(--ink)}
+.rk-insight[hidden]{display:none}
+.rk-insight>div{padding:14px 20px 16px}
+.rk-insight>div+div{border-left:1px solid #cfd8e1}
+.rk-ins-h{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;line-height:1.3}
+.rk-ins-h span{font-weight:400;color:var(--muted)}
+.rk-ins-t{margin-top:6px;font-size:16px;line-height:1.45;max-width:44em}
+.rk-ins-w{margin-top:10px;min-height:32px;padding:0;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1300px){.rk-tabset [role=tab]{padding:0 9px 11px}.rk-tabset [role=tab] span:not(.vh){font-size:14px}.rk-tabset [aria-selected=true]{flex-grow:1.25}.rk-tabset [aria-selected=true] span:not(.vh){font-size:16px}.rk-tabs b{font-size:62px}}
+/* narrower: all nine names stay in view as a small map */
+@media(max-width:1100px){
+.rk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;margin:0 0 12px;padding:0}
+.rk-tabset{display:contents}.rk-tabs .rk-tabset>.rk-tabcap{display:none}
+.rk-tabs [role=tab],.rk-tabs [role=tab]:not([aria-selected=true]):hover,.rk-tabs [aria-selected=true]{min-width:0;height:72px;padding:0 10px 9px;border:1px solid transparent;transition:none}
+.rk-tabs b{font-size:46px;top:7px;right:6px}
+.rk-tabs [aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rk-tabs [aria-selected=true]::before{display:none}
+.rk-tabs [aria-selected=true] b{color:#fff;opacity:.28}
+.rk-tabset [role=tab] span:not(.vh),.rk-tabset [aria-selected=true] span:not(.vh){font-size:14px;font-weight:600}
+}
+@media(max-width:1240px){.rk-brand{margin:0 -26px 24px;padding:8px 26px}}
+@media(max-width:900px){.rk-brand{margin:0 -16px 20px;padding:8px 16px}}
+@media(max-width:820px){.rk-insight{grid-template-columns:minmax(0,1fr)}.rk-insight>div+div{border-left:0;border-top:1px solid #cfd8e1}.rk-brand span{display:none}.rk-brand a{margin-left:auto}}
+@media(max-width:620px){.rk-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-brand b{font-size:16px}.rk-brand a{min-height:44px}.rk-ins-w{min-height:44px;margin-top:4px}.rk-insight>div{padding:12px 14px 14px}}
+@media print{.rk-brand a{display:none}}
+/* a larger area for a finger */
+@media(pointer:coarse){.rk-brand a,.rk-ins-w{min-height:44px}}

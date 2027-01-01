@@ -1,59 +1,98 @@
-/* Opening screen: a nervous system written in ledger characters */
+/* Opening screen: a nervous system written in ledger characters, with the AI strand wound round its cord */
 .x-net{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--night);color:#c9d3dc}
 .x-net-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.x-net-copy{position:absolute;z-index:2;left:56px;bottom:calc(64px - 12px);width:min(600px,calc(50% - 24px));padding-bottom:12px}
-.x-net h1{max-width:8.4em;font:600 clamp(44px,5.3vw,84px)/.98 var(--say);letter-spacing:-.032em;color:#f2f6f5;text-wrap:balance}
-.x-net-lead{margin-top:22px;max-width:32em;font-size:19px;line-height:1.5;color:#c9d3dc}
-.x-net-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.x-net-for{margin-top:20px;font-size:15px;line-height:1.5;color:#b4c0cc}
+.x-net-copy{position:absolute;z-index:2;left:56px;bottom:calc(52px - 12px);width:min(540px,calc(47% - 24px));padding-bottom:12px}
+.x-net h1{max-width:9.2em;font:600 clamp(40px,min(4.5vw,7.4vh),76px)/1 var(--say);letter-spacing:-.032em;color:#f2f6f5;text-wrap:balance}
+.x-net-lead{margin-top:20px;max-width:29em;font-size:18px;line-height:1.5;color:#c9d3dc}
+@media (min-width:1600px){.x-net-copy{width:660px}}
+.x-net-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.x-net-for{margin-top:18px;font-size:15px;line-height:1.5;color:#b4c0cc}
 .x-net .x-net-ill{position:absolute;z-index:2;right:calc(var(--strip) + 24px);top:calc(var(--bar) + 2px);line-height:1.3}
-/* labels on the drawing: plain text, placed by the script */
-.x-net-labels{position:absolute;inset:0;z-index:1;pointer-events:none;transform-origin:66% 42%}
+/* labels on the drawing: plain text and links, placed by the script */
+.x-net-map{position:absolute;inset:0;z-index:1;pointer-events:none;transform-origin:66% 42%}
+.x-net-labels{position:absolute;inset:0}
+.x-net-leads{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff}
+.x-net-leads path{stroke-width:1;opacity:0;transition:opacity .5s var(--out)}
+.x-net-leads circle{fill:#fff;stroke:none;opacity:0;transition:opacity .5s var(--out)}
+.x-net.formed .x-net-leads path{opacity:.34}.x-net.formed .x-net-leads circle{opacity:.6}
+.x-net.formed .x-net-leads g.on path{opacity:.9}.x-net.formed .x-net-leads g.on circle{opacity:1}
 .js .x-net-labels li{position:absolute;left:0;top:0;white-space:nowrap;font:500 14px/20px var(--ui);color:#c9d3dc;text-shadow:0 0 6px var(--night),0 0 3px var(--night);opacity:0;transition:opacity .9s var(--out),color .2s}
-.js .x-net-labels li.x-net-flow{font-size:15px;color:#f2f6f5}
+.x-net-labels a{position:relative;display:block;color:inherit;text-decoration:none;pointer-events:auto;border-radius:3px}
+.x-net-labels a::after{content:"";position:absolute;inset:-6px -8px}
+.x-net-labels a:hover .x-net-name,.x-net-area a:hover,.x-net-one a:hover,.x-net-ai a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.x-net-labels a:focus-visible{outline:2px solid #fff;outline-offset:5px}
 .js .x-net-labels li.x-net-hub{font-size:15px;color:#dff1ec}
+.js .x-net-labels li.x-net-area{color:#ffffffb3;transition:opacity .9s var(--out),color .6s}
+.js .x-net-labels li.x-net-area.on{color:#fff}
+.js .x-net-labels li.x-net-ai{font-weight:600;color:#fff}
+.x-net-ai a{display:flex;align-items:center;gap:8px}
+.x-net-ai .aim{color:#fff}
+/* a workflow: its name, and under it what AI does at that relay */
+.js .x-net-labels li.x-net-flow{font-size:15px;color:#f2f6f5}
+.x-net-name{display:block;width:max-content;font-weight:600}
+.js .x-net-labels li.to-l .x-net-name{margin-left:auto}
+.x-net-sub{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:400;line-height:18px;color:var(--c,#dff1ec)}
+.x-net-sub{width:max-content}
+.js .x-net-sub{opacity:0;transform:translateY(-4px);transition:opacity .45s var(--out),transform .45s var(--out)}
+.js .x-net-labels li.to-l .x-net-sub{margin-left:auto}
+.x-net-sub .aim{width:20px;height:10px}
+.js .x-net-labels li.to-l .x-net-sub{justify-content:flex-end}
+.js .x-net-labels li.on .x-net-sub{opacity:1;transform:none}
+.js .x-net-labels li.nosub .x-net-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:1180px){html.still .x-net-labels li .x-net-sub{opacity:1;transform:none}}
 .js .x-net.formed .x-net-labels li{opacity:1}
 .js .x-net.formed .x-net-labels li.off{opacity:0;visibility:hidden}
 .js .x-net.formed .x-net-labels li.near{color:#fff;text-shadow:0 0 8px var(--night),0 0 3px var(--night),0 0 14px #dff1ec66}
-.js .x-net.formed .x-net-labels li.dim{opacity:.35}
-.js .x-net-labels li.x-net-flow::before,.js .x-net-labels li.x-net-hub::before{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--c,#dff1ec)}
+.js .x-net.formed .x-net-labels li.dim{opacity:.4}
+.js .x-net-labels li.x-net-flow::before,.js .x-net-labels li.x-net-one::before,.js .x-net-labels li.x-net-gl::before{content:"";position:absolute;top:10px;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--c,#dff1ec)}
 .js .x-net-labels li.to-l::before{right:-11px}
 .js .x-net-labels li.to-r::before{left:-11px}
 .js .x-net-labels li.x-net-flow::before{width:8px;height:8px;margin-top:-4px;border-radius:0}
+.js .x-net-labels li:not(.to-l):not(.to-r)::before{display:none}
 .js .x-net-labels li.x-net-flow.to-l::before{right:-14px}
 .js .x-net-labels li.x-net-flow.to-r::before{left:-14px}
+.x-net-long{display:inline}
 
-html:not(.js) .x-net{height:auto;min-height:100vh}
-html:not(.js) .x-net-labels{position:static;display:flex;flex-wrap:wrap;gap:4px 18px;padding:96px 56px 0;font-size:15px}
-html:not(.js) .x-net-copy{position:static;padding:40px 56px 64px;width:auto;max-width:712px}
-html.still .x-net-labels li{transition:none}
+html:not(.js) .x-net{height:auto;min-height:100vh;display:flex;flex-direction:column}
+html:not(.js) .x-net-map{position:static;order:2}
+html:not(.js) .x-net-leads,html:not(.js) .x-net-one{display:none}
+html:not(.js) .x-net-labels{position:static;display:flex;flex-wrap:wrap;gap:8px 24px;padding:0 56px 56px;font-size:15px}
+html:not(.js) .x-net-copy{position:static;padding:110px 56px 32px;width:auto;max-width:712px}
+html.still .x-net-labels li,html.still .x-net-sub,html.still .x-net-leads *{transition:none}
 @media (max-width:900px),(orientation:portrait){
- .x-net-copy{left:var(--gut);right:var(--gut);width:auto;max-width:600px;bottom:calc(46px + env(safe-area-inset-bottom) + 14px - 10px);padding-bottom:10px}
- .x-net h1{max-width:9.4em;font-size:clamp(40px,7.6vw,68px)}
- .x-net-lead{margin-top:14px;font-size:17px;line-height:1.48}
- .x-net-acts{margin-top:18px;gap:10px}
+ .x-net-copy{left:var(--gut);right:var(--gut);width:auto;max-width:600px;bottom:calc(46px + env(safe-area-inset-bottom) + 12px - 10px);padding-bottom:10px}
+ .x-net h1{max-width:11em;font-size:clamp(34px,6.6vw,60px)}
+ .x-net-lead{margin-top:12px;max-width:34em;font-size:17px;line-height:1.48}
+ .x-net-acts{margin-top:16px;gap:10px}
  .x-net-acts .btn{padding:12px 20px}
- .x-net-for{margin-top:12px;font-size:14px}
+ .x-net-for{margin-top:10px;font-size:14px}
  .x-net .x-net-ill{right:auto;left:var(--gut);top:auto;bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px}
- .x-net-labels{transform-origin:50% 35%}
+ .x-net-map{transform-origin:50% 35%}
  .js .x-net-labels li{font-size:14px}
  .js .x-net-labels li.x-net-flow,.js .x-net-labels li.x-net-hub{font-size:14px}
- html:not(.js) .x-net-labels{padding:80px var(--gut) 0}
- html:not(.js) .x-net-copy{padding:32px var(--gut) 72px}
+ html:not(.js) .x-net-labels{padding:0 var(--gut) 72px}
+ html:not(.js) .x-net-copy{padding:96px var(--gut) 32px}
+}
+@media (max-width:600px){
+ .x-net h1{font-size:clamp(30px,8.6vw,38px);line-height:1.02}
+ .x-net-lead{font-size:15px;line-height:1.46;margin-top:10px}
+ .x-net-acts{margin-top:14px}
+ .x-net-acts .btn{min-height:44px;font-size:15px;padding:10px 18px}
+ .x-net-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .x-net-labels a::after{inset:-12px -8px}
 }
 @media (max-width:900px) and (orientation:portrait) and (max-height:700px){
- .x-net h1{font-size:36px}
- .x-net-lead{font-size:16px;margin-top:10px}
- .x-net-acts{margin-top:14px}
- .x-net-for{margin-top:8px}
+ .x-net h1{font-size:28px}
+ .x-net-lead{font-size:14px;line-height:1.42;margin-top:8px}
+ .x-net-acts{margin-top:10px}
 }
 /* short landscape screens: smaller copy so the header never covers it */
 @media (orientation:landscape) and (max-height:620px){
  .x-net{min-height:440px}
- .x-net h1{font-size:clamp(32px,4.4vw,48px)}
+ .x-net h1{font-size:clamp(30px,4vw,42px)}
  .x-net-copy{left:var(--gut);bottom:calc(46px + 10px - 12px)}
- .x-net-lead{margin-top:10px;font-size:16px}
- .x-net-acts{margin-top:14px}
+ .x-net-lead{margin-top:10px;font-size:15px;line-height:1.42}
+ .x-net-acts{margin-top:12px}
  .x-net-for{display:none}
 }
 @media (orientation:portrait) and (min-width:601px){

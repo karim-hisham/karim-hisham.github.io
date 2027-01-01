@@ -1,4 +1,4 @@
-/* Behaviour of the pages about the AI skills: the travelling file, the map, one file step by step, and the stage filter */
+/* Behaviour of the pages about the AI skills: the travelling file, the map, and one file step by step */
 (function(){
 'use strict';
 var S=window.SITE;if(!S)return;
@@ -47,11 +47,4 @@ if(walk){(function(){var docs=$$('.doc',walk),bs=$$('ol button',walk),pv=$('[dat
   if(had===pv&&pv.disabled)nx.focus();if(had===nx&&nx.disabled)pv.focus()}
  bs.forEach(function(b,k){b.addEventListener('click',function(){go(k)})});pv.addEventListener('click',function(){go(i-1)});nx.addEventListener('click',function(){go(i+1)});go(0)})()}
 
-/* ---- capability filter ---- */
-var fl=$('[data-filters]');
-if(fl){(function(){var cnt=$('.count');
- function go(v){$$('button',fl).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===v)});var n=0;
-  $$('.cat').forEach(function(c){var any=0;$$('.cap',c).forEach(function(x){var ok=v==='all'||x.dataset.s===v;x.hidden=!ok;if(ok){any++;n++}});c.hidden=!any});
-  cnt.textContent=v==='all'?n+' capabilities, drawn from 41 skills':n+(n===1?' capability':' capabilities')+' at this stage'}
- $$('button',fl).forEach(function(b){b.addEventListener('click',function(){go(b.dataset.f)})});go('all')})()}
 })();

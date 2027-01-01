@@ -25,7 +25,7 @@
 .x-grid-h button:focus-visible::after{outline:4px solid var(--ink);outline-offset:-10px}
 .x-grid-p.is-open .x-grid-h button:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
 .x-grid-h .idx{display:block;position:relative;margin-bottom:13px}
-.x-grid-h .blocky{display:block;position:relative;white-space:nowrap;font-size:calc((1 - var(--slab)) * clamp(21px,min(8cqw,11cqh),50px) + var(--slab) * clamp(23px,5cqw,52px))}
+.x-grid-h .blocky{display:block;position:relative;white-space:nowrap;font-size:calc((1 - var(--slab)) * clamp(20px,min(7cqw,11cqh),48px) + var(--slab) * clamp(23px,4.3cqw,50px))}
 .x-grid-arr{position:absolute;right:17px;top:17px;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;pointer-events:none;transition:transform .45s var(--out),opacity .2s}
 .x-grid-p:not(.is-open):hover .x-grid-arr{transform:translate(4px,-4px)}
 .x-grid-p.is-open .x-grid-arr{opacity:0}
@@ -40,22 +40,30 @@
 @media(hover:hover){.x-grid-p:not(.is-open):hover .x-grid-num{translate:-14px -8px}}
 @container (max-width:300px){.x-grid-p .corner{width:24px;height:24px;border-width:0 6px 6px 0;right:10px;bottom:10px}}
 @container (max-height:220px){.x-grid-p .corner{width:24px;height:24px;border-width:0 6px 6px 0;right:10px;bottom:10px}.x-grid-h{padding-top:12px}.x-grid-h .idx{margin-bottom:8px}}
+@container (max-width:290px){.x-grid-p:not(.is-open) .x-grid-h .blocky{font-size:clamp(14px,min(7.8cqw,11cqh),21px);letter-spacing:-.025em}}
 @container (max-width:230px){.x-grid-h{padding-left:12px}.x-grid-arr{right:10px}}
+.x-grid-br{display:none}
+@container (max-width:190px){.x-grid-h{padding-left:10px;padding-right:10px}.x-grid-p:not(.is-open) .x-grid-br{display:inline}}
+.x-grid.x-grid-measure .x-grid-br{display:none}
+.x-grid-br2{display:none}
+@container (max-width:150px){.x-grid-p:not(.is-open) .x-grid-br2{display:inline}}
+.x-grid.x-grid-measure .x-grid-br2{display:none}
 @container (max-width:230px) and (max-height:220px){.x-grid-arr{display:none}}
-@container (max-height:96px){.x-grid-h{display:flex;align-items:center;height:100cqh;padding:0 0 0 14px}.x-grid-h button{display:flex;align-items:baseline;gap:10px}.x-grid-h .idx{margin:0}.x-grid-h .blocky{font-size:19px;line-height:1}.x-grid-h .blocky br{display:none}.x-grid-arr{top:calc(50cqh - 10px);right:16px}.x-grid-p .corner{width:16px;height:16px;border-width:0 5px 5px 0;right:8px;bottom:8px}}
+@container (max-height:96px){.x-grid-h{display:flex;align-items:center;height:100cqh;padding:0 0 0 14px}.x-grid-h button{display:flex;align-items:center;gap:12px}.x-grid-h .idx{margin:0}.x-grid-p:not(.is-open) .x-grid-h .blocky{font-size:16px;line-height:1.1;letter-spacing:-.015em}.x-grid-arr{top:calc(50cqh - 10px);right:16px}.x-grid-p .corner{width:16px;height:16px;border-width:0 5px 5px 0;right:8px;bottom:8px}}
 @container (max-height:96px) and (min-width:240px){.x-grid-arr{display:block;right:38px}}
 
 /* ---- what is inside an open panel: fixed width, so nothing rewraps while the grid moves ---- */
-.x-grid-body{position:absolute;left:calc(var(--bx) - 8px);top:0;width:calc(var(--bw) + 16px);height:var(--bh);padding:var(--pt) 8px var(--pb);display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;container-type:inline-size;visibility:hidden;opacity:0;transform:translateX(44px);transition:opacity .18s,transform .3s var(--ease),visibility 0s .18s;color:var(--ink);font-size:16px;line-height:1.45}
+.x-grid-body{position:absolute;left:calc(var(--bx) - 8px);top:0;width:calc(var(--bw) + 16px);height:var(--bh);padding:max(var(--pt),var(--tt,0px)) 8px var(--pb);display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;container-type:inline-size;visibility:hidden;opacity:0;transform:translateX(44px);transition:opacity .18s,transform .3s var(--ease),visibility 0s .18s;color:var(--ink);font-size:16px;line-height:1.45}
 .x-grid-p.is-open .x-grid-body{visibility:visible;opacity:1;transform:none;transition:opacity .35s .46s,transform .6s .46s var(--out),visibility 0s .46s}
 .x-grid-main{display:flex;flex-direction:column;gap:22px;margin-block:auto}
 .x-grid-say{font-size:var(--say-size);line-height:1.12;max-width:16.5em}
-.x-grid-b4 .x-grid-say{max-width:none}
+
 .x-grid-huge{font-size:calc(var(--say-size) * 1.1);line-height:1.16}
 .x-grid-say .hl{white-space:nowrap}
 .x-grid-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 28px;flex:none}
 .x-grid-act{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
-.x-grid-two{gap:10px}
+.x-grid-btns{display:flex;flex-wrap:wrap;gap:10px}
+.x-grid-lead{max-width:30em;font:600 clamp(18px,calc(var(--say-size) * .56),28px)/1.3 var(--say);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .x-grid-body .btn{white-space:nowrap}
 .x-grid-list{display:grid;gap:5px;font-weight:500}
 .x-grid-fig{margin:0;flex:none;width:var(--tw);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -104,24 +112,51 @@
 .x-grid-for{font-size:15px;font-weight:500;margin-left:3px}
 .x-grid-word{display:block;font:850 clamp(20px,3.9cqw,32px)/1.05 var(--ui);font-stretch:108%;letter-spacing:-.025em;margin-top:8px}
 .x-grid-cols p{font-size:15px;line-height:1.45;min-height:4.35em}
-.x-grid[data-mode=wide] .x-grid-b3{padding-top:var(--cap);width:calc(var(--bw) - 2px);gap:22px}
+.x-grid[data-mode=wide] .x-grid-b3{padding-top:max(var(--cap),var(--tt,0px));width:calc(var(--bw) - 2px);gap:22px}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-main{flex:1;margin:0}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-cols{flex:1}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-cols>li{gap:clamp(8px,2.4cqh,18px)}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-let{font-size:clamp(48px,min(15cqw,var(--bh) * .14),128px)}
-.x-grid[data-mode=wide] .x-grid-b3 .x-grid-word{font-size:clamp(20px,4.5cqw,38px);margin-top:12px}
+.x-grid[data-mode=wide] .x-grid-b3 .x-grid-word{font-size:clamp(19px,3.7cqw,32px);margin-top:12px}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-cols p{font-size:clamp(15px,2.75cqw,20px);min-height:5.8em}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-tags{margin-top:auto;font-size:clamp(15px,2.75cqw,20px);gap:6px;padding-top:14px}
 .x-grid-tags{display:grid;gap:3px;font-size:15px;font-weight:600;border-top:1.5px solid var(--ink);padding-top:10px}
-.x-grid-mk{display:block;font:900 clamp(40px,8.6cqw,78px)/.9 var(--ui);font-stretch:125%;letter-spacing:-.03em}
+.x-grid-mk{display:block;font:900 clamp(38px,8cqw,70px)/.9 var(--ui);font-stretch:125%;letter-spacing:-.03em}
+.x-grid-mkh{display:flex;flex-direction:column;gap:10px}
+.x-grid-mkh h3{font:inherit;line-height:1}
+.x-grid-map{width:min(100%,150px);height:auto;aspect-ratio:100/76;fill:var(--ink);overflow:visible}
+.x-grid-b5 .x-grid-main{gap:18px}
+.x-grid[data-mode=wide] .x-grid-b5 .x-grid-map{width:min(100%,calc(var(--bh) * .165))}
+.x-grid[data-mode=wide] .x-grid-b5 .x-grid-fig{width:calc(var(--tw) - 80px)}
+.x-grid-b1 .x-grid-main{gap:18px}
+.x-grid[data-mode=wide] .x-grid-b1 .x-grid-say{font-size:calc(var(--say-size) * .86)}
+.x-grid[data-mode=wide] .x-grid-b1 .x-grid-act{align-self:flex-end}
+/* panel 4 beside one another: what AI does on the left, the large film on the right */
+.x-grid[data-mode=wide] .x-grid-b4{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;align-items:end;gap:22px 24px}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-main{display:contents}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-say{grid-column:1/-1;align-self:center}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-main .x-grid-fig{grid-area:2/2}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-foot{grid-area:2/1;align-self:end;gap:18px}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-verbs{flex-direction:column;gap:3px}
+.x-grid[data-mode=wide] .x-grid-b4 .x-grid-btns{flex-direction:column;align-items:flex-start}
+.x-grid-mkts .x-grid-tags{gap:6px;line-height:1.35}
+.x-grid-mkts .x-grid-tags li{align-items:baseline}
 
 /* panel 4 */
 .x-grid-b4 .x-grid-main .x-grid-fig{width:var(--tw4);align-items:stretch;max-width:100%}
 .x-grid[data-mode=wide] .x-grid-b3{gap:14px}
 .x-grid[data-mode=wide] .x-grid-b3 .x-grid-fig{width:calc(var(--tw) - 76px)}
-.x-grid-b4 .x-grid-foot{align-items:center}
+.x-grid-b4 .x-grid-foot{flex-direction:column;align-items:flex-start;gap:16px}
+.x-grid-b4 .x-grid-say{font-size:calc(var(--say-size) * .84);max-width:19em}
+.x-grid-b4 .x-grid-say .hl{white-space:normal}
 .x-grid-verbs{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}
 
+@container (min-width:501px) and (max-width:620px){
+ .x-grid-line li{padding-right:8px}
+ .x-grid-line b{font-size:17px}
+ .x-grid-who{font-size:14px;white-space:nowrap}
+ .x-grid-how{font-size:14px}
+}
 @container (max-width:500px){
  .x-grid-line{grid-template-columns:1fr;gap:0}
  .x-grid-line li{grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;padding:0 0 11px}
@@ -141,9 +176,18 @@
  .x-grid-word{display:inline;font-size:22px;margin-left:6px}
  .x-grid-cols p{min-height:0}
  .x-grid-tags{display:flex;flex-wrap:wrap;gap:4px 14px;padding-top:8px}
- .x-grid-mk{font-size:38px}
- .x-grid-mkts>li{display:grid;grid-template-columns:118px 1fr;column-gap:12px;align-items:start}
- .x-grid-mkts .x-grid-tags{display:grid;border:0;padding:0}
+ .x-grid-mk{font-size:34px}
+ .x-grid-mkts>li{display:grid;grid-template-columns:96px 1fr;column-gap:14px;align-items:start}
+ .x-grid-mkts .x-grid-tags{display:grid;border:0;padding:0;font-size:14px;gap:3px}
+ .x-grid-map{width:64px}
+ .x-grid-mkh{gap:4px}
+ .x-grid-btns{gap:8px}
+ .x-grid .x-grid-body.x-grid-tight.x-grid-b5 .x-grid-mk{font-size:30px}
+ .x-grid[data-mode=phone] .x-grid-mkh{position:relative;min-height:48px;justify-content:center}
+ .x-grid[data-mode=phone] .x-grid-mkh h3{position:relative}
+ .x-grid[data-mode=phone] .x-grid-map{position:absolute;left:24px;top:0;width:62px;opacity:.26}
+ .x-grid-lead{font-size:18px}
+ .x-grid-b4 .x-grid-say{font-size:calc(var(--say-size) * .86)}
  .x-grid-foot,.x-grid-b4 .x-grid-foot{flex-direction:column;align-items:stretch;gap:14px}
  .x-grid-act{align-items:stretch}
  .x-grid-fig{width:100%;order:-1}
@@ -165,13 +209,45 @@
 .x-grid[data-mode=tall] .x-grid-b3 .x-grid-cols{gap:12px}
 .x-grid[data-mode=tall] .x-grid-b3 .x-grid-fig{width:min(100%,220px)}
 .x-grid[data-mode=tall] .x-grid-b5 .x-grid-fig{width:min(100%,280px)}
+.x-grid[data-mode=tall] .x-grid-b3 .x-grid-foot,.x-grid[data-mode=tall] .x-grid-b5 .x-grid-foot{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:14px}
+.x-grid[data-mode=tall] .x-grid-b3 .x-grid-act,.x-grid[data-mode=tall] .x-grid-b5 .x-grid-act{flex:1 1 0;flex-direction:column;align-items:flex-start}
+.x-grid[data-mode=tall] .x-grid-b5 .x-grid-act .btn{white-space:normal;text-align:center}
+/* a narrow tablet panel: compact rows, and the audit buttons in one row under the film */
+@container (max-width:420px){
+ .x-grid[data-mode=tall] .x-grid-b3 .x-grid-cols{gap:8px}
+ .x-grid[data-mode=tall] .x-grid-b3 .x-grid-cols>li{gap:5px;padding-top:6px}
+ .x-grid[data-mode=tall] .x-grid-b3 .x-grid-act .btn{font-size:14px;padding-inline:14px}
+ .x-grid[data-mode=tall] .x-grid-b5 .x-grid-foot{flex-direction:column;align-items:stretch}
+ .x-grid[data-mode=tall] .x-grid-b5 .x-grid-act{flex:none}
+ .x-grid[data-mode=tall] .x-grid-b5 .x-grid-btns{flex-direction:row;flex-wrap:nowrap;gap:8px}
+ .x-grid[data-mode=tall] .x-grid-b5 .x-grid-act .btn{font-size:14px;padding-inline:10px}
+}
+/* where even a small film does not fit, the panel keeps its words and buttons and leaves the film out */
+.x-grid .x-grid-body.x-grid-nofig .x-grid-fig{display:none}
+.x-grid[data-mode=tall] .x-grid-body.x-grid-nofig .x-grid-foot{flex-direction:column;align-items:stretch}
+.x-grid[data-mode=tall] .x-grid-body.x-grid-nofig .x-grid-act{flex:none;flex-direction:column;align-items:flex-start}
+.x-grid[data-mode=tall] .x-grid-body.x-grid-nofig .x-grid-btns{flex-direction:row;flex-wrap:nowrap;gap:10px}
+.x-grid[data-mode=tall] .x-grid-body.x-grid-nofig .x-grid-btns .btn{font-size:14px;padding-inline:14px}
+.x-grid[data-mode=tall] .x-grid-b1 .x-grid-main{gap:18px}
+.x-grid[data-mode=phone] .x-grid-body{overscroll-behavior:auto}
+/* a panel that scrolls fades at its lower edge while there is more to read */
+.x-grid .x-grid-body.x-grid-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent)}
 .x-grid[data-mode=tall] .x-grid-p.is-open .x-grid-h .blocky{font-size:clamp(23px,4.3cqw,40px)}
-.x-grid[data-mode=phone] .x-grid-h .blocky br{display:none}
+.x-grid[data-mode=phone] .x-grid-p.is-open .x-grid-h .blocky{font-size:22px;line-height:1.02}
 .x-grid[data-mode=phone] .x-grid-p.is-open .corner{transform:scale(0)}
 
 /* a short screen: closer spacing and a smaller statement */
-.x-grid .x-grid-body.x-grid-tight{gap:12px;padding-top:54px}
-.x-grid[data-mode=phone] .x-grid-body.x-grid-tight{padding-top:var(--pt)}
+.x-grid .x-grid-body.x-grid-tight{gap:12px;padding-top:max(54px,var(--tt,0px))}
+.x-grid[data-mode=phone] .x-grid-body.x-grid-tight{padding-top:max(var(--pt),var(--tt,0px))}
+.x-grid .x-grid-body.x-grid-tight .x-grid-lead{font-size:17px}
+.x-grid .x-grid-body.x-grid-tight .x-grid-map{width:min(100%,96px)}
+.x-grid .x-grid-body.x-grid-tight .x-grid-mk{font-size:38px}
+.x-grid .x-grid-body.x-grid-tight .x-grid-mkh{gap:4px}
+/* where the height is short the map goes behind the country name */
+.x-grid:not([data-mode=phone]) .x-grid-body.x-grid-tight .x-grid-mkh{position:relative;padding-top:10px}
+.x-grid:not([data-mode=phone]) .x-grid-body.x-grid-tight .x-grid-map{position:absolute;right:0;bottom:-2px;width:min(66%,78px);opacity:.26}
+.x-grid:not([data-mode=phone]) .x-grid-body.x-grid-tight .x-grid-mkh h3{position:relative}
+.x-grid .x-grid-body.x-grid-tight.x-grid-b4 .x-grid-say{font-size:calc(var(--say-size) * .68)}
 .x-grid .x-grid-body.x-grid-tight .x-grid-main{gap:12px}
 .x-grid .x-grid-body.x-grid-tight .x-grid-foot{gap:12px}
 .x-grid .x-grid-body.x-grid-tight .x-grid-act{gap:10px}

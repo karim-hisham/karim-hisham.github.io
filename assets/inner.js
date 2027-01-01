@@ -54,3 +54,82 @@ S.$$('.sr-stages',nerve).forEach(function(el){el.addEventListener('animationend'
 
 try{var k=sessionStorage.getItem('w-ind');if(X.IND[k]&&k!==cur)show(k,false)}catch(x){}
 })();
+
+/* Behaviour of the skill catalogue: category, workflow and search filters. The cards that stay glide to their new places. */
+(function(){
+'use strict';
+var S=window.SITE,d=document,root=S&&S.$('[data-catalogue]');if(!root)return;
+var $=S.$,$$=S.$$,filters=$('.kt-filters',root),tiles=$$('.kt-cats button',root),sel=$('#kt-flow'),q=$('#kt-q'),
+ list=$('.kt-list',root),count=$('.kt-count',root),empty=$('.kt-empty',root),total=$$('.kt-card',list).length;
+var norm=function(s){return s.toLowerCase().replace(/\s+/g,' ')};
+var cats=$$('.kt-cat',list).map(function(el){
+ var id=el.id,name=$('h2',el).textContent;
+ /* the script chooses the category itself, so the address must not also jump to the section */
+ el.removeAttribute('id');
+ return{el:el,id:id,head:$('.kt-head',el),few:$('.kt-few',el),n:+el.dataset.n,cards:$$('.kt-card',el).map(function(c){
+  return{el:c,flows:c.dataset.flows.split(' '),text:norm([name,$('h3',c).textContent,$('.kt-does',c).textContent].concat($$('dd',c).map(function(x){return x.textContent})).join(' '))}})}});
+var state={cat:'',flow:'',q:''};
+filters.hidden=false;
+
+function apply(move){
+ move=move&&!S.still&&!!list.animate;
+ var words=norm(state.q).trim().split(' ').filter(Boolean),items=[];
+ cats.forEach(function(c){items.push(c.head);c.cards.forEach(function(k){items.push(k.el)})});
+ /* where everything stands now */
+ var base=list.getBoundingClientRect(),h0=list.offsetHeight,first=move?items.map(function(el){if(!el.offsetParent)return null;var r=el.getBoundingClientRect();return{l:r.left-base.left,t:r.top-base.top,w:r.width,h:r.height,seen:r.bottom>0&&r.top<innerHeight}}):null;
+ if(list.getAnimations)list.getAnimations({subtree:true}).forEach(function(a){if(a.id==='flip')a.cancel()});
+ $$('.kt-ghost',list).forEach(function(g){g.remove()});
+ var shown=0;
+ cats.forEach(function(c){var n=0;
+  c.cards.forEach(function(k){var ok=(!state.cat||c.id===state.cat)&&(state.flow===''||k.flows.indexOf(state.flow)>-1)&&words.every(function(w){return k.text.indexOf(w)>-1});k.el.hidden=!ok;if(ok)n++});
+  c.el.hidden=!n;shown+=n;
+  c.few.hidden=!(n&&n<c.n);c.few.textContent=n<c.n?n+' shown of '+c.n:''});
+ tiles.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cat===state.cat)});
+ count.textContent=shown+' of '+total+' skills shown';
+ empty.hidden=!!shown;
+ S.mark();
+ if(!move)return;
+ var after=list.getBoundingClientRect(),h1=list.offsetHeight,ease='cubic-bezier(.16,1,.3,1)';
+ var run=function(el,frames,o){var a=el.animate(frames,o);a.id='flip';return a};
+ var leaving=items.some(function(el,i){return first[i]&&!el.offsetParent});
+ items.forEach(function(el,i){
+  var f=first[i];
+  if(el.offsetParent){
+   var r=el.getBoundingClientRect(),l=r.left-after.left,t=r.top-after.top,seen=r.bottom>0&&r.top<innerHeight;
+   if(f){var dx=f.l-l,dy=f.t-t;if((dx||dy)&&(seen||f.seen))run(el,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:620,delay:leaving?110:0,easing:ease,fill:'backwards'})}
+   else if(seen)run(el,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:440,delay:160,easing:ease,fill:'backwards'});
+  }else if(f&&f.seen){
+   var g=el.cloneNode(true);g.hidden=false;g.classList.add('kt-ghost');g.setAttribute('aria-hidden','true');
+   var sec=el.closest('.kt-cat');g.style.cssText='left:'+f.l+'px;top:'+f.t+'px;width:'+f.w+'px;height:'+f.h+'px;--c:'+sec.style.getPropertyValue('--c')+';--tone:'+sec.style.getPropertyValue('--tone');
+   list.appendChild(g);
+   run(g,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:240,easing:'ease-out',fill:'forwards'}).onfinish=function(){g.remove()};
+  }
+ });
+ if(h0!==h1)run(list,[{height:h0+'px'},{height:h1+'px'}],{duration:520,delay:h1<h0?90:0,easing:ease,fill:'backwards'});
+}
+
+function choose(cat,move){
+ state.cat=cat;apply(move);
+ try{history.replaceState(null,'',cat?'#'+cat:location.pathname+location.search)}catch(e){}
+}
+tiles.forEach(function(b){b.addEventListener('click',function(){choose(b.dataset.cat===state.cat?'':b.dataset.cat,true)})});
+sel.addEventListener('change',function(){state.flow=sel.value;apply(true)});
+q.addEventListener('input',function(){state.q=q.value;apply(true)});
+q.addEventListener('keydown',function(e){if(e.key==='Escape'&&q.value){e.preventDefault();q.value=state.q='';apply(true)}});
+$('button',empty).addEventListener('click',function(){state.flow='';state.q='';sel.value='';q.value='';choose('',true);tiles[0].focus()});
+S.onStill(function(){if(S.still&&list.getAnimations)list.getAnimations({subtree:true}).forEach(function(a){if(a.id==='flip')a.finish()})});
+
+/* a link such as capabilities.html#cash opens with that category chosen, the filters at the top of the window */
+function fromHash(){
+ var h=location.hash.slice(1);if(!cats.some(function(c){return c.id===h}))return false;
+ state.cat=h;apply(false);
+ var go=function(){scrollTo({top:Math.round(filters.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(d.documentElement).getPropertyValue('--bar'))||76)-14),behavior:'instant'})};
+ go();return go}
+var go=fromHash();
+if(go){var moved=false;['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){moved=true},{passive:true,once:true})});
+ var again=function(){if(!moved)go()};addEventListener('load',again);if(d.fonts)d.fonts.ready.then(again)}
+addEventListener('hashchange',fromHash);
+
+/* the request travels to the contact form with its topic chosen */
+var ask=$('[data-ask]',root);if(ask)ask.addEventListener('click',function(){try{sessionStorage.setItem('k-ask','{"topic":"Finance AI"}')}catch(e){}});
+})();

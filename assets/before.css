@@ -3,7 +3,8 @@
 .x-before .x-before-one{position:absolute;z-index:-1;left:6%;top:calc(var(--bar) + 5svh);font-size:min(84svh,50vw);color:#22395e;pointer-events:none}
 .x-before-copy{position:absolute;z-index:2;left:var(--gut);top:calc(var(--bar) + clamp(20px,5svh,56px));width:min(27vw,420px)}
 .x-before .idx{color:#b9cbe4;margin-bottom:18px}
-.x-before h2.blocky{color:#fff;font-size:clamp(40px,5vw,76px);margin-bottom:22px}
+.x-before h2.blocky{color:#fff;font-size:clamp(36px,min(3.75vw,7.4vh),70px);line-height:1;margin-bottom:22px;text-wrap:wrap}
+.x-before h2.blocky span{display:block;width:max-content}
 .x-before-says{display:grid;max-width:19em}
 .x-before-say{grid-area:1/1;font-size:17px;line-height:1.55;color:#dbe6f4;transition:opacity .4s var(--out),visibility .4s}
 .js .x-before-say[data-s=after],.js .x-before.is-on .x-before-say[data-s=before]{opacity:0;visibility:hidden}
@@ -20,7 +21,7 @@ html:not(.js) .x-before-say+.x-before-say{grid-area:2/1;margin-top:10px}
 .x-before-switch label:hover{background:#ffffff1a}
 .x-before-switch input:checked+label{background:#fff;color:var(--ink)}
 .x-before-switch input:focus-visible+label{outline:3px solid #fff;outline-offset:6px}
-.x-before-count{font-size:16px;line-height:1.45;color:#dbe6f4;min-height:2.9em;display:flex;align-items:flex-end;max-width:17em}
+.x-before-count{text-wrap:balance;font-size:16px;line-height:1.45;color:#dbe6f4;min-height:2.9em;display:flex;align-items:flex-end;max-width:17em}
 .x-before-count b{font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
 .x-before-count [hidden]{display:none}
 .x-before .ill{color:#a9bbd3;margin-top:-4px}
@@ -30,6 +31,11 @@ html:not(.js) .x-before{height:auto;min-height:100svh}
 .js .x-before-staff{display:none}
 .x-before-staff{position:relative;margin:0 var(--gut);padding:28px 0 60px;display:grid;gap:12px;max-width:640px}
 html:not(.js) .x-before-copy{position:relative;left:auto;top:auto;width:auto;max-width:640px;padding:calc(var(--bar) + 40px) var(--gut) 0}
+/* AI in the room, After only: the label that names the white strand on the floor */
+.x-before-ai{position:absolute;z-index:2;left:0;top:0;display:flex;align-items:center;gap:10px;margin:0;padding:10px 18px 10px 15px;border-radius:99px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s var(--out),visibility .4s}
+.x-before.is-on .x-before-ai{opacity:1;visibility:visible;transition-delay:1.3s}
+html.still .x-before-ai{transition:none}
+html:not(.js) .x-before-ai{display:none}
 /* people */
 .x-before-hits{position:absolute;inset:0;pointer-events:none}
 .x-before-hit{position:absolute;pointer-events:auto;background:none;border:0;padding:0;margin:0;border-radius:18px;-webkit-tap-highlight-color:transparent}
@@ -56,17 +62,19 @@ html.still .x-before-room .who{transition:none}
 @media(max-width:900px){
 .x-before{height:auto;display:flex;flex-direction:column;padding:calc(var(--bar) + 20px) 0 36px}
 .x-before .x-before-one{left:44%;top:calc(var(--bar) + 30px);font-size:92vw}
+.x-before h2.blocky span{display:inline}
 .x-before-copy{position:relative;left:auto;top:auto;width:auto;padding:0 var(--gut)}
 .x-before .idx{margin-bottom:14px}
-.x-before h2.blocky{margin-bottom:16px;font-size:clamp(40px,11vw,68px)}
+.x-before h2.blocky{margin-bottom:16px;font-size:clamp(34px,10.2vw,64px)}
 .x-before-say{font-size:16px}
 /* the room's height is known before the script draws it, so nothing below moves */
 .x-before-stage{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:100%;margin-top:22px;aspect-ratio:790/656}
 .x-before-controls{position:relative;left:auto;bottom:auto;width:auto;margin-top:18px;padding:0 var(--gut)}
+.x-before-ai{position:relative;left:auto!important;top:auto!important;align-self:flex-start;margin:-36px var(--gut) 0;font-size:14px}
 .x-before-switch label{min-width:128px}
 .x-before-bubble{max-width:232px;font-size:15px;padding:11px 14px 12px}
 .x-before-chip{font-size:14px;padding:4px 5px 3px}
 }
-@media(max-width:600px){.x-before-stage{aspect-ratio:726/650}}
+@media(max-width:600px){.x-before-stage{aspect-ratio:726/650}.x-before-ai{margin-top:-24px}}
 /* a phone on its side: the whole room fits in the window */
 @media(max-width:900px) and (max-height:519px){.x-before-stage{width:min(100%,100vh);margin-inline:auto;aspect-ratio:726/650}}

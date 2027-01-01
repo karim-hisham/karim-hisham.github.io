@@ -1,0 +1,102 @@
+/* Reports 6 and 7: payables aging and working capital. Everything is scoped to the two panels (class prefix wc-). */
+/* ---- headline figures ---- */
+#rp-payables .rk-top .rk-flabel{white-space:nowrap}
+#rp-payables .rk-top .rk-figures{gap:20px 40px}
+@container (max-width:900px){#rp-payables .rk-top .rk-figures{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:16px 14px}#rp-payables .rk-top .rk-figure.xl .rk-big{font-size:46px}#rp-payables .rk-top .rk-figure.l .rk-big{font-size:32px;margin:10px 0 6px}}
+@container (max-width:640px){#rp-payables .rk-top .rk-figures{grid-template-columns:1fr 1fr}#rp-payables .rk-top .rk-figure.xl .rk-big{font-size:40px}#rp-payables .rk-top .rk-figure.l .rk-big{font-size:32px;margin:4px 0}}
+/* ---- keys and marks of our own drawings ---- */
+#rp-payables .wc-visual .rk-key i.wc-open,.wc-focus .rk-key i.wc-open{background:#fff;border:1.5px solid var(--ink)}
+#rp-payables .wc-static,#rp-capital .wc-static{cursor:default}
+#rp-payables .wc-visual g.rk-mark:focus-visible rect:first-child{stroke:var(--ink);stroke-width:2;fill:none}
+/* ---- largest suppliers: room for the category name ---- */
+#rp-payables .rk-pick{grid-template-columns:148px minmax(0,1fr)}
+#rp-payables .rk-rankhead{grid-template-columns:148px minmax(0,1fr) 58px 58px}
+@media(max-width:560px){#rp-payables .rk-pick{grid-template-columns:146px minmax(0,1fr)}#rp-payables .rk-rankhead{grid-template-columns:146px minmax(0,1fr) 58px}}
+/* ---- tables ---- */
+#rp-payables .wc-scroll{overflow-x:auto}
+#rp-payables .rk-plain th,#rp-payables .rk-plain td{padding:0 8px}
+#rp-payables .rk-plain th:first-child{padding-left:4px}
+#rp-payables .rk-plain thead th{vertical-align:bottom;padding-bottom:6px;height:38px}
+#rp-payables .rk-plain .rk-fig{min-width:0;min-height:0;width:auto;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:#b9c7d6;text-underline-offset:4px}
+#rp-payables .rk-plain .rk-fig:hover{text-decoration-color:var(--ink)}
+#rp-payables .wc-hold{font-size:14px}
+#rp-payables .wc-hold td,#rp-payables .wc-hold th{height:auto;padding-top:8px;padding-bottom:8px;white-space:normal;vertical-align:top;line-height:1.35}
+#rp-payables .wc-hold thead th{vertical-align:bottom}
+#rp-payables .wc-hold tbody th,#rp-payables .wc-hold td:nth-child(2),#rp-payables .wc-hold td:nth-child(4),#rp-payables .wc-hold td:nth-child(5),#rp-payables .wc-hold td:nth-child(6),#rp-payables .wc-hold tfoot td{white-space:nowrap}
+#rp-payables .wc-hold tbody th{color:var(--ink);font-weight:600}
+#rp-payables .wc-hold td:nth-child(6){color:var(--d1);font-weight:600}
+#rp-payables .wc-hold td:last-child{color:var(--ink);background:#eef2f6}
+#rp-payables .wc-none{padding:18px 4px;border-bottom:1px solid var(--hair);color:var(--muted)}
+#rp-payables .wc-cat thead th{height:44px}
+#rp-payables .wc-cat th,#rp-payables .wc-cat td{height:40px;padding:0 5px}
+#rp-payables .wc-cat tbody th,#rp-payables .wc-cat thead th:first-child{white-space:normal;line-height:1.25}
+/* suppliers by age: its own scroll, header and total stay in view */
+#rp-payables .wc-supp .rk-grid{overflow:auto;overscroll-behavior:contain auto}#rp-payables .wc-supp .rk-grid:has(tbody tr:nth-child(18)){max-height:max(360px,min(640px,calc(100svh - var(--bar) - 90px)))!important}
+#rp-payables .wc-supp .rk-matrix thead th{top:0}
+#rp-payables .wc-supp .rk-matrix tfoot th,#rp-payables .wc-supp .rk-matrix tfoot td{position:sticky;bottom:0;z-index:3}
+#rp-payables .wc-supp .rk-matrix tfoot th.name{z-index:4}
+/* ---- filters as sliders ---- */
+#rp-capital .rk-s-range output{font-size:17px;line-height:1.3;white-space:nowrap}
+/* ---- the cash cycle ---- */
+#rp-capital .wc-cycle .rk-titles h3,.wc-focus .rk-titles h3{font-size:20px;font-weight:700}
+#rp-capital .wc-cycle .rk-headbox{align-items:center;gap:8px 14px;margin:2px 0 6px}
+.wc-apply{min-height:40px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:15px;font-weight:600}
+.wc-apply:hover{background:var(--mist)}
+.wc-apply[aria-pressed=true]{background:var(--ink);color:#fff}
+.wc-note{font-size:14px;color:var(--muted)}
+/* ---- receivables, stock, payables ---- */
+#rp-capital .wc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+#rp-capital .wc-card{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;padding-top:12px;border-top:3px solid var(--c)}
+#rp-capital .wc-card .rk-figures{display:block}
+#rp-capital .wc-card .rk-big{font-size:40px}
+#rp-capital .wc-card .rk-flabel{font-size:16px}
+#rp-capital .wc-spark{height:46px}
+@container (max-width:620px){#rp-capital .wc-three{grid-template-columns:minmax(0,1fr)}}
+/* ---- where the cash is ---- */
+/* the button sits with Table and Focus */
+#rp-capital .wc-where .wc-all{margin-right:6px;border-color:var(--line);color:var(--ink);font-weight:600}
+#rp-capital .wc-where .wc-all span{position:static;width:auto;height:auto;clip-path:none}
+/* ---- month by month ---- */
+#rp-capital .wc-months .rk-matrix th,#rp-capital .wc-months .rk-matrix td{padding:0 5px}
+#rp-capital .wc-months .rk-matrix th.name{width:150px;min-width:150px;white-space:nowrap}
+#rp-capital .wc-months .rk-matrix thead th:last-child,#rp-capital .wc-months .rk-matrix tbody tr>td:last-child{background:#e4ebf2;font-weight:700;color:var(--ink)}
+#rp-capital .wc-months .rk-matrix tbody tr:nth-child(5)>*{border-top:1.5px solid var(--ink)}
+#rp-capital .wc-months .rk-leaf{padding-left:4px}
+#rp-capital .wc-months .rk-matrix tr.strong>*{font-weight:700}
+@container (max-width:860px){#rp-capital .wc-months .rk-matrix th.name{width:140px!important;min-width:140px!important}}
+@container (max-width:560px){#rp-capital .wc-months .rk-matrix th.name{width:118px!important;min-width:118px!important;white-space:normal}}
+@media(max-width:900px){.wc-apply{min-height:44px}#rp-payables .rk-plain .rk-fig{min-height:44px;min-width:44px}}
+/* phones: each bill on hold becomes a small card */
+@media(max-width:620px){
+#rp-payables .wc-hold thead{display:none}
+#rp-payables .wc-hold,#rp-payables .wc-hold tbody,#rp-payables .wc-hold tfoot{display:block}
+#rp-payables .wc-hold tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-bottom:1px solid #cfd8e1}
+#rp-payables .wc-hold tbody tr>*{display:block;padding:1px 4px;background:none;border:0;box-shadow:none;white-space:normal;text-align:left}
+#rp-payables .wc-hold tbody th{grid-column:1;grid-row:1}
+#rp-payables .wc-hold tbody td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-size:17px}
+#rp-payables .wc-hold tbody td:nth-child(2){grid-column:1;grid-row:2}
+#rp-payables .wc-hold tbody td:nth-child(3){grid-column:1/-1;grid-row:3;color:var(--muted)}
+#rp-payables .wc-hold tbody td:nth-child(5){grid-column:1;grid-row:4}
+#rp-payables .wc-hold tbody td:nth-child(6){grid-column:2;grid-row:4;text-align:right}
+#rp-payables .wc-hold tbody td:nth-child(5)::before{content:"Due ";color:var(--muted)}
+#rp-payables .wc-hold tbody td:nth-child(6)::after{content:" days late"}
+#rp-payables .wc-hold tbody td:nth-child(7){grid-column:1/-1;grid-row:5}
+#rp-payables .wc-hold tbody td:nth-child(8){grid-column:1/-1;grid-row:6;margin-top:4px;padding:5px 8px;background:#eef2f6}
+#rp-payables .wc-hold tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-top:1.5px solid var(--ink)}
+#rp-payables .wc-hold tfoot tr>*{display:block;border:0;padding:0;height:auto}
+#rp-payables .wc-hold tfoot tr>*:nth-child(3),#rp-payables .wc-hold tfoot tr>*:nth-child(n+5){display:none}
+#rp-payables .wc-cat th,#rp-payables .wc-cat td{padding:0 3px;font-size:14px}
+}
+/* a laptop with the filter column: twelve months without sideways scrolling */
+@container (min-width:740px) and (max-width:860px){#rp-capital .wc-months .rk-matrix th,#rp-capital .wc-months .rk-matrix td{padding:0 3px}#rp-capital .wc-months .rk-matrix th.name{width:128px!important;min-width:128px!important;white-space:normal;line-height:1.2}}
+@media(max-width:620px){
+/* long names and the badge stay inside the first column */
+#rp-payables .wc-supp .rk-exp{flex-wrap:wrap;row-gap:0}
+#rp-payables .wc-supp .rk-exp span{white-space:normal;max-width:96px;line-height:1.2}
+#rp-payables .wc-supp .rk-matrix .rk-badge{display:inline-block;margin:0 0 2px 21px}
+}
+/* the caption keeps the whole width of the card; its buttons sit underneath */
+#rp-capital .wc-where .rk-vhead{grid-template-columns:minmax(0,1fr)}
+#rp-capital .wc-where .rk-tools{grid-column:1;grid-row:auto;justify-content:flex-end;margin:4px 0 0}
+/* the narrowest phones: the five columns of the movement table still fit */
+@media(max-width:380px){#rp-payables .wc-cat{font-size:14px}#rp-payables .wc-cat th,#rp-payables .wc-cat td{padding:0 2px}#rp-payables .wc-cat th:first-child{padding-left:0}}

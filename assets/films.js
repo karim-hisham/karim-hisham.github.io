@@ -34,7 +34,7 @@ function captions(c,t,list,o,s,oy){
  }
 }
 function film(id,title,bg,poster,caps,scene,zoom){
- return{id:id,title:title,len:LEN,poster:poster,zoom:zoom,line:caps.map(function(q){return q[2]}).join(' '),
+ return{id:id,title:title,len:LEN,poster:poster,zoom:zoom,line:caps.map(function(q){return q[2]}).join('. ')+'.',
   draw:function(c,t,w,h,o){o=o||{};t=((t%LEN)+LEN)%LEN;
    var top=o.top||0,bot=o.bottom||0,ah=Math.max(40,h-top-bot),s=Math.min(w/1600,ah/900)*(o.zoom||1),ox=(w-1600*s)/2,oy=top+(ah-900*s)/2;
    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;box(c,0,0,w,h,bg);
@@ -178,6 +178,16 @@ function miniPage(c,i,j,x,y,g){
  else{for(n=0;n<8;n++){box(c,300,1000+n*290,5370,26,T[2]);box(c,360,1090+n*290,900,110,INK);box(c,2300,1090+n*290,700+((n*3+i)%4+4)%4*200,110,DK[2]);box(c,4600,1090+n*290,760,110,DK[2])}}
  c.restore();
 }
+function boardPage(c,x,y,g,t){
+ var W=5970,H=3510,n;c.save();c.translate(x+W/2,y+H/2);c.scale(g,g);c.translate(-W/2,-H/2);
+ box(c,0,0,W,H,PAPER);text(c,'Board page',340,800,640,INK);box(c,340,1000,5290,40,INK);
+ var up=E(t,9,.7);
+ for(n=0;n<3;n++){box(c,340+n*1830,1240,1630,560,n?NUM:T[2]);box(c,520+n*1830,1380,700,110,INK);box(c,520+n*1830,1580,(600+n*190)*up+250,130,DK[2])}
+ for(n=0;n<9;n++){var bh=380+((n*5)%9)*110;if(n===8)bh=380+((n*5)%9)*110*up+420*up;box(c,460+n*580,3200-bh,360,bh,n===8?DK[0]:DK[2])}
+ box(c,340,3200,5290,50,INK);
+ var ring=P(t,9,.5);if(ring>0){c.strokeStyle=DK[0];c.lineWidth=110;c.globalAlpha=ring;c.strokeRect(-140,-140,W+280,H+280);c.globalAlpha=1}
+ c.restore();
+}
 function climb(c,t,V){
  var cam=camera(t),k=cam.k,AX=800,AY=424,i,gone=I(t,10.15,.85),keep=1-gone;
  c.translate(AX,AY);c.scale(k,k);c.translate(-cam.x,-cam.y);
@@ -185,7 +195,7 @@ function climb(c,t,V){
  c.save();c.scale(keep,keep);
  if(keep>0){
   /* other pages */
-  if(t>8.3){var PW=6500,PH=4050;for(i=-3;i<=3;i++)for(var j=-3;j<=3;j++){if(!i&&!j)continue;var x=485-2985+i*PW,y=-2950+j*PH;if(x>seen.x1||x+5970<seen.x0||y>seen.y1||y+3510<seen.y0)continue;var g=E(t,8.35+(Math.abs(i)+Math.abs(j))*.09,.45)*(1-I(t,10.05,.5));if(g>0)miniPage(c,i,j,x,y,g)}}
+  if(t>8.3){var PW=6500,PH=4050;for(i=-3;i<=3;i++)for(var j=-3;j<=3;j++){if(!i&&!j)continue;var x=485-2985+i*PW,y=-2950+j*PH;if(x>seen.x1||x+5970<seen.x0||y>seen.y1||y+3510<seen.y0)continue;var g=E(t,8.35+(Math.abs(i)+Math.abs(j))*.09,.45)*(1-I(t,10.05,.5));if(g>0){if(i===1&&!j)boardPage(c,x,y,g,t);else miniPage(c,i,j,x,y,g)}}}
   /* this page */
   var pg=E(t,6.45,.55);
   if(pg>0){c.save();c.translate(485,-1195);c.scale(pg,pg);c.translate(-485,1195);box(c,-2500,-2950,5970,3510,PAPER);
@@ -318,72 +328,119 @@ function clocks(c,t,V){
   for(var j=-1;j<=1;j+=2)for(var k=-1;k<=1;k++){var aa=g.dir+j*PI/2+k*.4,r0=30+70*out(hit),r1=r0+34*(1-hit);c.beginPath();c.moveTo(px+Math.cos(aa)*r0,py+Math.sin(aa)*r0);c.lineTo(px+Math.cos(aa)*r1,py+Math.sin(aa)*r1);c.stroke()}});
 }
 
-/* =============== 6. Six disciplines =============== */
-var FACE='#f9f9f7',GROUND=790,BX=[190,430,668,912,1158,1404];
-/* in drop order: circle, half circle, square, triangle, arch, bar. row = size in the line up; fig = [x, bottom, w, h] in the figure */
-var PART=[
- {k:'circle',word:'Control',row:[180,180],fig:[620,366,222,222],col:FACE,line:1,ly:262,lab:245,edge:731},
- {k:'half',word:'Planning',row:[200,100],fig:[620,198,244,122],col:INK,ly:130,lab:130,edge:720},
- {k:'square',word:'Reporting',row:[168,168],fig:[620,604,242,244],col:DK[5],ly:556,lab:590,edge:741},
- {k:'tri',word:'Analytics',row:[200,172],fig:[620,440,128,82],col:FACE,line:1,ly:388,lab:360,edge:668},
- {k:'arch',word:'AI',row:[188,200],fig:[620,GROUND-5,250,192],col:INK,ly:704,lab:704,edge:745},
- {k:'bar',word:'Change',row:[208,64],fig:[620,480,488,54],col:'#b8788f',ly:462,lab:475,edge:864}];
-var BUILD=[4,5,2,3,0,1]; /* legs, arms, body, collar, head, hat */
-function shape(c,k,w,h,col,m,line){
- c.fillStyle=col;c.beginPath();
- if(k==='circle')c.ellipse(0,-h/2,w/2,h/2,0,0,TAU);
- else if(k==='half'){c.ellipse(0,0,w/2,h,0,PI,TAU)}
- else if(k==='square'||k==='bar')c.rect(-w/2,-h,w,h);
- else if(k==='tri'){var ax=lerp(-h,0,m),bx=lerp(0,-h,m);c.moveTo(-w/2,bx);c.lineTo(w/2,bx);c.lineTo(0,ax);c.closePath()}
- else{var ro=lerp(w/2,14,m),leg=lerp(56,92,m),ri=w/2-leg;c.moveTo(-w/2,0);c.lineTo(-w/2,-h+ro);c.arcTo(-w/2,-h,-w/2+ro,-h,ro);c.lineTo(w/2-ro,-h);c.arcTo(w/2,-h,w/2,-h+ro,ro);c.lineTo(w/2,0);c.lineTo(ri,0);c.lineTo(ri,-h*.34);c.arc(0,-h*.34,ri,0,PI,true);c.lineTo(-ri,0);c.closePath()}
- c.fill();
- if(line){c.strokeStyle=INK;c.lineWidth=10;c.lineJoin='miter';c.stroke()}
+/* =============== 6. From plan to listing =============== */
+var PAST=[200,470,300,500,390,432,480,455,580,388,700,430];
+var CASES=[{n:'Best',y:170,col:DK[5],w:14},{n:'Base',y:318,col:INK,w:22},{n:'Worst',y:610,col:PAPER,w:14}];
+var LAND=null,CASH=[.76,.64,.49,.32,.2,.27,.46,.7,.9],DOT=[200,470];
+var SPOT=[[-110,300,-.5],[420,-260,.35],[900,1180,-.3],[1500,-240,.45],[1900,500,-.4]];
+var CHART=[260,636,370,590,480,612,590,522,700,548,810,456,920,478,1030,372,1140,398,1250,286,1340,214];
+/* part of a polyline, from one fraction of its length to another. Returns the far end */
+function part(c,p,f0,f1,col,w){
+ var n=p.length/2,len=[],all=0,i,a,b,u,v,d,at=0,end=null;if(f1<=f0)return null;
+ for(i=1;i<n;i++){d=Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);len.push(d);all+=d}
+ a=f0*all;b=f1*all;c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();
+ for(i=1;i<n;i++){d=len[i-1];if(at+d>=a&&at<=b&&d>0){u=clamp((a-at)/d);v=clamp((b-at)/d);
+   var x0=p[2*i-2],y0=p[2*i-1],x1=p[2*i],y1=p[2*i+1];
+   if(end===null)c.moveTo(lerp(x0,x1,u),lerp(y0,y1,u));end=[lerp(x0,x1,v),lerp(y0,y1,v)];c.lineTo(end[0],end[1])}at+=d}
+ c.stroke();return end;
 }
-/* a leader that runs level from its part, then bends to its word */
-function leader(c,p,g){
- if(g<=0)return;var pts=[[p.edge+14,p.ly],[916,p.ly],[976,p.lab],[1028,p.lab]],len=[],all=0,i;
- for(i=1;i<4;i++){var n=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);len.push(n);all+=n}
- c.strokeStyle=INK;c.lineWidth=5;c.lineJoin='round';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
- for(i=1,all*=g;i<4&&all>0;i++){var q=Math.min(1,all/len[i-1]);c.lineTo(lerp(pts[i-1][0],pts[i][0],q),lerp(pts[i-1][1],pts[i][1],q));all-=len[i-1]}
- c.stroke();var s=15*Math.min(1,g*4);box(c,p.edge+15.5-s/2,p.ly+.5-s/2,s,s,INK);
+function curve(x0,y0,x1,y1){var out=[],i;for(i=0;i<=24;i++){var u=i/24,v=1-u;out.push(v*v*v*x0+3*v*v*u*(x0+(x1-x0)*.42)+3*v*u*u*(x0+(x1-x0)*.62)+u*u*u*x1,v*v*v*y0+3*v*v*u*y0+3*v*u*u*y1+u*u*u*y1)}return out}
+/* the dot map of the new country, and the place where the pin lands */
+function land(){
+ if(LAND)return LAND;var M=root.MAPS,d=M?M.dots('ksa',660,590,23,6):[],best=null,bd=1e9;
+ d=d.map(function(q){return[q[0]+780,q[1]+110]});
+ d.forEach(function(q){var k=Math.hypot(q[0]-1190,q[1]-400);if(k<bd){bd=k;best=q}});
+ return LAND={dots:d,pin:best||[1190,400]};
 }
-function six(c,t,V){
- var drop=Math.pow(P(t,11.05,.75),2),i;
- box(c,V.x0,GROUND-5,V.x1-V.x0,10,INK);
- var pose=PART.map(function(p,i){
-  var j=BUILD.indexOf(i),st=.45+i*.5,fall=P(t,st,.4),land=P(t,st+.4,.24),m=I(t,4.95+j*.27,.62);
-  var x=lerp(BX[i],p.fig[0],m),w=lerp(p.row[0],p.fig[2],m),h=lerp(p.row[1],p.fig[3],m),y=lerp(V.y0-40,GROUND-5,fall*fall);
-  y=lerp(y,p.fig[1],m)-Math.sin(m*PI)*(p.k==='arch'?40:150);
-  var sq=Math.sin(land*PI)*.16;
-  return{x:x,y:y,w:w*(1+sq),h:h*(1-sq),m:m,show:t>st,land:st+.4}});
- /* the words: over each shape in the line up, then beside the part it became */
- PART.forEach(function(p,i){var o=pose[i];if(!o.show||t<o.land)return;
-  var say=function(x,y,px,al,shift){c.save();c.beginPath();c.rect(x-320,y-px,640,px*1.28);c.clip();text(c,p.word,x,y+shift*px*1.3,px,INK,{al:al,w:800,st:'semi-expanded'});c.restore()};
-  var leaveRow=I(t,4.6+i*.05,.3);if(leaveRow<1)say(BX[i],GROUND-p.row[1]-46,42,'center',(1-E(t,o.land,.4))+leaveRow);
-  var come=E(t,5.45+BUILD.indexOf(i)*.27,.45),away=I(t,11+BUILD.indexOf(i)*.04,.3);if(come>0&&away<1)say(1060,p.lab+19,58,'left',1-come+away);
+function plan(c,t){
+ if(t>=3.9)return;
+ var go=I(t,2.9,.75),gone=I(t,2.85,.45),past=I(t,.25,1.15),fan=I(t,1.35,1.05),fold=I(t,2.85,.5),pin=land().pin,i;
+ /* the ground line of the plan, and today */
+ var say=E(t,1.15,.4)*(1-fold);
+ if(say>0){c.save();c.globalAlpha=say;box(c,200,690,1110,8,INK);box(c,696,668,8,52,INK);
+  c.strokeStyle=INK;c.lineWidth=5;c.setLineDash([10,16]);c.beginPath();c.moveTo(700,120);c.lineTo(700,668);c.stroke();c.setLineDash([]);
+  text(c,'Today',700,96,48,INK,{al:'center',w:800,st:'semi-expanded'});
+  text(c,'Past years',200,756,44,INK,{w:700,st:'semi-expanded'});text(c,'Plan',1310,756,44,INK,{al:'right',w:700,st:'semi-expanded'});c.restore()}
+ part(c,PAST,gone,past,INK,18);
+ CASES.forEach(function(k,j){
+  if(j===1&&go>0){var ex=lerp(1300,pin[0],go),ey=lerp(k.y,pin[1],go),sx=lerp(700,200,go),sy=lerp(430,250,go);part(c,curve(sx,sy,ex,ey),I(t,3.4,.5),1,INK,k.w)}
+  else{var f=fan*(1-fold);part(c,curve(700,430,1300,k.y),0,f,k.col,k.w);if(f>.02){var q=curve(700,430,1300,k.y),m=Math.round(f*24)*2;disc(c,q[m],q[m+1],k.w*.9,k.col)}}
+  var lb=E(t,2.0+j*.1,.35)*(1-fold);if(lb>0){c.save();c.globalAlpha=lb;text(c,k.n,1344,k.y+18,54,INK,{w:j===1?900:700,st:'semi-expanded'});c.restore()}
  });
- /* the shapes */
- c.save();c.beginPath();c.rect(V.x0,V.y0,V.x1-V.x0,GROUND-V.y0+(drop>0?-5:40));c.clip();c.translate(0,drop*820);
- [4,5,2,3,0,1].forEach(function(i){var o=pose[i],p=PART[i];if(!o.show)return;c.save();c.translate(o.x,o.y);shape(c,p.k,o.w,o.h,p.col,o.m,p.line);c.restore()});
+ if(past>=1&&go<1)disc(c,700,430,26*(1-go),INK);
+ if(past>0&&past<1){var e=part(c,PAST,0,past,INK,18);if(e)disc(c,e[0],e[1],22,INK)}
+}
+function country(c,t,V){
+ if(t<3||t>6.35)return;var L=land(),pin=L.pin,i,off=-1750*I(t,5.75,.6);
+ c.save();c.translate(off,0);
+ L.dots.forEach(function(q){var k=E(t,3.05+Math.hypot(q[0]-pin[0],q[1]-pin[1])/900,.4);if(k>0)disc(c,q[0],q[1],7.4*k,INK)});
+ /* the cash it takes: down first, then back */
+ var head=E(t,3.9,.4);
+ if(head>0){c.save();c.globalAlpha=head;text(c,'Cash',140,214,60,INK,{w:800,st:'semi-expanded'});c.restore();box(c,140,660,590*head,10,INK)}
+ for(i=0;i<CASH.length;i++){var up=E(t,4.05+i*.12,.45),h=CASH[i]*390*up;if(h>0)box(c,140+i*66,660-h,48,h,i===4?DK[5]:i>4?PAPER:INK)}
+ var drop=P(t,3.7,.42);
+ if(drop>0){var y=lerp(V.y0-60,pin[1],drop*drop),sq=Math.sin(P(t,4.12,.28)*PI)*.14,hit=P(t,4.12,.6);
+  if(hit>0&&hit<1){c.strokeStyle=DK[5];c.lineWidth=14*(1-hit);c.beginPath();c.ellipse(pin[0],pin[1],20+110*out(hit),8+44*out(hit),0,0,TAU);c.stroke()}
+  c.save();c.translate(pin[0],y);c.scale(1+sq,1-sq);
+  c.strokeStyle=T[5];c.lineWidth=14;c.lineJoin='round';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-18,-34,-62,-62,-62,-108);c.arc(0,-108,62,PI,TAU);c.bezierCurveTo(62,-62,18,-34,0,0);c.closePath();c.stroke();c.fillStyle=DK[5];c.fill();
+  disc(c,0,-108,24,PAPER);c.restore()}
  c.restore();
- PART.forEach(function(p,i){leader(c,p,E(t,6.75+BUILD.indexOf(i)*.08,.45)*(1-I(t,11,.3)))});
- c.save();c.beginPath();c.rect(V.x0,V.y0,V.x1-V.x0,GROUND-V.y0-5);c.clip();c.translate(0,drop*820);
- /* eyes open, look left, right, at you, and blink */
- var open=E(t,7.35,.4);
- if(open>0){
-  var lx=-15*E(t,8.15,.25)+30*E(t,8.85,.28)-15*E(t,9.5,.25),near=E(t,9.5,.3),blink=1-Math.sin(P(t,10.15,.28)*PI)*.94-Math.sin(P(t,10.55,.24)*PI)*.94,ey=258;
-  [-44,44].forEach(function(dx){var r=lerp(19,24,near);c.save();c.translate(620+dx+lx,ey);c.scale(1,Math.max(.08,open*blink));disc(c,0,0,r,INK);disc(c,r*.32,-r*.32,r*.3,FACE);c.restore()});
-  var sm=E(t,9.6,.4);if(sm>0){c.strokeStyle=INK;c.lineWidth=10;c.lineCap='round';c.beginPath();c.arc(620,296,34,PI/2-.85*sm,PI/2+.85*sm);c.stroke()}
+}
+/* one page of the pack: the plan, the market, the cash, the numbers, the words */
+function page(c,kind,w,h){
+ var x=-w/2,y=-h/2,i;box(c,x,y,w,h,PAPER);box(c,x+24,y+26,w*.5,20,INK);box(c,x+24,y+58,w*.32,10,DK[5]);
+ if(kind===0){[[DK[5],-86],[INK,-46],[T[5],36]].forEach(function(k){part(c,[x+26,20,x+88,6,w/2-28,k[1]+20],0,1,k[0],10)})}
+ else if(kind===1){var L=land();L.dots.forEach(function(q,n){if(n%3===0)disc(c,(q[0]-1110)*.27,(q[1]-405)*.27+12,3.6,INK)});disc(c,(L.pin[0]-1110)*.27,(L.pin[1]-405)*.27+12,14,DK[5])}
+ else if(kind===2){for(i=0;i<6;i++){var bh=CASH[i+2]*150;box(c,x+28+i*32,y+h-60-bh,22,bh,i===2?DK[5]:INK)}box(c,x+24,y+h-56,w-48,8,INK)}
+ else if(kind===3){for(i=0;i<6;i++){box(c,x+24,y+104+i*30,w*.38,10,INK);box(c,w/2-24-w*.2,y+104+i*30,w*.2,10,DK[5])}box(c,x+24,y+h-42,w-48,8,INK)}
+ else{for(i=0;i<7;i++)box(c,x+24,y+104+i*28,(w-48)*[1,.86,.94,.62,1,.9,.55][i],10,INK)}
+}
+function pack(c,t,V){
+ if(t<5.9||t>9.5)return;var i,gather=I(t,7.35,.6),cover=I(t,7.95,.5),away=I(t,8.95,.5);
+ c.save();c.translate(0,-1050*away);
+ if(cover<1)for(i=0;i<5;i++){var m=E(t,6.0+i*.1,.75),s=SPOT[i];
+  var x=lerp(s[0],220+i*290,m),y=lerp(s[1],400,m),a=lerp(s[2]*3,0,m),w=lerp(230,240,m);
+  x=lerp(x,800+(i-2)*9,gather);y=lerp(y,400-(i-2)*9,gather);var sc=lerp(1,1.3,gather);
+  c.save();c.translate(x,y);c.rotate(a);c.scale(sc,sc);box(c,-w/2+10,-160+12,w,320,DK[5]);page(c,i,w,320);c.restore()}
+ if(cover>0){var cw=400*cover,X=600;
+  box(c,X+26,174,400,470,DK[5]);box(c,X+13,162,400,470,PAPER);box(c,X,150,cw,470,INK);box(c,X,150,Math.min(cw,44),470,DK[5]);
+  if(cover>.98){var k=E(t,8.4,.4);c.save();c.globalAlpha=k;text(c,'Investor',X+88,282,58,PAPER,{w:800,st:'semi-expanded'});text(c,'pack',X+88,352,58,PAPER,{w:800,st:'semi-expanded'});
+   part(c,[X+88,540,X+150,512,X+205,526,X+270,468,X+352,420],0,E(t,8.45,.5),T[5],14);box(c,X+88,564,264,8,PAPER);c.restore()}
  }
  c.restore();
 }
+function listing(c,t){
+ if(t<9)return;var i,turn=I(t,10,.55),end=I(t,11.45,.5);
+ /* four points of the list, ticked; then the list stands up as the axis of the chart */
+ for(i=0;i<4;i++){var inn=E(t,9.05+i*.07,.4);if(inn<=0)continue;
+  var y=190+i*140,bx=lerp(470,260,turn),size=lerp(76,30,turn)*(1-end),by=y+(1-inn)*500;
+  by=lerp(by,196+i*128,turn);
+  var bw=(560-i%2*110)*(1-turn);if(bw>1){box(c,586,by-26,bw,22,INK);box(c,586,by+14,bw*.6,14,PAPER)}
+  if(size>1){box(c,bx-size/2,by-size/2,size,size,PAPER);var tk=E(t,9.35+i*.14,.25);
+   if(tk>0&&turn<.6)part(c,[bx-26,by+2,bx-7,by+21,bx+30,by-22],0,tk*(1-turn/.6),DK[5],15)}
+ }
+ var ax=E(t,10.15,.45)*(1-end);
+ if(ax>0){part(c,[260,140,260,700],1-ax,1,INK,14);part(c,[260,700,1360,700],0,ax,INK,14)}
+ var f=I(t,10.4,.95);
+ /* volumes under the price line */
+ for(i=0;i<11;i++){var v=E(t,10.4+i*.08,.3)*(1-end),vh=(30+((i*7)%11)*9)*v;if(vh>1)box(c,CHART[2*i]-(i?26:-18),690-vh,44,vh,PAPER)}
+ if(f>0&&end<1){var e=part(c,CHART,0,f*(1-end),DK[5],18);if(e&&end<=0)disc(c,e[0],e[1],26,INK)}
+
+}
+function toListing(c,t,V){
+ plan(c,t);country(c,t,V);pack(c,t,V);listing(c,t);
+ /* the point it all starts from, and comes back to */
+ var start=t<.55?1-P(t,.3,.25):0,back=I(t,11.45,.55);
+ if(start>0)disc(c,DOT[0],DOT[1],26*start,INK);
+ if(back>0){var e=[lerp(1340,DOT[0],back),lerp(214,DOT[1],back)];disc(c,e[0],e[1],26,INK)}
+}
 
 root.FILMS=[
- film('noise','Noise',T[0],7.95,[[.5,2.25,'One question.'],[2.8,4.85,'Five files.'],[7.35,9.35,'Day '+D.CLOSEDAYS[0]+'.'],[10.25,11.6,'One clean signal is enough.']],noise,1.1),
- film('gates','One order, six gates',T[1],4.95,GATES.map(function(n,i){return[AT[i]-.38,AT[i]+.6,n+'.']}).concat([[8.75,10.7,'Then it is cash.']]),gates,1.02),
- film('climb','One entry climbs',T[2],6.35,[[.3,1.4,'One entry.'],[1.9,2.75,'A row.'],[3.4,4.35,'A table.'],[5.4,6.75,'The aging chart. Each square is '+AMT+'.'],[7.35,8.25,'A page.'],[8.95,10,'One page of many.'],[11.15,11.7,'One entry.']],climb,1.08),
- film('reading','The reading is done',T[3],9.45,[[.3,1.75,'Everything arrives.'],[2.1,4.4,'The reading is done.'],[4.8,6.85,'Match, draft, check.'],[8.75,10.5,'A person approves.']],reading,1.16),
- film('clocks','Three clocks',T[4],8.2,[[.4,1.85,'Three markets.'],[2.2,3.85,'Three clocks.'],[5.25,7,'Their teeth lock.'],[7.45,10.6,'One ledger.']],clocks,1.14),
- film('six','Six disciplines',T[5],9.95,[[.8,4.6,'Six disciplines.'],[6.9,8.9,'One finance function.'],[9.35,10.9,'It looks after your numbers.']],six,1.08)
+ film('noise','From five files to one answer',T[0],7.95,[[.4,2.45,'A manager asks for one number'],[2.7,5,'Five files give five answers'],[7.2,9.5,'In January the report took '+D.CLOSEDAYS[0]+' days'],[9.9,11.7,'Connected systems give one answer']],noise,1.1),
+ film('gates','One order, from sale to cash',T[1],4.95,GATES.map(function(n,i){return[AT[i]-.38,AT[i]+.6,n]}).concat([[8.6,11,'The cash is in the bank and matched']]),gates,1.02),
+ film('climb','One entry updates every report',T[2],6.35,[[.1,1.5,'One entry is posted'],[1.65,3.2,'It joins the customer’s account'],[3.35,4.9,'The aging table updates'],[5.05,6.9,'Each square in the chart is '+AMT],[7.05,8.6,'The report page updates'],[8.75,10.2,'The board page updates'],[10.35,11.7,'Every total leads back to the entry']],climb,1.08),
+ film('reading','AI prepares, your team approves',T[3],9.45,[[.3,2,'Invoices, receipts and messages arrive'],[2.2,4.5,'AI reads and sorts them'],[4.75,7.05,'It matches, drafts and checks'],[8.6,10.8,'A person approves each entry']],reading,1.16),
+ film('clocks','Three countries, one calendar',T[4],8.2,[[.3,2.1,'The UAE, Saudi Arabia and the UK'],[2.35,4.4,'Each has its own filing dates'],[5.1,7.35,'We plan them in one calendar'],[7.65,10.7,'One ledger supports every return']],clocks,1.14),
+ film('listing','From plan to listing',T[5],2.7,[[.4,2.8,'A business plan with three cases'],[3.15,5.8,'A new country, with the cash it needs'],[6.2,8.8,'A pack for investors and banks'],[9.2,11.4,'Reporting ready for a listing']],toListing,1.08)
 ];
 })(typeof window!=='undefined'?window:globalThis);

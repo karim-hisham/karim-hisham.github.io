@@ -5,7 +5,7 @@ from old to new values (600 ms first view, 350 ms after; none when SITE.still) a
 
 REPORTS
  RK.page({id, title?, rail:[], clear:'Clear filters', render:function(ctx){}})
-   id is one of board, aging, movement, plan, cash, close, in tab order (tabs and names already exist; unregistered ones say "In preparation").
+   id is one of board, plan, departments, aging, movement, payables, capital, cash, close, in tab order (tabs and names already exist; unregistered ones say "In preparation").
    render(ctx) runs on first view and after every change; an error in one report is logged and does not stop the others. Build with ctx.slot, then call visuals on the slots.
  Rail items (a value is kept in RK.state[key] and shared by reports that use the same key):
    {key,title,type:'checks', options:[[value,name]]}                 ctx.get(key) is an array, [] means all
@@ -22,6 +22,9 @@ REPORTS
  ctx.lead(function(el){})  fill the box at the right of the finding line (a view toggle); it wraps below when narrow
  ctx.ties([{left:'Aging total', a:number, right:'ledger balance', b:number, fmt?, expr:true (left is a sum, do not
    print a)}])  (also RK.ties) says Agrees or not
+ ctx.insight({text,step,why,label})  the AI insight under the finding: text = one or two sentences on what changed and why, step = the
+   suggested decision, why = fn()->drill spec or the id of a report, label = text of its button ('Show the entries'). Call it on every render;
+   ctx.insight(null) hides it. All figures in the text come from the data and follow the filters.
  ctx.drill(spec) = RK.drill(spec)     RK.go(id)  open another report     RK.link(id,text)  its <a>
  RK.empty(slot, isEmpty)  swaps a slot's content for "Nothing matches these filters"
 
@@ -57,7 +60,7 @@ VISUALS  RK.name(slot, o). Common o: title, sub, h (drawing height), hSmall (bel
  RK.toggle   ({label, options:[[v,name]], value, onChange}) -> element; RK.toggle(slot, o) also works
  RK.drill    ({title, figure:number, rows, cols?, total?, fmt?}) side panel "Behind this figure"; total is summed
               from rows and checked against figure. RK.invRows(list from RK.openList) gives the default rows
-              {no, customer, due, late, amt}.  cols = [{key,name,num:true,fmt:fn}]
+              {no, customer, due, late, amt}.  cols = [{key,name,num:true,fmt:fn}]  unit:'bill', units:'bills' (default invoice, invoices)
 CALCULATION (also works in node)
  RK.openList(day, {seg,mkt,status,c,age:'over'|'under',b:bucket}) open invoices   RK.ledger(day,f) balance rolled
  from invoices, receipts and credit notes   RK.dsoOf(day,f)   RK.sum(list,key)
@@ -97,7 +100,7 @@ RK.esc=esc;
 RK.invRows=function(list){return list.slice().sort(function(a,b){return a.due-b.due||a.no.localeCompare(b.no)}).map(function(o){return{no:o.no,customer:'Customer '+o.c,due:o.due,late:o.late,amt:o.bal}})};
 
 /* ================= pages (registry works without a page, for tests) ================= */
-var ORDER=[['board','Board page'],['aging','Receivables aging'],['movement','Weekly movement'],['plan','Plan against actual'],['cash','Cash, 13 weeks'],['close','Close and checks']];
+var ORDER=[['board','Board page'],['plan','Plan against actual'],['departments','Departments'],['aging','Receivables aging'],['movement','Weekly movement'],['payables','Payables aging'],['capital','Working capital'],['cash','Cash, 13 weeks'],['close','Closing calendar']];
 var pages=RK.pages={};
 ORDER.forEach(function(x,i){pages[x[0]]={id:x[0],n:i+1,name:x[1],title:x[1],local:{},picks:{}}});
 RK.state={};
@@ -469,7 +472,7 @@ RK.matrix=function(el,o){var v=frame(el,o,'matrix');v.again=function(e,p){p.open
   var tab=pick(v.last)||v.wrap.querySelector('tbody [data-g]')||v.wrap.querySelector('[data-g]');if(tab)tab.tabIndex=0;
   if(had){var back=pick(had);if(back)back.focus({preventScroll:true})}}
  function fit(){var o=v.o,w=v.wrap,t=w.firstChild;if(!t||!w.clientWidth)return;var top=w.scrollTop,left=w.scrollLeft;w.classList.remove('scroll');w.style.maxHeight='';var box=!!o.focus||t.offsetWidth>w.clientWidth+1;w.classList.toggle('scroll',box);
-  if(box){var bar=parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--bar'))||76;w.style.maxHeight=Math.max(240,Math.min(o.maxH||640,innerHeight-bar-70))+'px';w.scrollTop=top;w.scrollLeft=left}}
+  if(box){var bar=parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--bar'))||76;var room=Math.max(240,Math.min(o.maxH||640,innerHeight-bar-70));w.style.maxHeight=!o.focus&&t.offsetHeight<room*1.35?'none':room+'px';w.scrollTop=top;w.scrollLeft=left}}
  if(!v.fits){v.fits=true;var lw=0;new ResizeObserver(function(){var w=v.wrap.clientWidth;if(w&&w!==lw){lw=w;fit()}}).observe(v.wrap)}
  paint();v.paint=paint;v.update=function(){};
  if(v.fhost&&v.fhost.isConnected){var p=focusOpts(o);p.open=Object.keys(v.open).filter(function(i){return v.open[i]});RK.matrix(v.fhost,p)}return v};
@@ -496,25 +499,29 @@ RK.drill=function(spec){if(!spec)return;if(!ddlg)ddlg=dialog('rk-drill','Behind 
  var rows=spec.rows,key=spec.sumKey||'amt',total=spec.total!==undefined?spec.total:sum(rows,key),figure=spec.figure===undefined?total:spec.figure,agree=Math.abs(total-figure)<.5;
  ddlg.innerHTML='<header><h2>Behind this figure</h2><button type="button" class="rk-x">'+ICON.x+'<span class="vh">Close</span></button></header>'
   +'<p class="rk-dfig">'+esc(fmt(figure))+'</p><p class="rk-dwhat">'+esc(spec.title||'')+'</p><p class="rk-dcount">'+rows.length+' '+(rows.length===1?(spec.unit||'invoice'):(spec.units||'invoices'))+', in thousands</p>'
-  +'<div class="rk-dscroll" tabindex="0" role="region" aria-label="Invoices behind the figure"><table><thead><tr>'+cols.map(function(c){return'<th scope="col"'+(c.num?' class="num"':'')+'>'+esc(c.name)+'</th>'}).join('')+'</tr></thead><tbody>'
+  +'<div class="rk-dscroll" tabindex="0" role="region" aria-label="The list behind the figure"><table><thead><tr>'+cols.map(function(c){return'<th scope="col"'+(c.num?' class="num"':'')+'>'+esc(c.name)+'</th>'}).join('')+'</tr></thead><tbody>'
   +rows.map(function(r){return'<tr>'+cols.map(function(c){var s=c.fmt?c.fmt(r[c.key],r):r[c.key];return'<td class="'+(c.num?'num':'')+(c.num&&r[c.key]<0?' neg':'')+' k-'+c.key+'">'+esc(s)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'
   +'<footer><p class="rk-dtotal"><span>Total</span><b>'+esc(fmt(total))+'</b></p><p class="rk-agree'+(agree?'':' no')+'">'+(agree?ICON.check+'Agrees with the report':ICON.warn+'Does not agree with the report: difference '+esc(fmt(total-figure)))+'</p></footer>';
  RK.tip();var x=ddlg.querySelector('.rk-x');x.onclick=function(){ddlg.close()};if(!ddlg.open)ddlg.showModal();x.focus();ddlg.querySelector('.rk-dscroll').scrollTop=0};
 
 /* ================= page shell: tabs, header, rail, finding, ties ================= */
 var canvas,tabs,cur=null,els={};
+var AIM=RK.AIM='<svg class="aim" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 2c4.500 0 6 8 11 8s6.500-8 11-8M1 10c4.500 0 6-8 11-8s6.500 8 11 8"/></svg>';
+var tabRow=function(){return doc.querySelector('.rk-tabs')};
+/* the visitor's own brand on top of every report (brand.js) */
+function brandLine(){var B=root.BRAND;if(!B)return;var e=h('div','rk-brand');canvas.insertBefore(e,canvas.firstChild);B.on(function(b){var name=b.name||'Your company',set=!!(b.name||b.color||b.logo);e.innerHTML=(b.logo?'<img alt="" src="'+esc(b.logo)+'">':'<i aria-hidden="true">'+esc(name.charAt(0).toUpperCase())+'</i>')+'<b>'+esc(name)+'</b><span>Management reports, December 2026</span><a href="index.html#brand">'+(set?'Change the brand':'Try it in your brand')+'</a>'})}
 RK.link=function(id,label){return'<a href="#'+id+'">'+esc(label)+'</a>'};
-var HASH={r1:'board',r2:'aging',r3:'movement',r4:'plan',r5:'cash',r6:'close','r-pl':'plan','r-cash':'cash','r-st':'close','r-bs':'close'};
+var HASH={dept:'departments',ap:'payables',wc:'capital',calendar:'close',r1:'board',r2:'aging',r3:'movement',r4:'plan',r5:'cash',r6:'close','r-pl':'plan','r-cash':'cash','r-st':'close','r-bs':'close'};
 var fromHash=function(){var x=location.hash.slice(1);x=HASH[x]||x;return pages[x]?x:null};
 
 function buildPage(p){if(p.dom)return p.dom;var panel=doc.getElementById('rp-'+p.id);panel.innerHTML='';
  var d={panel:panel};d.head=h('header','rk-head');d.head.innerHTML='<h2>'+esc(p.title)+'</h2><p class="rk-asat"></p>';d.asat=d.head.lastChild;
  panel.appendChild(d.head);
  if(!p.ready){panel.appendChild(h('p','rk-waiting','In preparation'));d.head.lastChild.textContent='As at '+F.date(D.AS_AT);return p.dom=d}
- d.find=h('p','rk-finding');d.find.setAttribute('aria-live','polite');d.lead=h('div','rk-lead');d.leadBox=h('div','rk-leadbox');d.lead.append(d.find,d.leadBox);d.chips=h('div','rk-chips');d.openf=h('button','rk-openf','Filters');d.openf.type='button';d.openf.setAttribute('aria-haspopup','dialog');
+ d.find=h('p','rk-finding');d.find.setAttribute('aria-live','polite');d.lead=h('div','rk-lead');d.leadBox=h('div','rk-leadbox');d.lead.append(d.find,d.leadBox);d.ins=h('section','rk-insight');d.ins.setAttribute('aria-label','AI insight');d.ins.hidden=true;d.chips=h('div','rk-chips');d.openf=h('button','rk-openf','Filters');d.openf.type='button';d.openf.setAttribute('aria-haspopup','dialog');
  var cols=h('div','rk-cols'),main=h('div','rk-main');d.body=h('div','rk-body');d.side=h('div','rk-side');d.rail=h('aside','rk-rail');d.rail.setAttribute('aria-label','Filters for '+p.title);
  d.ties=h('div','rk-ties');d.ties.setAttribute('role','group');d.ties.setAttribute('aria-label','Tie-out');
- main.append(d.lead,d.chips,d.body);d.side.appendChild(d.rail);cols.append(main,d.side);panel.append(d.openf,cols,d.ties);
+ main.append(d.lead,d.ins,d.chips,d.body);d.side.appendChild(d.rail);cols.append(main,d.side);panel.append(d.openf,cols,d.ties);
  d.slots={};p.dom=d;buildRail(p,d);
  d.openf.onclick=function(){openSheet(p)};return d}
 
@@ -547,6 +554,9 @@ function context(p){var d=p.dom,seen=[];
   asAt:function(t){d.asat.textContent='As at '+F.date(t)},
   lead:function(fn){fn(d.leadBox)},
   ties:function(list){var html=list.map(function(t){var f=fmtOf(t.fmt),ok=Math.abs(t.a-t.b)<.5;return'<div class="rk-tie'+(ok?'':' no')+'"><p><span>'+esc(t.left)+'</span>'+(t.expr?'':' <b>'+esc(f(t.a))+'</b>')+' = <span>'+esc(t.right)+'</span> <b>'+esc(f(t.b))+'</b></p><p class="rk-verdict">'+(ok?ICON.check+'Agrees':ICON.warn+'Does not agree: difference '+esc(f(t.a-t.b)))+'</p></div>'}).join('');if(d.ties._h!==html){d.ties._h=html;d.ties.innerHTML=html}},
+  insight:function(o){var e=d.ins;if(!o||!o.text){e.hidden=true;return}e.hidden=false;e._why=o.why;
+   var html='<div><p class="rk-ins-h">'+AIM+'AI insight<span>prepared for your review</span></p><p class="rk-ins-t">'+esc(o.text)+'</p></div><div><p class="rk-ins-h">Suggested decision</p><p class="rk-ins-t">'+esc(o.step)+'</p>'+(o.why?'<button type="button" class="rk-ins-w">'+esc(o.label||'Show the entries')+'</button>':'')+'</div>';
+   if(e._h!==html){e._h=html;e.innerHTML=html;var b=e.querySelector('button');if(b)b.onclick=function(){var w=e._why;if(typeof w==='string')RK.go(w);else if(w)RK.drill(w())}}},
   drill:RK.drill};
  return ctx}
 var rendering=null;
@@ -569,17 +579,18 @@ function show(id,o){o=o||{};var p=pages[id];cur=id;
  tabs.forEach(function(t){var on=t.getAttribute('data-id')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
  [].forEach.call(canvas.querySelectorAll('.rk-panel-page'),function(x){x.hidden=x.id!=='rp-'+id});
  try{buildPage(p);render()}catch(e){fail(p,e)}
- var row=tabs[0].parentNode,t=tabs[p.n-1];if(row.scrollWidth>row.clientWidth){var x=t.offsetLeft-(row.clientWidth-t.offsetWidth)/2;row.scrollTo({left:x,behavior:S.still||!o.user?'auto':'smooth'})}
+ var row=tabRow(),t=tabs[p.n-1];if(row.scrollWidth>row.clientWidth+1){var x=t.offsetLeft-(row.clientWidth-t.offsetWidth)/2;row.scrollTo({left:x,behavior:S.still||!o.user?'auto':'smooth'})}
  if(o.hash)history.replaceState(null,'','#'+id)}
-RK.go=function(id){show(id,{hash:true,user:true});var y=tabs[0].parentNode.getBoundingClientRect().top+scrollY-(innerWidth<=900?76:88);if(Math.abs(scrollY-y)>8)scrollTo({top:y,behavior:S.still?'auto':'smooth'});tabs[pages[id].n-1].focus({preventScroll:true})};
+RK.go=function(id){show(id,{hash:true,user:true});var y=tabRow().getBoundingClientRect().top+scrollY-(innerWidth<=900?76:88);if(Math.abs(scrollY-y)>8)scrollTo({top:y,behavior:S.still?'auto':'smooth'});tabs[pages[id].n-1].focus({preventScroll:true})};
 
 function boot(){canvas=doc.getElementById('rk-canvas');if(!canvas)return;tabs=[].slice.call(doc.querySelectorAll('.rk-tabs [role=tab]'));
  doc.documentElement.classList.add('rk-on');
  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t.getAttribute('data-id'),{hash:true,user:true})});
   t.addEventListener('keydown',function(e){var j=e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;if(j<0)return;e.preventDefault();show(tabs[j].getAttribute('data-id'),{hash:true,user:true});tabs[j].focus({preventScroll:true})})});
  addEventListener('hashchange',function(){var id=fromHash();if(id)RK.go(id)});
- var first=fromHash();show(first||'aging',{});
- if(first)setTimeout(function(){var y=tabs[0].parentNode.getBoundingClientRect().top+scrollY-(innerWidth<=900?76:88);scrollTo({top:y,behavior:'auto'})},60);
+ brandLine();
+ var first=fromHash();show(first||'board',{});
+ if(first)setTimeout(function(){var y=tabRow().getBoundingClientRect().top+scrollY-(innerWidth<=900?76:88);scrollTo({top:y,behavior:'auto'})},60);
  var redraw=function(){visuals.forEach(function(v){try{if(v.el.isConnected&&v.draw&&v.host.clientWidth&&v.mode==='chart')v.draw(false)}catch(e){console.error(e)}})};
  if(doc.fonts&&doc.fonts.ready)doc.fonts.ready.then(function(){tw={};redraw()});
  if(S.onStill)S.onStill(function(){if(S.still)redraw()})}

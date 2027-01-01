@@ -58,8 +58,24 @@ html[data-tone=dark] .bar{color:#eef3f5}html[data-tone=dark] .pill{background:#2
 .ch{position:relative}.ch .wrap{width:min(1240px,100% - 2*var(--gut) - 40px);margin-inline:auto}
 /* one tooltip for the whole site */
 .tip{position:fixed;z-index:90;left:0;top:0;max-width:280px;padding:10px 13px;background:var(--ink);color:#fff;font-size:14px;line-height:1.45;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}.tip b{display:block;font-weight:600}.tip.on{opacity:1}
+/* the service sheet that closes every chapter: what we do, what you get, your benefit, in the colour and numeral of the chapter's panel */
+.svc{overflow:hidden;background:var(--c);color:var(--ink)}
+.svc .n{position:absolute;left:calc(var(--gut) - 10px);bottom:-.06em;font-size:clamp(220px,27vw,430px)}.svc .corner{position:absolute;right:calc(var(--strip) + 30px);bottom:28px}
+.svc-in{position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr) minmax(0,1fr);gap:44px 52px;width:min(1240px,100% - 2*var(--gut) - 40px);margin-inline:auto;padding:96px 0 92px}
+.svc-name{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start}.svc-name h2{margin:14px 0 18px;max-width:11em}.svc-line{max-width:25em;font-size:18px;line-height:1.5;margin-bottom:28px}
+.svc-col{border-top:3px solid var(--ink);padding-top:16px}.svc h3{font-size:17px;font-weight:700;line-height:1.3}.svc-col h3{margin-bottom:10px}
+.svc-col li{position:relative;padding:11px 0 11px 30px;border-bottom:1px solid #13253f2e;line-height:1.42}.svc-col li:last-child{border:0}
+.svc-col ol{counter-reset:s}.svc-col ol li{counter-increment:s}.svc-col ol li::before{content:counter(s);position:absolute;left:0;top:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.svc-col ul li::before{content:"";position:absolute;left:1px;top:19px;width:9px;height:9px;background:var(--ink)}
+.svc-win{grid-column:2/4;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px 20px;padding:24px 28px 26px;background:#fff}.svc-win h3{padding-top:3px}.svc-win p{font:500 clamp(19px,1.55vw,23px)/1.36 var(--say);letter-spacing:-.01em;color:var(--ink)}.svc-win .small{grid-column:2;font:400 15px/1.5 var(--ui);letter-spacing:0;color:var(--muted)}
+html.js:not(.still) .svc li,html.js:not(.still) .svc-win{transition:opacity .5s,transform .7s var(--out)}html.js:not(.still) .svc:not(.in) li{opacity:0;transform:translateY(14px)}html.js:not(.still) .svc:not(.in) .svc-win{opacity:0;transform:translateY(20px)}
+.svc.in li:nth-child(1){transition-delay:.05s}.svc.in li:nth-child(2){transition-delay:.13s}.svc.in li:nth-child(3){transition-delay:.21s}.svc.in li:nth-child(4){transition-delay:.29s}.svc.in .svc-win{transition-delay:.36s}
+@media(max-width:1100px){.svc-in{grid-template-columns:1fr 1fr;gap:36px 40px;padding:80px 0 76px}.svc-name{grid-column:1/-1;grid-row:auto}.svc-name h2{max-width:16em}.svc-win{grid-column:1/-1}.svc .n{left:auto;right:calc(var(--strip) + 20px);bottom:auto;top:.1em;font-size:260px}}
+@media(max-width:900px){.svc-in{width:calc(100% - 2*var(--gut))}.svc .corner{right:22px;bottom:18px}}
+@media(max-width:640px){.svc-in{grid-template-columns:1fr;gap:30px;padding:92px 0 70px}.svc .n{right:-8px;top:-.04em;font-size:150px}.svc-win{grid-template-columns:1fr;padding:20px 20px 22px}.svc-win .small{grid-column:1}}
 .foot{background:var(--night);color:#c4ced8;font-size:15px}.foot .in{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;padding:40px calc(var(--gut) + 48px) 44px var(--gut)}.foot nav{display:flex;flex-wrap:wrap;gap:10px 24px}.foot a{display:inline-block;padding:4px 0;color:#eef3f5;text-underline-offset:4px}.foot a:focus-visible{outline-color:#fff}
-@media(max-width:1080px){.pill a{padding:9px 12px}.pill svg{display:none}}
+@media(max-width:1260px){.pill a{padding:9px 12px}.pill svg{display:none}}
+@media(max-width:1000px){.bar{gap:12px}.pill a{padding:9px 9px;font-size:14px}.talk{padding:12px 16px}}
 @media(max-width:900px){
 :root{--bar:64px;--strip:0px}
 .bar{grid-template-columns:1fr auto auto;gap:10px}.talk{padding:11px 16px}
@@ -73,3 +89,6 @@ html[data-tone=dark] .bar{color:#eef3f5}html[data-tone=dark] .pill{background:#2
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 html:not(.js) .bar{position:absolute;background:var(--paper);color:var(--ink)}html:not(.js) .strip{display:none}
 @media print{.bar,.strip,.skip{display:none}}
+
+/* the one sign for work that AI prepares: two fine waves crossing */
+.aim{display:inline-block;flex:none;width:24px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:-1px}

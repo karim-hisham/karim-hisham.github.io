@@ -1,6 +1,6 @@
-/* Reports 1, 4, 5 and 6: Board page, Plan against actual, Cash 13 weeks, Close and checks.
+/* Reports: Board page, Plan against actual, and Cash, 13 weeks. The closing calendar is in report-dept.js.
    The models are plain functions so every tie-out can be recomputed in node; the drawing follows them.
-   Most visuals come from report-kit.js. The cash chart, revenue chart, plan bridge, close calendar and the
+   Most visuals come from report-kit.js. The cash chart, revenue chart, plan bridge and the
    small board tables are drawn here, in the same frame and with the same classes. */
 (function(root){
 'use strict';
@@ -155,40 +155,39 @@ PL.planFinding=function(m){var A=m.P.actual,C=m.P[m.cmp],d=A.result-C.result,nam
  var eff=m.steps.slice(1,-1).slice().sort(function(p,q){return d<0?p.value-q.value:q.value-p.value})[0];
  return'Operating result for '+span+' is '+k(Math.abs(d))+(d<0?' below ':' above ')+than+'; the largest part is '+eff.name+(eff.kind==='Revenue'?' revenue':'')+' at '+signed(eff.value)};
 
-/* ====================================================================== close and checks */
-var TRACKS=['Cash and bank','Receivables','Payables','Assets and leases','Payroll and taxes','Review and report'];
-var STEPS=[ /* track, working day, short name, full name */
- [0,1,'Statements','Import the bank statements'],[0,1,'Matching','Match receipts and payments'],[0,2,'Reconcile','Reconcile every bank account'],[0,3,'Sign off','Sign off the cash balance'],
- [1,1,'Cut-off','Cut off sales invoices'],[1,2,'Receipts','Apply receipts to invoices'],[1,3,'Aging review','Review the aging and the disputes'],[1,4,'Control a/c','Agree the ledger to the control account'],
- [2,1,'Invoices','Post supplier invoices'],[2,2,'Cut-off','Check for invoices after cut-off'],[2,3,'Statements','Match supplier statements'],[2,4,'Accruals','Post and review accruals'],
- [3,2,'Additions','Post additions and disposals'],[3,3,'Depreciation','Run depreciation'],[3,4,'Leases','Update the lease schedule'],
- [4,1,'Payroll','Post the payroll'],[4,2,'Control a/c','Reconcile the payroll control account'],[4,4,'Taxes','Reconcile the tax accounts'],[4,5,'Tax review','Review the tax return'],
- [5,4,'Balances','Review the balance sheet'],[5,5,'P&L review','Review the profit and loss'],[5,5,'Cash plan','Update the 13-week cash forecast'],[5,6,'Board page','Prepare the board page'],[5,6,'Lock period','Sign off and lock the period']];
-PL.TRACKS=TRACKS;
-PL.close=function(day){var steps=STEPS.map(function(s,i){return{i:i,track:s[0],day:s[1],short:s[2],full:s[3],state:s[1]<day?'done':s[1]===day?'review':'wait'}});
- var n={done:0,review:0,wait:0};steps.forEach(function(s){n[s.state]++});
- var cash=D.cash(),ag=D.aging(AS_AT);
- /* balances in units: cash and receivables come from the data, the other six are invented for this sample */
- var bal=[
-  {id:'cash',name:'Cash and bank',ledger:D.CASH0,support:cash.open,from:'Bank statements'},
-  {id:'ar',name:'Receivables',ledger:RK.ledger(AS_AT),support:ag.total,from:'Open invoice list'},
-  {id:'pre',name:'Prepayments',ledger:214600,support:214600,from:'Prepayment schedule'},
-  {id:'fa',name:'Fixed assets',ledger:1186400,support:1186400,from:'Asset register'},
-  {id:'ap',name:'Payables',ledger:1312700,support:1307300,from:'Supplier listing',reason:'One invoice received after cut-off'},
-  {id:'acc',name:'Accruals',ledger:486900,support:486900,from:'Accrual schedule'},
-  {id:'tax',name:'Taxes',ledger:215200,support:215200,from:'Tax returns'},
-  {id:'lease',name:'Leases',ledger:655300,support:655300,from:'Lease schedule'}];
- bal.forEach(function(b){b.diff=b.ledger-b.support;b.ok=Math.abs(b.diff)<50});
- var open=bal.filter(function(b){return!b.ok}).length;
- var m={day:day,steps:steps,n:n,bal:bal,open:open,days:D.CLOSEDAYS};
- var ap=bal[4];
- m.ties=ties([{left:'Cash in the ledger',a:D.CASH0,right:'opening cash of the forecast',b:cash.open},
-  {left:'Receivables in the ledger',a:bal[1].ledger,right:'aging total',b:ag.total},
-  {left:'Payables '+k(ap.ledger)+' − listing '+k(ap.support),a:ap.ledger-ap.support,right:'difference on the open point',b:ap.diff,expr:true},
-  {left:'Done '+n.done+' + in review '+n.review+' + waiting '+n.wait,a:(n.done+n.review+n.wait)*1000,right:'steps in the calendar',b:steps.length*1000,expr:true,fmt:function(x){return String(x/1000)}}]);
- return m};
-PL.closeFinding=function(m){var d=D.CLOSEDAYS[0]-D.CLOSEDAYS[11];
- return'December closed in '+D.CLOSEDAYS[11]+' working days, '+d+' fewer than January; '+(m.open?word(m.open)+' of the '+word(m.bal.length)+' balances still '+(m.open===1?'has':'have')+' a point open':'all '+word(m.bal.length)+' balances are supported')};
+/* ====================================================================== the insight and the suggested decision */
+var segName=function(i){return i===2?'the public sector':SEG[i]};
+PL.boardInsight=function(m){var a=m.act,b=m.bud,rd=a.revenue-b.revenue,cd=sum(a.cost)-sum(b.cost),first;
+ var gaps=m.segRows.slice().sort(function(p,q){return rd<0?p.d-q.d:q.d-p.d}),top=gaps[0],s=m.pick.seg;
+ if(s!==undefined){var x=m.segRows[s],who=x.name+' revenue';
+  if(Math.abs(x.d)<50)first=who+' is in line with its budget, while total revenue is '+k(Math.abs(rd))+(rd<0?' below':' above')+' the budget.';
+  else if(x.d*rd>0&&Math.abs(x.d)<=Math.abs(rd))first=who+' is '+k(Math.abs(x.d))+(x.d<0?' below':' above')+' its budget, '+Math.round(x.d/rd*100)+'% of the total gap of '+k(Math.abs(rd))+'.';
+  else first=who+' is '+k(Math.abs(x.d))+(x.d<0?' below':' above')+' its budget, while total revenue is '+k(Math.abs(rd))+(rd<0?' below':' above')+'.'}
+ else if(Math.abs(rd)<50)first='Revenue is in line with the budget.';
+ else first='Revenue is '+k(Math.abs(rd))+(rd<0?' below':' above')+' the budget, and '+segName(top.seg)+' explains '+k(Math.abs(top.d))+' of it.';
+ return{text:first+' '+(Math.abs(cd)<50?'Costs are in line with it.':'Costs are '+k(Math.abs(cd))+(cd<0?' lower.':' higher.')),step:'Take the three decisions below in this meeting, starting with the oldest receivables.'}};
+PL.planInsight=function(m){var d=m.P.actual.result-m.P[m.cmp].result,risk='The risks and opportunities add up to '+signed(m.net)+' when each is weighted by its likelihood.',name=m.cmp==='last'?'last year':'the '+CMP[m.cmp].toLowerCase();
+ if(Math.abs(d)<50)return{text:'The actual result equals '+name+' for this period. '+risk,step:'No decision is needed for this period.',eff:null};
+ var eff=m.steps.slice(1,-1).slice().sort(function(p,q){return d<0?p.value-q.value:q.value-p.value})[0],rev=eff.kind==='Revenue',what=eff.name+(rev?' revenue':''),gap=d<0?'gap':'gain',v=Math.abs(eff.value),first,step;
+ if(v>Math.abs(d)+50)first=cap(what)+' ('+k(v)+') is larger than the whole '+gap+' of '+k(Math.abs(d))+'; other lines offset part of it.';
+ else if(v>Math.abs(d)/2)first='Most of the '+gap+' of '+k(Math.abs(d))+' comes from '+what+' ('+k(v)+').';
+ else first='The largest part of the '+gap+' of '+k(Math.abs(d))+' comes from '+what+' ('+k(v)+').';
+ if(d>0)step='Ask whether the gain from '+(rev?what:what.toLowerCase())+' will repeat, and put it into the forecast only if it will.';
+ else step=rev?'Ask the '+eff.name.toLowerCase()+' team for a recovery plan, and move renewals into the forecast once they are signed.':'Ask the budget owner of '+eff.name.toLowerCase()+' for a note and a plan.';
+ return{text:first+' '+risk,step:step,eff:eff}};
+/* the five customers with the most due before week 4 starts */
+PL.callList=function(){var by={},last=AS_AT+21;RK.openList(AS_AT).forEach(function(o){if(o.due>last)return;var x=by[o.c]||(by[o.c]={c:o.c,customer:'Customer '+o.c,n:0,due:o.due,amt:0});x.n++;x.due=Math.min(x.due,o.due);x.amt+=o.bal});
+ return Object.keys(by).map(function(c){return by[c]}).sort(function(a,b){return b.amt-a.amt||a.c-b.c}).slice(0,5)};
+PL.cashInsight=function(m){var late=m.late,hold=m.hold,min=k(m.floor),under=m.under.length;
+ if(!late&&!hold){var x=PL.cash(14,0),first=under?'Cash falls below the minimum of '+min+' in week '+(m.under[0]+1)+'.':'Cash stays above the minimum in all 13 weeks.';
+  return{text:first+' If customers pay 14 days late, the lowest week '+(x.low<m.low?'falls to ':'is ')+k(x.low)+(x.under.length?', which is below the minimum of '+min+'.':', which is still above the minimum of '+min+'.'),step:'Call the customers with the five largest amounts due before week 4.',why:'call',label:'Show the five customers'}}
+ var cond=[];if(late)cond.push('customers pay '+late+(late===1?' day':' days')+' later');if(hold)cond.push('supplier payments are held '+hold+' days');
+ var text='If '+cond.join(' and ')+', the lowest week is '+k(m.low)+' in week '+m.lowWeek+(under?', which is below the minimum of '+min+'.':', which is above the minimum of '+min+'.'),step;
+ if(!under)step='No action is needed; the lowest week is '+k(m.low)+'.';
+ else{var fix=[7,14].filter(function(d){return d>hold&&PL.cash(late,d).low>=m.floor})[0];
+  if(fix)step='Hold supplier payments for '+(fix===7?'one week':'two weeks')+': the lowest week returns to '+k(PL.cash(late,fix).low)+'.';
+  else step='Arrange a credit line of at least '+k(m.floor-m.low)+' before week '+(m.under[0]+1)+'.'}
+ return{text:text,step:step,why:'week',label:'Show the lowest week'}};
 
 if(typeof module!=='undefined')module.exports=PL;
 if(typeof document==='undefined')return;
@@ -333,6 +332,7 @@ var invDrill=function(title,rows){return{title:title,rows:rows,cols:[{key:'no',n
 RK.page({id:'board',name:'Board page',rail:[],render:function(ctx){
  var pick={};if(ctx.picked('seg')!==undefined)pick.seg=ctx.picked('seg');if(ctx.picked('mkt')!==undefined)pick.mkt=ctx.picked('mkt');
  var m=PL.board(pick);ctx.find(PL.boardFinding(m));
+ var ins=PL.boardInsight(m);ctx.insight({text:ins.text,step:ins.step,why:'plan',label:'Open plan against actual'});
 
  var ms=ctx.slot('measures','pl-measures');goLinks(ms);
  if(!ms._built){ms._built=1;ms.innerHTML=m.measures.map(function(x){return'<div class="pl-m"><h3>'+link(x.to,x.name,'pl-mname')+'</h3><div class="pl-fig"></div><p class="pl-mcmp"></p><p class="pl-mbase"></p><div class="pl-spark"></div><p class="pl-mspan"></p></div>'}).join('')}
@@ -406,6 +406,8 @@ RK.page({id:'cash',name:'Cash, 13 weeks',clear:'Reset',
   var weekDrill=function(i){var rr=[{name:'Cash at the start of week '+(i+1),amt:m.opening[i]}].concat(m.ins.map(function(s){return{name:'Money in, '+s.name.toLowerCase(),amt:s.v[i]}}),m.outs.map(function(s){return{name:s.name,amt:s.v[i]}})).filter(function(x){return x.amt});return lineDrill('Cash at the end of week '+(i+1)+', '+wk(i),rr,m.close[i])};
   var openDrill=function(i){return invDrill('Expected in week '+(i+1)+', to '+wk(i),m.byWeek[i])};
   var lw=m.lowWeek-1,room=m.low-m.floor;
+  var ins=PL.cashInsight(m);
+  ctx.insight({text:ins.text,step:ins.step,label:ins.label,why:ins.why==='week'?function(){return weekDrill(lw)}:function(){return{title:'Due before week 4, the five largest customers',rows:PL.callList(),cols:[{key:'customer',name:'Customer'},{key:'n',name:'Invoices',num:true},{key:'due',name:'Oldest due',fmt:dayFmt},AMT],unit:'customer',units:'customers'}}});
   var caps=ctx.slot('caps','pl-caps');
   RK.capsules(caps,[
    {label:'Opening cash',value:k(m.c.open),sub:'at 31 Dec 2026'},
@@ -473,6 +475,9 @@ RK.page({id:'plan',name:'Plan against actual',clear:'Reset',
   var m=PL.plan(ctx.get('period'),ctx.get('month'),ctx.get('cmp')),cn=CMP[m.cmp],span=PL.span(m);
   var rail=RK.pages.plan.dom.rail;rail.classList.add('pl-rail-plan');var sel=rail.querySelector('select');if(sel){sel.disabled=m.period==='year'}
   ctx.find(PL.planFinding(m));
+  var ins=PL.planInsight(m),eff=ins.eff;
+  ctx.insight({text:ins.text,step:ins.step,why:!eff?null:function(){if(eff.seg!==undefined)return revDrill('Actual revenue, '+SEG[eff.seg]+', '+PL.span(m),m.revRows.filter(function(r){return r.seg===eff.seg}));
+    var r=[{name:eff.name+', '+cn.toLowerCase(),amt:m.P[m.cmp].cost[D.COST.indexOf(eff.name)]},{name:'Less the actual',amt:-m.P.actual.cost[D.COST.indexOf(eff.name)]}];return lineDrill(eff.name+' against '+cn.toLowerCase()+', '+PL.span(m),r,sum(r,'amt'))}});
 
   var mSlot=ctx.slot('matrix','rk-cell pl-planmx pl-first');
   var ratio=function(val,c){return c.key==='var'?(val<0?'('+Math.abs(val*100).toFixed(1)+' pts)':(val*100).toFixed(1)+' pts'):RK.pct(val)};
@@ -508,53 +513,4 @@ RK.page({id:'plan',name:'Plan against actual',clear:'Reset',
     :[{key:'lik',name:'Likelihood',fmt:function(x){return Math.round(x*100)+'%'},w:96},{key:'full',name:'Effect if it happens',fmt:signedB,w:130},{key:'w',name:'Weighted effect',bar:'diverge',w:320}],
    rows:m.risk.map(rnode),total:{id:'rnet',name:'Net of all six',v:{lik:null,full:sum(m.risk,'full'),w:m.net}}});
   ctx.ties(m.ties)}});
-
-/* ====================================================================== page: close and checks */
-var SICON={done:'<svg class="rk-ic" aria-hidden="true" viewBox="0 0 16 16"><path d="M2.500 8.500l3.500 3.500 7.500-8" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>',
- review:'<svg class="rk-ic" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>',
- wait:'<svg class="rk-ic" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M8 4.500V8l2.500 1.500" fill="none" stroke="currentColor" stroke-width="1.600"/></svg>'};
-var SNAME={done:'Done',review:'In review',wait:'Waiting'};
-function calendar(host,env,m){var st=host._st;
- if(!st){st=host._st={};host.innerHTML='<div class="pl-cal"></div>';st.el=host.firstChild;
-  var get=function(t){return t.closest&&t.closest('.pl-step')};
-  var tip=function(b,x,y){var s=st.m.steps[+b.getAttribute('data-s')];RK.tip('<b>'+esc(s.full)+'</b>'+esc(TRACKS[s.track])+', working day '+s.day+'<br>'+SNAME[s.state],x,y)};
-  st.el.addEventListener('pointermove',function(e){var b=get(e.target);if(b&&e.pointerType!=='touch')tip(b,e.clientX,e.clientY);else RK.tip()});
-  st.el.addEventListener('pointerleave',function(){RK.tip()});
-  st.el.addEventListener('focusin',function(e){var b=get(e.target);if(b&&b.matches(':focus-visible')){var r=b.getBoundingClientRect();tip(b,r.left+r.width/2,r.top)}});
-  st.el.addEventListener('focusout',function(){RK.tip()});
-  st.el.addEventListener('click',function(e){var b=get(e.target);if(b){var r=b.getBoundingClientRect();tip(b,r.left+r.width/2,r.top)}});
-  st.el.addEventListener('keydown',function(e){var b=get(e.target);if(!b)return;var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();
-   var all=[].slice.call(st.el.querySelectorAll('.pl-step')),me=st.m.steps[+b.getAttribute('data-s')],to=null;
-   var cand=all.map(function(x){return{x:x,s:st.m.steps[+x.getAttribute('data-s')]}});
-   if(d[0]){var line=cand.filter(function(c){return c.s.track===me.track}),i=line.map(function(c){return c.x}).indexOf(b);to=line[i+d[0]]}
-   else{for(var t=me.track+d[1];t>=0&&t<6&&!to;t+=d[1]){to=cand.filter(function(c){return c.s.track===t}).sort(function(p,q){return Math.abs(p.s.day-me.day)-Math.abs(q.s.day-me.day)})[0]}}
-   if(to){all.forEach(function(x){x.tabIndex=-1});to.x.tabIndex=0;to.x.focus()}})}
- st.m=m;
- var head='<div class="pl-calhead" aria-hidden="true"><span>Track</span>'+range(6).map(function(d){return'<span'+(d+1===m.day?' class="now"':'')+'>Day '+(d+1)+'</span>'}).join('')+'</div>';
- var body=TRACKS.map(function(t,ti){var mine=m.steps.filter(function(s){return s.track===ti}),done=mine.filter(function(s){return s.state==='done'}).length;
-  return'<div class="pl-track" role="group" aria-label="'+esc(t)+'"><h4>'+esc(t)+'<span>'+done+' of '+mine.length+' done</span></h4>'+range(6).map(function(d){var l=mine.filter(function(s){return s.day===d+1});return'<div class="pl-day'+(d+1===m.day?' now':'')+(l.length?'':' none')+'">'+(l.length?'<span class="pl-dlabel">Day '+(d+1)+'</span>':'')+l.map(function(s){return'<button type="button" class="pl-step '+s.state+'" data-s="'+s.i+'" data-k="st'+s.i+'" tabindex="'+(s.i===0?0:-1)+'" aria-label="'+esc(s.full+', working day '+s.day+', '+SNAME[s.state])+'"><b>'+esc(s.short)+'</b><span>'+SICON[s.state]+SNAME[s.state]+'</span></button>'}).join('')+'</div>'}).join('')+'</div>'}).join('');
- html(st.el,head+body)}
-
-RK.page({id:'close',name:'Close and checks',rail:[],render:function(ctx){
- var day=ctx.local.day||4,m=PL.close(day);
- ctx.find(PL.closeFinding(m));
- var row=ctx.slot('row','rk-row pl-closerow'),l=ctx.slot('calcell','rk-cell',row),r=ctx.slot('linecell','rk-cell pl-side',row);
- var cal=ctx.slot('cal','',l);
- frame(cal,{title:'Close calendar, December 2026',sub:'Position during working day '+day+': '+m.n.done+' steps done, '+m.n.review+' in review, '+m.n.wait+' waiting. Choose a day to replay the close.',
-  control:function(box){if(!box._lab){box._lab=h('span','pl-ctl-label','Working day');box.appendChild(box._lab)}RK.toggle(box,{label:'Working day',options:range(6).map(function(i){return[i+1,String(i+1)]}),value:day,onChange:function(v){ctx.local.day=v;ctx.redraw()}})},
-  table:function(){return{head:['Step','Track','Working day','State'],rows:m.steps.map(function(s){return[s.full,TRACKS[s.track],String(s.day),SNAME[s.state]]})}},
-  draw:function(host,env){calendar(host,env,m)}});
-
- var ln=ctx.slot('days','',r),q=ctx.slot('quarters','pl-block',r),qa=[0,1,2,3].map(function(i){return sum(D.CLOSEDAYS.slice(i*3,i*3+3))/3});
- html(q,'<table class="rk-plain pl-mini"><caption class="vh">Average days to close by quarter</caption><thead><tr><th scope="col">Quarter of 2026</th><th scope="col" class="num">Q1</th><th scope="col" class="num">Q2</th><th scope="col" class="num">Q3</th><th scope="col" class="num">Q4</th></tr></thead><tbody><tr><th scope="row">Average days</th>'+qa.map(function(x){return'<td class="num">'+x.toFixed(1)+'</td>'}).join('')+'</tr></tbody></table>');
-
- var side=Math.abs(l.getBoundingClientRect().left-r.getBoundingClientRect().left)>40,head=ln.querySelector('.rk-vhead'),lh=side?Math.round(clamp(cal.offsetHeight-q.offsetHeight-18-(head?head.offsetHeight+10:76),260,720)):300;
- follow(cal);
- RK.line(ln,{title:'Days to close',sub:'Working days by month, 2026.',h:lh,hSmall:side?lh:260,catHead:'Month',cats:MON,labels:'ends',fmt:function(x){return String(Math.round(x))},tickFmt:function(x){return String(Math.round(x))},series:[{name:'Working days to close',color:C.ink,values:D.CLOSEDAYS}]});
- var bs=ctx.slot('review','rk-cell pl-review');
- var okN=m.bal.length-m.open;
- var rows=m.bal.map(function(b){var drill=b.id==='ar';return'<tr'+(b.ok?'':' class="open"')+'><th scope="row">'+esc(b.name)+'</th><td class="num" data-l="Ledger">'+(drill?'<button type="button" class="rk-fig" data-k="ar" data-ar="1" aria-haspopup="dialog" aria-label="'+k(b.ledger)+', receivables in the ledger. Behind this figure">'+k(b.ledger)+'</button>':k(b.ledger))+'</td><td class="num" data-l="Support">'+k(b.support)+'</td><td class="pl-from" data-l="Supported by">'+esc(b.from)+'</td><td class="num'+(b.ok?'':' neg')+'" data-l="Difference">'+k(b.diff)+'</td><td class="pl-verdict '+(b.ok?'ok':'no')+'"><span>'+(b.ok?ICON.check+'Supported':ICON.warn+'Point open')+'</span>'+(b.ok?'':'<em>'+esc(b.reason)+'</em>')+'</td></tr>'}).join('');
- if(html(bs,'<div class="rk-titles"><h3>Balance review at 31 Dec 2026</h3><p>In thousands. Each balance in the ledger is set against its support. '+okN+' supported, '+m.open+(m.open===1?' point':' points')+' open.</p></div><div class="pl-scroll"><table class="rk-plain pl-rev"><thead><tr><th scope="col">Balance</th><th scope="col" class="num">Ledger</th><th scope="col" class="num">Support</th><th scope="col" class="pl-from">Supported by</th><th scope="col" class="num">Difference</th><th scope="col">Verdict</th></tr></thead><tbody>'+rows+'</tbody></table></div>')){
-  var b=bs.querySelector('[data-ar]');if(b)b.onclick=function(){RK.drill({title:'Receivables in the ledger at 31 Dec 2026',figure:m.bal[1].ledger,rows:RK.invRows(RK.openList(AS_AT))})}}
- ctx.ties(m.ties)}});
 })(typeof window!=='undefined'?window:globalThis);

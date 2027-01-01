@@ -47,6 +47,19 @@ AR.agingFinding=function(m){
  if(n2<=5)return lead+word(n2)+' customers hold all of it';
  var five=sum(h.slice(0,5),'v');return lead+(five/o>.5?'five customers hold most of it':'it is spread across '+word(n2)+' customers')};
 
+/* the AI insight: who holds the oldest money, and what to do about the largest of them */
+AR.agingInsight=function(m){if(!m.list.length)return null;
+ var over=m.list.filter(function(x){return x.b>=4});
+ if(over.length){var top=topCust(over),A=top[0].c,B=top[1]?top[1].c:null,list=over.filter(function(x){return x.c===A||x.c===B}),X=total(list),O=total(over),st=D.cust(A).status;
+  var text=(B===null?'Customer '+A+' holds all of the ':'Customers '+A+' and '+B+' hold '+(X===O?'all of the ':k(X)+' of the '))+k(O)+' that is more than 90 days late. '
+   +(st===2?'Customer '+A+' is in dispute, so a reminder will not settle it.':st===1?'Customer '+A+' is already on hold.':'The oldest invoice of customer '+A+' is '+Math.max.apply(0,list.filter(function(x){return x.c===A}).map(function(x){return x.late}))+' days late.');
+  var step=st===2?'Settle the dispute with customer '+A+' first'+(B===null?'.':', then agree a payment date with customer '+B+'.'):st===1?'Keep new orders of customer '+A+' on hold until a payment date is agreed.':'Call customer '+A+' this week and agree a payment date.';
+  return{text:text,step:step,list:list,title:B===null?'Over 90 days, customer '+A:'Over 90 days, customers '+A+' and '+B}}
+ var due=m.list.filter(function(x){return x.b>0});
+ if(!due.length)return{text:'Nothing in this selection is past its due date.',step:'No reminder is needed for this selection.',list:[]};
+ var n=nCust(due);
+ return{text:'No invoice in this selection is more than 90 days late. '+k(total(due))+' is past its due date, from '+(n===1?'one customer.':word(n)+' customers.'),step:'Send reminders for the invoices that are past due.',list:due,title:'Past due'}};
+
 /* ================= weekly movement ================= */
 var MOVES=['open','inv','col','cr','close'];
 AR.movement=function(a,z,f,seg){var fm=ext(f,{});var items=[];
@@ -69,6 +82,16 @@ AR.movementFinding=function(m,seg){var t=m.totals;if(!m.items.length)return'Noth
  if(d<0)return who+' fell by '+k(-d)+' '+when+': '+(!t.inv?'customers paid and nothing new was invoiced':paid>t.inv?'customers paid more than was invoiced':'payments and credit notes were larger than new invoices');
  return who+' rose by '+k(d)+' '+when+': '+(!less?'new invoices were raised and nothing was paid':t.inv>paid?'more was invoiced than customers paid':'new invoices were larger than payments and credit notes')};
 
+/* the AI insight: money in against money billed, and the invoices that became late between the two dates
+   (due on or after the first date, before the second, and still open: the aging report's own rule for late) */
+AR.movementInsight=function(m){if(!m.items.length)return null;
+ var t=m.totals,paid=-t.col,when=m.z-m.a===7?'in the week':'between '+RK.longDay(m.a)+' and '+RK.longDay(m.z);
+ var late=m.items.filter(function(x){return x.close>0&&x.v.due>=m.a&&x.v.due<m.z}),n=late.length,sumLate=sum(late,'close');
+ var text='Customers paid '+(paid?k(paid):'nothing')+' '+when+' and '+(t.inv?k(t.inv)+' was invoiced':'nothing was invoiced')+'. '
+  +(!n?'No invoice passed its due date in this period.':n===1?'One invoice of '+k(sumLate)+' passed its due date.':(n>10?'In all, '+n:cap(word(n)))+' invoices with a total of '+k(sumLate)+' passed their due date.');
+ var step=!n?'No first reminder is needed for this period.':n===1?'Send the first reminder for this invoice this week.':'Send the first reminder for these '+word(n)+' invoices this week.';
+ return{text:text,step:step,total:sumLate,list:late.map(function(x){return{no:x.v.no,c:x.c,due:x.v.due,late:m.z-x.v.due,bal:x.close}}),title:'Passed the due date, '+F.day(m.a)+' to '+F.day(m.z)}};
+
 if(typeof module!=='undefined')module.exports=AR;
 if(typeof document==='undefined')return;
 
@@ -87,6 +110,8 @@ RK.page({id:'aging',name:'Receivables aging',
   var view=ctx.local.view||'all',picks={};if(ctx.picked('c')!==undefined)picks.c=ctx.picked('c');if(ctx.picked('b')!==undefined)picks.b=ctx.picked('b');
   var f=ctx.filter(),m=AR.aging(f,picks,view),series=segSeries(f);
   ctx.find(AR.agingFinding(m));
+  var ins=AR.agingInsight(m);
+  ctx.insight(ins&&{text:ins.text,step:ins.step,label:'Show the invoices',why:ins.list.length?function(){return drillOpen(ins.title,ins.list)}:null});
 
   /* view buttons and the four headline figures */
   var top=ctx.slot('top','rk-top');
@@ -147,6 +172,8 @@ RK.page({id:'movement',name:'Weekly movement',
  render:function(ctx){
   var a=ctx.get('from'),z=ctx.get('to'),f=ctx.filter(),seg=ctx.picked('seg'),m=AR.movement(a,z,f,seg),t=m.totals,who=seg===undefined?'':', '+SEG[seg];
   ctx.asAt(z);ctx.find(AR.movementFinding(m,seg));
+  var ins=AR.movementInsight(m);
+  ctx.insight(ins&&{text:ins.text,step:ins.step,label:'Show the invoices',why:ins.list.length?function(){return drillOpen(ins.title,ins.list)}:null});
 
   /* drills shared by the waterfall and the table */
   var base=[{key:'no',name:'Number'},{key:'customer',name:'Customer'}],money={key:'amt',name:'Amount',num:true,fmt:function(x){return k(x)}},dd=function(x){return F.date(x)};

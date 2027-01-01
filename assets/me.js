@@ -1,4 +1,4 @@
-/* Introduction: rolling role, the eyes, the card filters, the timeline links, the six cells and the nerve map */
+/* Introduction: rolling role, the eyes, the card filters, the timeline, the six cells and the map of services by industry */
 (function(){
 'use strict';
 var S=window.SITE;if(!S)return;
@@ -11,7 +11,7 @@ function point(x,y,touch){aim.x=x;aim.y=y;aim.seen=true;aim.touch=touch;aim.at=p
 addEventListener('pointermove',function(e){if(e.pointerType!=='touch')point(e.clientX,e.clientY,false)},{passive:true});
 ['touchstart','touchmove'].forEach(function(n){addEventListener(n,function(e){var t=e.touches[0];if(t)point(t.clientX,t.clientY,true)},{passive:true})});
 function lookAtCard(el){var r=el.getBoundingClientRect();aim.card={x:r.left+r.width/2,y:r.top+scrollY+r.height/2}}
-$$('.x-me-card,.x-me-now').forEach(function(c){
+$$('.x-me-card').forEach(function(c){
  c.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch')lookAtCard(c)});
  c.addEventListener('pointerleave',function(){aim.card=null});
  c.addEventListener('focusin',function(){lookAtCard(c)});
@@ -72,7 +72,7 @@ var list=$('.x-me-list'),filterBtns=$$('.x-me-filters button');
 var current='All';
 function filter(tag,instant){
  if(!list||tag===current)return;current=tag;
- var cards=$$('.x-me-card',list),early=$('.x-me-early',list),move=!instant&&!S.still&&!!list.animate;
+ var cards=$$('.x-me-card',list),move=!instant&&!S.still&&!!list.animate;
  var base=list.getBoundingClientRect(),h0=list.offsetHeight;
  var first=cards.map(function(c){if(!c.offsetParent)return null;var r=c.getBoundingClientRect();return{l:r.left-base.left,t:r.top-base.top,w:r.width,h:r.height}});
  /* clear whatever is still moving */
@@ -80,7 +80,6 @@ function filter(tag,instant){
  cards.forEach(function(c){c.classList.remove('x-me-ghost');c.style.cssText=''});
  var match=function(c){return tag==='All'||(' '+c.dataset.tags+' ').indexOf(' '+tag+' ')>-1};
  var shown=0;cards.forEach(function(c){var m=match(c);c.hidden=!m;if(m)shown++});
- if(early)early.hidden=!$$('.x-me-card',early).some(match);
  filterBtns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===tag)});
  var count=$('.x-me-count');if(count)count.textContent=shown+' of '+cards.length+' roles shown';
  if(!move){S.mark();return}
@@ -103,21 +102,71 @@ function filter(tag,instant){
 }
 filterBtns.forEach(function(b){b.addEventListener('click',function(){filter(b.dataset.f)})});
 
-/* ---------- timeline: each item goes to its card ---------- */
-var foundTimer;
-$$('.x-me-tl').forEach(function(a){
- a.addEventListener('click',function(e){
-  var id=a.getAttribute('href').slice(1),el=d.getElementById(id);if(!el)return;
-  e.preventDefault();e.stopPropagation();S.tip();
-  if(el.hidden||(el.closest('[hidden]')))filter('All',true);
-  var r=el.getBoundingClientRect(),room=innerHeight-r.height,y=r.top+scrollY-Math.max(96,room/2);
-  history.replaceState(null,'','#'+id);
-  scrollTo({top:y,behavior:S.still?'auto':'smooth'});
-  el.focus({preventScroll:true});
-  clearTimeout(foundTimer);$$('.found').forEach(function(x){x.classList.remove('found')});el.classList.add('found');
-  foundTimer=setTimeout(function(){el.classList.remove('found')},2600)})});
+/* ---------- timeline: the cord fills to the middle of the screen, a card lights its bar, filters dim ----------
+   Every position is already written in the page. This only adds movement. */
+var tl=$('.x-me-tl');
+if(tl){
+ var draw=$('.x-me-draw',tl),lit=$('.x-me-lit',tl),ink=$('svg',lit),shot=$('.x-me-shot',tl),cordEl=$('.x-me-cord',tl),
+  entries=$$('.x-me-e',tl),place=[],tall=0,hot=null,mid=null,seen=false,asked=false,shown=null,foundTimer;
+ var wide=matchMedia('(min-width:1000px)'),mA=matchMedia('(min-width:1380px)'),mB=matchMedia('(min-width:1140px)');
+ var marks={};$$('.x-me-bar,.x-me-cn',tl).forEach(function(el){(marks[el.getAttribute('data-e')]=marks[el.getAttribute('data-e')]||[]).push(el)});
+ var dimmed=function(el){var s=tl.dataset.show,k=el.dataset.k;return s!=='all'&&k!==s&&!(s==='education'&&k==='award')};
+ var paint=function(){
+  var id=hot||(S.still?null:mid);if(id===shown)return;
+  [shown,id].forEach(function(x,n){if(!x)return;var el=d.getElementById(x);el.classList.toggle('lit',n===1);(marks[x]||[]).forEach(function(m){m.classList.toggle('lit',n===1)})});
+  shown=id};
+ var tlMeasure=function(){
+  tall=draw.offsetHeight;
+  place=entries.map(function(e){return{id:e.id,el:e,t:e.offsetTop,h:e.offsetHeight}});
+  /* one column: the cord is as long as the list, in whole turns */
+  if(wide.matches)tl.style.removeProperty('--h');else tl.style.setProperty('--h',Math.ceil(tall/160)*160)};
+ var scrolled=function(){
+  asked=false;
+  if(S.still){lit.style.transform=ink.style.transform='';mid=null;paint();return}
+  var f=innerHeight*.5-draw.getBoundingClientRect().top,to=S.clamp(f,0,tall),off=Math.round(tall-to);
+  lit.style.transform='translateY('+(-off)+'px)';ink.style.transform='translateY('+off+'px)';
+  var best=null,score=1e9;
+  place.forEach(function(p){if(dimmed(p.el))return;
+   var inside=f>=p.t&&f<=p.t+p.h,dist=inside?Math.abs(p.t+p.h/2-f):1e4+Math.min(Math.abs(p.t-f),Math.abs(p.t+p.h-f));
+   if(dist<score&&(inside||dist<1e4+140)){score=dist;best=p.id}});
+  mid=best;paint()};
+ var ask=function(){if(seen&&!asked){asked=true;requestAnimationFrame(scrolled)}};
+ addEventListener('scroll',ask,{passive:true});
+ new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen){tlMeasure();ask()}else{asked=false;requestAnimationFrame(scrolled)}}).observe(draw);
+ new ResizeObserver(function(){tlMeasure();scrolled()}).observe(draw);
+ S.onStill(scrolled);
 
-/* ---------- what I bring: one cell open, the others strips ---------- */
+ /* one atom leaves the cord, crosses the bar and runs along the line into the card */
+ var flight=null;
+ var send=function(e){
+  if(flight){flight.cancel();flight=null}
+  if(S.still||!wide.matches||!shot.animate)return;
+  var g=e.dataset.g.split(';')[mA.matches?0:mB.matches?1:2].split(',').map(Number),x0=g[0],ay=g[1],x1=g[2],py=g[3],cx=draw.offsetWidth/2,mx=(x0+x1)/2,
+   frames=[{transform:'translate('+cx+'px,'+ay+'px)',opacity:0},{transform:'translate('+x0+'px,'+ay+'px)',opacity:1,offset:.35}];
+  for(var i=1;i<=12;i++){var u=i/12,v=1-u,x=v*v*v*x0+3*v*v*u*mx+3*v*u*u*mx+u*u*u*x1,y=v*v*v*ay+3*v*v*u*ay+3*v*u*u*py+u*u*u*py;
+   frames.push({transform:'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)',opacity:i===12?0:1,offset:.35+.65*u})}
+  flight=shot.animate(frames,{duration:700,easing:'cubic-bezier(.65,0,.35,1)'})};
+ var over=function(e){hot=e.id;paint();send(e)},out=function(e){if(hot!==e.id)return;hot=null;paint()};
+ entries.forEach(function(e){
+  e.addEventListener('pointerenter',function(ev){if(ev.pointerType!=='touch')over(e)});
+  e.addEventListener('pointerleave',function(){if(d.activeElement!==e)out(e)});
+  e.addEventListener('focus',function(){over(e)});
+  e.addEventListener('blur',function(){out(e)})});
+
+ var buttons=$$('.x-me-tfilter button',tl.parentNode);
+ var showKind=function(v){tl.dataset.show=v;buttons.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.show===v)});mid=null;paint();scrolled()};
+ buttons.forEach(function(b){b.addEventListener('click',function(){showKind(b.dataset.show)})});
+
+ /* arriving at #role-… from an old link: mark the card */
+ var found=function(){
+  var id=location.hash.slice(1),el=id&&d.getElementById(id);if(!el||!el.classList.contains('x-me-e'))return;
+  if(dimmed(el))showKind('all');
+  clearTimeout(foundTimer);$$('.found',tl).forEach(function(x){x.classList.remove('found')});el.classList.add('found');
+  foundTimer=setTimeout(function(){el.classList.remove('found')},3200)};
+ addEventListener('hashchange',found);found();
+}
+
+/* ---------- areas of work: one cell open, the others strips ---------- */
 var cells=$$('.x-me-cell');
 if(cells.length){
  var btns=cells.map(function(c){return $('button',c)}),hover;
@@ -131,25 +180,27 @@ if(cells.length){
   cells[k].addEventListener('pointerleave',function(){clearTimeout(hover)})});
 }
 
-/* ---------- how it connects: fibres between industry, discipline and what was left running ---------- */
+/* ---------- services by industry: fibres between industry, area and result; one sentence in large type, the others below ---------- */
 var web=$('.x-me-web');
 if(web){
- var map=$('.x-me-map',web),cv=$('canvas',map),g=cv.getContext('2d'),title=$('.x-me-words h3',web);
+ var map=$('.x-me-map',web),cv=$('canvas',map),g=cv.getContext('2d'),title=$('.x-me-words h3',web),sayBox=$('.x-me-big',web);
  var HUE={Control:'#e8b8a0',Planning:'#aadece',Reporting:'#a0c8e8',Analytics:'#c8c2e8',AI:'#ecd6a0',Change:'#e8bcc6',Automation:'#dff1ec'};
  var nodes={},threads=$$('.x-me-words li',web).map(function(li){return{li:li,i:li.dataset.i,d:li.dataset.d,r:li.dataset.r}});
  threads.forEach(function(t){t.li.style.setProperty('--lc',HUE[t.d])});
  $$('button',map).forEach(function(b){nodes[b.dataset.k+':'+b.dataset.n]=b;if(b.dataset.k==='d')b.style.setProperty('--lc',HUE[b.dataset.n])});
- var segs={},W=0,H=0,sel={k:'i',n:'Commercial real estate'},time=0;
+ var segs={},W=0,H=0,sel={k:'i',n:'Commercial real estate'},main=null,time=0;
  threads.forEach(function(t){
   [['i:'+t.i,'d:'+t.d],['d:'+t.d,'r:'+t.r]].forEach(function(p){var key=p.join('|');(segs[key]=segs[key]||{a:p[0],b:p[1],threads:[]}).threads.push(t)})});
  var keys=Object.keys(segs);
  var on=function(t){return t[sel.k]===sel.n};
  var apply=function(){
-  title.textContent=sel.n;var lit={};
-  threads.forEach(function(t){var v=on(t);t.li.hidden=!v;if(v){lit['i:'+t.i]=lit['d:'+t.d]=lit['r:'+t.r]=1}
-   $$('b',t.li).forEach(function(b,k){b.classList.toggle('same',k===['i','d','r'].indexOf(sel.k))})});
+  title.textContent=sel.n;var lit={},mine=threads.filter(on);
+  if(mine.indexOf(main)<0)main=mine[0];
+  threads.forEach(function(t){var v=on(t);t.li.hidden=!v||t===main;if(v){lit['i:'+t.i]=lit['d:'+t.d]=lit['r:'+t.r]=1}});
+  var path=$('.x-me-path',main.li).outerHTML,words=$('.x-me-sent',main.li).textContent;
+  sayBox.style.setProperty('--lc',HUE[main.d]);sayBox.innerHTML=path+'<p></p>';sayBox.lastChild.textContent=words;
   Object.keys(nodes).forEach(function(key){var b=nodes[key];b.classList.toggle('lit',!!lit[key]);b.setAttribute('aria-pressed',b.dataset.k===sel.k&&b.dataset.n===sel.n)});
-  draw(time)};
+  paintMap(time)};
  var measure=function(){
   if(!cv.offsetWidth){W=0;return}
   W=map.clientWidth;H=map.clientHeight;var dpr=Math.min(devicePixelRatio||1,1.5);
@@ -159,19 +210,23 @@ if(web){
    var p=pos(a,true),q=pos(b,false),m=(q.x-p.x)*.55;s.p=[p.x,p.y,p.x+m,p.y,q.x-m,q.y,q.x,q.y]})};
  var at=function(p,u){var v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,e=u*u*u;return[a*p[0]+b*p[2]+c*p[4]+e*p[6],a*p[1]+b*p[3]+c*p[5]+e*p[7]]};
  var curve=function(p,off){g.beginPath();g.moveTo(p[0],p[1]);g.bezierCurveTo(p[2],p[3]+off,p[4],p[5]+off,p[6],p[7]);g.stroke()};
- var draw=function(t){
+ var paintMap=function(t){
   if(!W)return;g.clearRect(0,0,W,H);var lit=[];
-  keys.forEach(function(key,k){var s=segs[key];if(!s.p)return;var l=s.threads.filter(on);if(l.length){lit.push({s:s,c:HUE[l[0].d],k:k});return}
+  keys.forEach(function(key,k){var s=segs[key];if(!s.p)return;var l=s.threads.filter(on);if(l.length){var m=l.indexOf(main)>-1;lit.push({s:s,c:HUE[m?main.d:l[0].d],k:k,main:m});return}
    g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;curve(s.p,0)});
+  lit.sort(function(a,b){return a.main-b.main});
   lit.forEach(function(x){
-   g.strokeStyle=x.c;g.globalAlpha=.32;g.lineWidth=1;curve(x.s.p,-7);curve(x.s.p,7);g.globalAlpha=1;g.lineWidth=1.8;curve(x.s.p,0)});
+   g.strokeStyle=x.c;
+   if(x.main){g.globalAlpha=.4;g.lineWidth=1;curve(x.s.p,-7);curve(x.s.p,7);g.globalAlpha=1;g.lineWidth=2.4}else{g.globalAlpha=.55;g.lineWidth=1.3}
+   curve(x.s.p,0);g.globalAlpha=1});
   lit.forEach(function(x){
-   for(var n=0;n<2;n++){var u=(t*.22+x.k*.137+n*.5)%1;if(n)u=1-u;var q=at(x.s.p,u);
-    g.fillStyle=n?x.c:'#fff';g.beginPath();g.arc(q[0],q[1],n?2.6:3.4,0,6.2832);g.fill()}})};
- $$('button',map).forEach(function(b){b.addEventListener('click',function(){sel={k:b.dataset.k,n:b.dataset.n};apply()})});
- var resize=function(){measure();if(!cv.offsetWidth&&sel.k!=='i')sel={k:'i',n:'Commercial real estate'};apply()};
+   for(var n=0;n<(x.main?2:1);n++){var u=(t*.22+x.k*.137+n*.5)%1;if(n)u=1-u;var q=at(x.s.p,u);
+    g.fillStyle=n?x.c:'#fff';g.beginPath();g.arc(q[0],q[1],n?2.6:x.main?3.4:2.4,0,6.2832);g.fill()}})};
+ $$('button',map).forEach(function(b){b.addEventListener('click',function(){sel={k:b.dataset.k,n:b.dataset.n};main=null;apply()})});
+ threads.forEach(function(t){$('button',t.li).addEventListener('click',function(e){main=t;apply();if(e.detail===0){sayBox.tabIndex=-1;sayBox.focus({preventScroll:true})}})});
+ var resize=function(){measure();if(!cv.offsetWidth&&sel.k!=='i'){sel={k:'i',n:'Commercial real estate'};main=null}apply()};
  apply();
- S.scene(map,{init:resize,resize:resize,tick:function(t){time=t;draw(t)},draw:function(){draw(1.3)}});
- if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){measure();draw(time)});
+ S.scene(map,{init:resize,resize:resize,tick:function(t){time=t;paintMap(t)},draw:function(){paintMap(1.3)}});
+ if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){measure();paintMap(time)});
 }
 })();

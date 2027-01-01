@@ -25,21 +25,23 @@ new ResizeObserver(redraw).observe(form);
 S.onStill(redraw);
 new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen&&waiting){waiting=false;signal()}},{threshold:.5}).observe(S.$('.x-contact-topic',form));
 
-/* ---- preselection ---- window.ASK(topic, market) */
+/* ---- preselection ---- window.ASK(topic, market, note). The note goes into the message when the field is empty or still holds the last note put there; a request without a note clears that old note, and never what the visitor wrote */
+var message=S.$('textarea',form),auto='';
+function write(note){if(message.value===''||message.value===auto){message.value=note||'';auto=message.value}}
 var alias={uae:'UAE',ksa:'Saudi Arabia',uk:'United Kingdom'};
 function choose(name,v){if(!v)return false;v=String(v).trim().toLowerCase();if(name==='market'&&alias[v])v=alias[v].toLowerCase();
  var hit=S.$$('input[name='+name+']',form).filter(function(i){return i.value.toLowerCase()===v})[0];if(hit)hit.checked=true;return!!hit}
-window.ASK=function(topic,market){var t=choose('topic',topic);choose('market',market);
+window.ASK=function(topic,market,note){var t=choose('topic',topic);choose('market',market);write(note);
  if(t){wire.classList.remove('on');if(seen)signal();else waiting=true}else redraw()};
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-topic],a[data-market],button[data-topic],button[data-market]');if(!a)return;
- window.ASK(a.getAttribute('data-topic'),a.getAttribute('data-market'));
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-topic],a[data-market],a[data-note],button[data-topic],button[data-market],button[data-note]');if(!a)return;
+ window.ASK(a.getAttribute('data-topic'),a.getAttribute('data-market'),a.getAttribute('data-note'));
  /* keyboard and screen readers follow the jump */
  if(e.detail===0)head.focus({preventScroll:true})});
-/* another page may leave a request behind: {"topic":..,"market":..} or "topic|market" */
+/* another page may leave a request behind: {"topic":..,"market":..,"note":..} or "topic|market|note" */
 try{var k=sessionStorage.getItem('k-ask');if(k){sessionStorage.removeItem('k-ask');var o;try{o=JSON.parse(k)}catch(x){o=null}
- if(!o||typeof o!=='object'){var s=k.split('|');o={topic:s[0],market:s[1]}}window.ASK(o.topic,o.market)}}catch(x){}
+ if(!o||typeof o!=='object'){var s=k.split('|');o={topic:s[0],market:s[1],note:s.slice(2).join('|')}}window.ASK(o.topic,o.market,o.note)}}catch(x){}
 
-/* ---- the checker: a few squares quietly swap tints as the pointer passes ---- */
+/* ---- the checker: a few squares swap tints as the pointer passes ---- */
 var tints=['--t1','--t2','--t3','--t4','--t5'],n=0;
 S.$$('.x-contact-checker i',root).forEach(function(c){var back;c.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;clearTimeout(back);c.classList.add('swap');c.style.backgroundColor='var('+tints[n++%tints.length]+')';back=setTimeout(function(){c.classList.remove('swap');c.style.backgroundColor=''},1400)})});
 })();

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
 <title>Reports | Kareem Hesham</title>
-<meta name="description" content="Six finance reports on one invented company. Every total ties to the same ledger, so any figure can be followed to the invoice behind it.">
-<meta property="og:title" content="Reports | Kareem Hesham"><meta property="og:description" content="Six finance reports on one invented company. Every total ties to the same ledger, so any figure can be followed to the invoice behind it."><meta property="og:type" content="website"><meta property="og:image" content="https://karim-hisham.github.io/assets/og.jpg">
+<meta name="description" content="Nine management reports on one invented company: board page, budget, departments, receivables, payables, working capital, cash and the closing calendar.">
+<meta property="og:title" content="Reports | Kareem Hesham"><meta property="og:description" content="Nine management reports on one invented company: board page, budget, departments, receivables, payables, working capital, cash and the closing calendar."><meta property="og:type" content="website"><meta property="og:image" content="https://karim-hisham.github.io/assets/og.jpg">
 <meta name="theme-color" content="#0e1c31">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath fill='%23e6bfa8' d='M0 0h9v9H0z'/%3E%3Cpath fill='%23afcdbd' d='M10.500 0h9v9h-9z'/%3E%3Cpath fill='%23adc7e0' d='M21 0h9v9h-9z'/%3E%3Cpath fill='%23c9c3e2' d='M0 10.500h9v9H0z'/%3E%3Cpath fill='%23ead7a6' d='M10.500 10.500h9v9h-9z'/%3E%3Cpath fill='%2313253f' d='M21 10.500h9v9h-9z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,65 +14,88 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/report.css">
 <link rel="stylesheet" href="assets/report-plan.css">
+<link rel="stylesheet" href="assets/report-wc.css">
+<link rel="stylesheet" href="assets/report-dept.css">
 </head>
 <body data-page="reports" data-ch="3">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><a class="brand" href="index.html">Kareem Hesham</a>
-<nav class="pill" id="nav" aria-label="Main"><a href="index.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 9h4l2-6 3 11 2-5h3"/></svg>Story</a><a href="index.html#workflows"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.4 11 4M5 8.6 11 12"/></svg>Workflows</a><a href="reports.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14V8M6.700 14V3M11.300 14V6M15 14H1"/></svg>Reports</a><a href="index.html#ai"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9 1 4 9h4l-1 6 5-8H8z"/></svg>AI</a><a href="index.html#markets"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 15s5-4.600 5-8.500A5 5 0 0 0 3 6.500C3 10.400 8 15 8 15z"/><circle cx="8" cy="6.500" r="1.700"/></svg>Markets</a><a href="about.html"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2.500 15c.6-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5"/></svg>Introduction</a></nav>
+<nav class="pill" id="nav" aria-label="Main"><a href="index.html#services"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg>Services</a><a href="index.html#workflows"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.4 11 4M5 8.6 11 12"/></svg>Workflows</a><a href="reports.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14V8M6.700 14V3M11.300 14V6M15 14H1"/></svg>Reports</a><a href="index.html#ai"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9 1 4 9h4l-1 6 5-8H8z"/></svg>AI</a><a href="index.html#markets"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 15s5-4.600 5-8.500A5 5 0 0 0 3 6.500C3 10.400 8 15 8 15z"/><circle cx="8" cy="6.500" r="1.700"/></svg>Markets</a><a href="index.html#strategy"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 15V1.500M3 2.500h10l-2.500 3L13 8.500H3"/></svg>Strategy</a><a href="about.html"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2.500 15c.6-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5"/></svg>About</a></nav>
 <a class="talk" href="index.html#contact">Get in touch</a>
 <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/></svg></button></header>
-<nav class="strip" aria-label="Chapters"><a href="index.html#before" aria-label="1. Before"><b aria-hidden="true">1</b><span aria-hidden="true">Before</span><i></i></a><a href="index.html#workflows" aria-label="2. Workflows"><b aria-hidden="true">2</b><span aria-hidden="true">Workflows</span><i></i></a><a href="index.html#reports" aria-label="3. Reports"><b aria-hidden="true">3</b><span aria-hidden="true">Reports</span><i></i></a><a href="index.html#ai" aria-label="4. AI"><b aria-hidden="true">4</b><span aria-hidden="true">AI</span><i></i></a><a href="index.html#markets" aria-label="5. Markets"><b aria-hidden="true">5</b><span aria-hidden="true">Markets</span><i></i></a><a href="index.html#me" aria-label="6. Introduction"><b aria-hidden="true">6</b><span aria-hidden="true">Introduction</span><i></i></a><button class="still-btn" type="button" aria-pressed="false" aria-label="Pause movement"><svg class="hold" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="go" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></button></nav>
+<nav class="strip" aria-label="Chapters"><a href="index.html#before" aria-label="1. Finance digital transformation"><b aria-hidden="true">1</b><span aria-hidden="true">Transformation</span><i></i></a><a href="index.html#workflows" aria-label="2. Process architecture and optimisation"><b aria-hidden="true">2</b><span aria-hidden="true">Process</span><i></i></a><a href="index.html#reports" aria-label="3. Reporting and data architecture"><b aria-hidden="true">3</b><span aria-hidden="true">Reporting</span><i></i></a><a href="index.html#ai" aria-label="4. Finance AI restructuring"><b aria-hidden="true">4</b><span aria-hidden="true">AI</span><i></i></a><a href="index.html#markets" aria-label="5. Audit, tax and compliance"><b aria-hidden="true">5</b><span aria-hidden="true">Compliance</span><i></i></a><a href="index.html#strategy" aria-label="6. Strategy, expansion and IPO"><b aria-hidden="true">6</b><span aria-hidden="true">Strategy</span><i></i></a><button class="still-btn" type="button" aria-pressed="false" aria-label="Pause movement"><svg class="hold" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="go" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></button></nav>
 <main id="main">
 <section class="ch x-reports x-reports-open" data-tone="light" data-bar="#adc7e0">
 <span class="n" aria-hidden="true">3</span>
 <div class="x-reports-lead">
 <p class="idx">03</p>
-<h1 class="blocky">Reports that open down to the entry</h1>
-<p class="x-reports-text">Six reports on one invented company. Every total ties to the same ledger, so any figure can be followed to the invoice behind it.</p>
-<p class="ill">Illustrative figures, in thousands.</p>
+<h1 class="blocky">Nine management reports in your brand</h1>
+<p class="x-reports-text">They share one data model, so every total agrees with the ledger and opens down to the invoice or the bill behind it. We build yours in your colours, with your logo and your terms.</p>
+<p class="ill">In your version this page refreshes as entries are posted. This sample shows an invented company at 31 December 2026, in thousands.</p>
 </div>
 <span class="corner" aria-hidden="true"></span>
 </section>
 <section class="ch x-reports x-reports-set" data-tone="light" data-bar="#f8f8f6" aria-label="Reports">
 <div class="rk-wrap">
 <div class="rk-tabs" role="tablist" aria-label="Reports">
-<button type="button" role="tab" id="rt-board" data-id="board" aria-controls="rp-board" aria-selected="false" tabindex="-1"><b aria-hidden="true">1</b><span><span class="vh">Report 1: </span>Board page</span></button>
-<button type="button" role="tab" id="rt-aging" data-id="aging" aria-controls="rp-aging" aria-selected="true"><b aria-hidden="true">2</b><span><span class="vh">Report 2: </span>Receivables aging</span></button>
-<button type="button" role="tab" id="rt-movement" data-id="movement" aria-controls="rp-movement" aria-selected="false" tabindex="-1"><b aria-hidden="true">3</b><span><span class="vh">Report 3: </span>Weekly movement</span></button>
-<button type="button" role="tab" id="rt-plan" data-id="plan" aria-controls="rp-plan" aria-selected="false" tabindex="-1"><b aria-hidden="true">4</b><span><span class="vh">Report 4: </span>Plan against actual</span></button>
-<button type="button" role="tab" id="rt-cash" data-id="cash" aria-controls="rp-cash" aria-selected="false" tabindex="-1"><b aria-hidden="true">5</b><span><span class="vh">Report 5: </span>Cash, 13 weeks</span></button>
-<button type="button" role="tab" id="rt-close" data-id="close" aria-controls="rp-close" aria-selected="false" tabindex="-1"><b aria-hidden="true">6</b><span><span class="vh">Report 6: </span>Close and checks</span></button>
+<div class="rk-tabset" role="presentation" style="--n:3"><span class="rk-tabcap" aria-hidden="true">Results</span>
+<button type="button" role="tab" id="rt-board" data-id="board" aria-controls="rp-board" aria-selected="true" style="--c:var(--t6)"><b aria-hidden="true">1</b><span><span class="vh">Report 1: </span>Board page</span></button>
+<button type="button" role="tab" id="rt-plan" data-id="plan" aria-controls="rp-plan" aria-selected="false" tabindex="-1" style="--c:var(--t4)"><b aria-hidden="true">2</b><span><span class="vh">Report 2: </span>Plan against actual</span></button>
+<button type="button" role="tab" id="rt-departments" data-id="departments" aria-controls="rp-departments" aria-selected="false" tabindex="-1" style="--c:var(--t4)"><b aria-hidden="true">3</b><span><span class="vh">Report 3: </span>Departments</span></button>
+</div>
+<div class="rk-tabset" role="presentation" style="--n:4"><span class="rk-tabcap" aria-hidden="true">Customers and suppliers</span>
+<button type="button" role="tab" id="rt-aging" data-id="aging" aria-controls="rp-aging" aria-selected="false" tabindex="-1" style="--c:var(--t2)"><b aria-hidden="true">4</b><span><span class="vh">Report 4: </span>Receivables aging</span></button>
+<button type="button" role="tab" id="rt-movement" data-id="movement" aria-controls="rp-movement" aria-selected="false" tabindex="-1" style="--c:var(--t2)"><b aria-hidden="true">5</b><span><span class="vh">Report 5: </span>Weekly movement</span></button>
+<button type="button" role="tab" id="rt-payables" data-id="payables" aria-controls="rp-payables" aria-selected="false" tabindex="-1" style="--c:var(--t1)"><b aria-hidden="true">6</b><span><span class="vh">Report 6: </span>Payables aging</span></button>
+<button type="button" role="tab" id="rt-capital" data-id="capital" aria-controls="rp-capital" aria-selected="false" tabindex="-1" style="--c:var(--t5)"><b aria-hidden="true">7</b><span><span class="vh">Report 7: </span>Working capital</span></button>
+</div>
+<div class="rk-tabset" role="presentation" style="--n:2"><span class="rk-tabcap" aria-hidden="true">Cash and close</span>
+<button type="button" role="tab" id="rt-cash" data-id="cash" aria-controls="rp-cash" aria-selected="false" tabindex="-1" style="--c:var(--t5)"><b aria-hidden="true">8</b><span><span class="vh">Report 8: </span>Cash, 13 weeks</span></button>
+<button type="button" role="tab" id="rt-close" data-id="close" aria-controls="rp-close" aria-selected="false" tabindex="-1" style="--c:var(--t3)"><b aria-hidden="true">9</b><span><span class="vh">Report 9: </span>Closing calendar</span></button>
+</div>
 </div>
 <div class="rk-canvas" id="rk-canvas">
 <div class="rk-panel-page" role="tabpanel" id="rp-board" aria-labelledby="rt-board">
 <header class="rk-head"><h2>Board page</h2></header>
 <p class="rk-about">Six measures, the bridge from budget to actual and three decisions for the meeting.</p>
 </div>
+<div class="rk-panel-page" role="tabpanel" id="rp-plan" aria-labelledby="rt-plan">
+<header class="rk-head"><h2>Plan against actual</h2></header>
+<p class="rk-about">Actual results against budget, forecasts and last year, line by line.</p>
+</div>
+<div class="rk-panel-page" role="tabpanel" id="rp-departments" aria-labelledby="rt-departments">
+<header class="rk-head"><h2>Departments</h2></header>
+<p class="rk-about">Costs and headcount of each department against its budget, with the reason for each gap.</p>
+</div>
 <div class="rk-panel-page" role="tabpanel" id="rp-aging" aria-labelledby="rt-aging">
 <header class="rk-head"><h2>Receivables aging</h2></header>
-<p class="rk-about">What is owed, how old it is and who owes it, down to each invoice.</p>
+<p class="rk-about">What customers owe, how old it is and who owes it, down to each invoice.</p>
 </div>
 <div class="rk-panel-page" role="tabpanel" id="rp-movement" aria-labelledby="rt-movement">
 <header class="rk-head"><h2>Weekly movement</h2></header>
 <p class="rk-about">How receivables moved between two Thursdays: invoiced, collected and credited.</p>
 </div>
-<div class="rk-panel-page" role="tabpanel" id="rp-plan" aria-labelledby="rt-plan">
-<header class="rk-head"><h2>Plan against actual</h2></header>
-<p class="rk-about">Actual results against budget, forecasts and last year, line by line.</p>
+<div class="rk-panel-page" role="tabpanel" id="rp-payables" aria-labelledby="rt-payables">
+<header class="rk-head"><h2>Payables aging</h2></header>
+<p class="rk-about">What the company owes, what is on hold and what the next payment runs cost, down to each bill.</p>
+</div>
+<div class="rk-panel-page" role="tabpanel" id="rp-capital" aria-labelledby="rt-capital">
+<header class="rk-head"><h2>Working capital</h2></header>
+<p class="rk-about">Cash tied up in receivables, stock and payables, and what one day more or less is worth.</p>
 </div>
 <div class="rk-panel-page" role="tabpanel" id="rp-cash" aria-labelledby="rt-cash">
 <header class="rk-head"><h2>Cash, 13 weeks</h2></header>
 <p class="rk-about">Money in and money out for the next 13 weeks, with the lowest week marked.</p>
 </div>
 <div class="rk-panel-page" role="tabpanel" id="rp-close" aria-labelledby="rt-close">
-<header class="rk-head"><h2>Close and checks</h2></header>
-<p class="rk-about">Days to close, the close calendar and the review of each balance.</p>
+<header class="rk-head"><h2>Closing calendar</h2></header>
+<p class="rk-about">The month, quarter and year-end close, with the state of each task and the review of each balance.</p>
 </div>
 </div>
 </div>
 </section>
 </main>
-<footer class="foot dark"><div class="in"><p>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</p><nav aria-label="Footer"><a href="reports.html">Reports</a><a href="showroom.html">Industries</a><a href="library.html">Module library</a><a href="poc/index.html">How the AI skills work</a><a href="poc/slides.html">Slides</a><a href="poc/terms.html">Terms of use</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a></nav></div></footer>
-<script src="assets/base.js"></script><script src="assets/data.js"></script><script src="assets/report-kit.js"></script><script src="assets/report-ar.js"></script><script src="assets/report-plan.js"></script>
+<footer class="foot dark"><div class="in"><p>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</p><nav aria-label="Footer"><a href="index.html#services">Services</a><a href="reports.html">Reports</a><a href="poc/capabilities.html">AI skill catalogue</a><a href="library.html">Module library</a><a href="showroom.html">Industries</a><a href="slides.html">Slides</a><a href="about.html">About</a><a href="poc/terms.html">Terms of use</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a></nav></div></footer>
+<script src="assets/base.js"></script><script src="assets/data.js"></script><script src="assets/data-more.js"></script><script src="assets/close.js"></script><script src="assets/rules.js"></script><script src="assets/brand.js"></script><script src="assets/report-kit.js"></script><script src="assets/report-ar.js"></script><script src="assets/report-plan.js"></script><script src="assets/report-wc.js"></script><script src="assets/report-dept.js"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@
 .x-contact-field{margin:2px 0 12px}
 .x-contact-field input,.x-contact-field textarea{display:block;width:100%;margin:0;padding:10px 0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;font-size:19px;line-height:1.4;color:var(--ink);transition:background-color .2s,box-shadow .2s}
 .x-contact-field input{height:50px}
-.x-contact-field textarea{min-height:84px;resize:vertical}
+.x-contact-field textarea{min-height:84px;resize:vertical;field-sizing:content}
 .x-contact-field input:focus,.x-contact-field textarea:focus{background:#fff;box-shadow:0 2px 0 var(--ink)}
 .x-contact-field label{margin-bottom:4px}.x-contact-field input:focus-visible,.x-contact-field textarea:focus-visible{outline:3px solid var(--d3);outline-offset:0}
 .x-contact-field input:user-invalid,.x-contact-field textarea:user-invalid{border-bottom-color:var(--d1)}
@@ -42,8 +42,8 @@
 .x-contact-ways{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;max-width:700px;margin-top:28px;border-top:5px solid var(--ink);padding-top:14px}
 .x-contact-ways li{min-width:0}
 .x-contact-ways span{display:block;font-size:14px;font-weight:700;color:var(--ink)}
-.x-contact-ways a,.x-contact-ways p{display:inline-flex;align-items:center;min-height:32px;font-size:15.5px;color:var(--ink);overflow-wrap:anywhere;text-underline-offset:4px}
-@media(max-width:900px){.x-contact-ways a,.x-contact-ways p{min-height:44px}}
+.x-contact-ways a{display:inline-flex;align-items:center;min-height:32px;font-size:15.5px;color:var(--ink);overflow-wrap:anywhere;text-underline-offset:4px}
+@media(max-width:900px){.x-contact-ways a{min-height:44px}}
 @media(max-width:1100px) and (min-width:901px){
  .x-contact-main{padding-left:40px;padding-right:calc(var(--strip) + 24px)}
  .x-contact-pills{gap:10px 6px}

@@ -7,6 +7,19 @@ var stage=$('.x-grid-stage',sec),area=$('.x-grid-area',sec),cells=$('.x-grid-cel
 var heads=panels.map(function(p){return $('.x-grid-h button',p)}),bodies=panels.map(function(p){return $('.x-grid-body',p)}),nums=panels.map(function(p){return $('.x-grid-num',p)});
 var chrome=panels.map(function(p){return[$('.x-grid-h',p),$('.corner',p),$('.x-grid-arr',p)]});
 var mids=panels.map(function(p){return parseFloat(p.style.getPropertyValue('--mid'))});
+var titles=panels.map(function(p){return $('.x-grid-h .blocky',p)});
+/* panel 5: a dot map of each country, and the three rows printed from the rules file */
+(function(){
+ var M=window.MAPS,RL=window.RULES,NS='http://www.w3.org/2000/svg';
+ var topic=function(id){var t=null;if(RL)RL.topics.forEach(function(x){if(x.id===id)t=x});return t};
+ var LABEL={vat:function(m,v){return'VAT '+v},tax:function(m,v){return(m==='uk'?'Corporation tax ':'Corporate tax ')+v},zakat:function(m,v){return'Zakat '+v},
+  einv:function(m,v){return m==='ksa'?'E-invoicing: next wave '+v:'E-invoicing from '+(m==='uk'?v.replace(/^1 /,''):v)}};
+ $$('.x-grid-mkts>li',sec).forEach(function(li){var m=li.dataset.m;
+  $$('[data-r]',li).forEach(function(tag){var t=topic(tag.dataset.r);if(t&&t[m])tag.textContent=LABEL[tag.dataset.r](m,t[m].main)});
+  var svg=$('.x-grid-map',li);if(!svg||!M)return;
+  M.dots(m,100,76,m==='uk'?4.6:5,1).forEach(function(p){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('r',m==='uk'?1.6:1.75);svg.appendChild(c)});
+ });
+})();
 var tiles=$$('.x-grid-tile',sec),tileCv=tiles.map(function(b){return $('canvas',b)});
 var open=-1,mode='wide',cols=3,rows=2,W=0,H=0,vh=0,R=[],adv=[.68,.76,.76,.77,.76,.77],cellRects=null;
 var top=0,c=1,depth=0,leave=0,flat=false,moved=false,player=null,playerOpen=false;
@@ -25,9 +38,16 @@ function measure(){
  if(mode==='wide'){SPLIT.wide[0]=W<1120?.72:.66;SPLIT.wide[1]=H<700?.84:.8}
  var sp=SPLIT[mode],ow=(W-12-(cols-1)*6)*sp[0],oh=(H-12-(rows-1)*6)*sp[1],bx,bw,pt,pb,say,tw,tw4;
  if(mode==='wide'){bx=ow*.3;bw=Math.min(ow-bx-38,900);if(ow-bx-38>900)bx+=(ow-bx-38-900)/2;pt=Math.max(54,oh*.095);pb=Math.max(26,oh*.052);
-  say=clamp(Math.min(bw*.066,oh*.062),23,54);tw=clamp(Math.min(bw*.55,(oh*.39-52)*16/9),200,500);tw4=Math.min(bw,Math.max(240,(oh-pt-pb-say*1.25-22-92-52)*16/9))}
+  say=clamp(Math.min(bw*.066,oh*.062),23,54);tw=clamp(Math.min(bw*.5,(oh*.39-52)*16/9),200,500);tw4=clamp(Math.min(bw*.6,bw-232),180,440)}
  else if(mode==='tall'){bx=ow*.285;bw=ow-bx-30;pt=Math.max(70,oh*.1);pb=34;say=clamp(bw*.082,28,46);tw=Math.min(bw,Math.max(260,(oh-pt-pb-say*4.6-250)*16/9));tw4=bw}
  else{bx=46;bw=ow-bx-14;pt=84;pb=20;say=25;tw=bw;tw4=bw}
+ /* a long title reaches over the content: that panel starts its content under the title */
+ var tfs=mode==='phone'?22:mode==='tall'?clamp(.043*ow,23,40):clamp(.043*ow,23,50);
+ sec.classList.add('x-grid-measure');
+ titles.forEach(function(t,k){var size=parseFloat(getComputedStyle(t).fontSize)||20,rng=document.createRange();rng.selectNodeContents(t);var tr=panels[k].getBoundingClientRect(),sc=tr.width/(panels[k].offsetWidth||1)||1,natural=rng.getBoundingClientRect().width/sc/size;
+  var right=(mode==='phone'?14:18)+natural*tfs,bottom=16+14+13+2*tfs*(mode==='phone'?1.02:.96);
+  bodies[k].style.setProperty('--tt',right>bx-14?(bottom+(mode==='phone'?10:18)).toFixed(0)+'px':'0px')});
+ sec.classList.remove('x-grid-measure');
  var v={'--bx':bx,'--bw':bw,'--bh':oh,'--ow':ow,'--cap':43+.12*Math.min(52,ow*.05),'--pt':pt,'--pb':pb,'--say-size':say,'--tw':tw,'--tw4':tw4};
  for(var k in v)sec.style.setProperty(k,v[k].toFixed(1)+'px');
  for(i=0;i<6;i++){var fs=parseFloat(getComputedStyle(nums[i]).fontSize);if(fs>4)adv[i]=nums[i].offsetWidth/fs}
@@ -37,14 +57,18 @@ function measure(){
 function fitBodies(){
  bodies.forEach(function(b){
   var fig=$('.x-grid-fig',b),over=function(){return b.scrollHeight-b.clientHeight};if(!fig)return;
-  fig.style.width='';b.classList.remove('x-grid-tight');if(over()<=0)return;
-  var least=mode==='phone'?Math.max(230,fig.offsetWidth*.74):190;
+  fig.style.width='';b.classList.remove('x-grid-tight','x-grid-nofig');if(over()<=0)return;
+  var least=mode==='phone'?Math.max(230,fig.offsetWidth*.74):176;
   var shrink=function(){for(var k=0;k<5&&over()>0;k++){var w=fig.offsetWidth;if(w<=least)break;fig.style.width=Math.max(least,w-over()*16/9-2).toFixed(0)+'px'}};
   shrink();
   if(over()>0){b.classList.add('x-grid-tight');fig.style.width='';shrink()}
   if(over()>0&&mode==='phone'){fig.style.width='';b.classList.remove('x-grid-tight')}
+  else if(over()>0){fig.style.width='';b.classList.remove('x-grid-tight');b.classList.add('x-grid-nofig');if(over()>0)b.classList.add('x-grid-tight')}
  });
+ bodies.forEach(more);
 }
+function more(b){b.classList.toggle('x-grid-more',b.scrollHeight-b.clientHeight-b.scrollTop>4&&!b.contains(d.activeElement))}
+bodies.forEach(function(b){['scroll','focusin','focusout'].forEach(function(n){b.addEventListener(n,function(){more(b)},{passive:true})})});
 function tracks(){
  if(open<0){cells.style.gridTemplateColumns=cells.style.gridTemplateRows='';return}
  var sp=SPLIT[mode],col=open%cols,row=Math.floor(open/cols);
@@ -55,7 +79,7 @@ function set(i){
  if(i===open)return;var was=open;open=i;
  panels.forEach(function(p,k){var on=k===i;p.classList.toggle('is-open',on);heads[k].setAttribute('aria-expanded',on);bodies[k].inert=!on});
  tracks();
- if(i>=0){bodies[i].scrollTop=0;tileT=FILMS[i]?FILMS[i].poster:0;tileWait=1.6;drawTile(i,tileT)}
+ if(i>=0){bodies[i].scrollTop=0;fitBodies();sizeTiles();tileT=FILMS[i]?FILMS[i].poster:0;tileWait=1.6;drawTile(i,tileT)}
  if(was>=0&&FILMS[was])drawTile(was,FILMS[was].poster);
 }
 bodies.forEach(function(b){b.inert=true});
@@ -205,6 +229,8 @@ if(dlg&&dlg.showModal&&FILMS.length)(function(){
 })();
 
 measure();flatten(true);update();drawStill();
+/* a late font can make a panel taller: fit the panels again */
+if(d.fonts&&d.fonts.addEventListener)d.fonts.addEventListener('loadingdone',function(){fitBodies();sizeTiles()});
 if(d.fonts&&d.fonts.load)Promise.all(['expanded 900 100px Archivo','semi-expanded 800 40px Archivo','600 40px Archivo','600 20px "Martian Mono"'].map(function(f){return d.fonts.load(f).catch(function(){})})).then(function(){measure();rest();moved=false;update();drawStill()});
 addEventListener('load',function(){ask()});
 })();
