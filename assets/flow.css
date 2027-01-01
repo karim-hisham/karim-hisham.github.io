@@ -1,0 +1,293 @@
+/* Chapter 2: workflows and finance operations.
+   Three layouts share one markup: the plain flow (no script, and small screens with movement paused),
+   the composed screen (script, wide), and the pinned scrolling stage (.is-pin, set by flow.js). */
+.x-flow{--side:232px;--x0:310px;--x1:84px;--dots:radial-gradient(circle,#d4dade .75px,transparent 1.15px);
+ --fs:clamp(36px,min(4.3vw,7.4vh),66px);
+ --m:clamp(15px,min(1.19vw,1.9vh),21px);
+ --cw:clamp(248px,min(20.2vw,33vh),336px);--ch:calc(var(--cw) * .74);background:var(--paper)}
+.x-flow-stage{position:relative}
+
+/* ---------- sidebar ---------- */
+.x-flow-rail{display:none}
+html.js .x-flow-rail{display:block;position:absolute;z-index:20;top:0;bottom:0;left:24px;width:var(--side);pointer-events:none}
+.x-flow-side{position:sticky;top:calc(var(--bar) + 12px);margin-top:calc(var(--bar) + 12px);padding:12px;border-radius:22px;background:#fff;color:var(--ink);box-shadow:0 18px 44px #0e1c3126;pointer-events:auto}
+.x-flow-mark{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:9px 14px;border:2px solid var(--ink);border-radius:12px;font-size:16px;font-weight:700;line-height:1}
+.x-flow-mark b{font:900 30px/.8 var(--ui);font-stretch:125%;letter-spacing:-.04em}
+.x-flow-now{display:none}
+.x-flow-side ol button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:none;color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;text-align:left;transition:background .25s}
+.x-flow-side ol button:hover{background:var(--mist)}
+.x-flow-side ol button[aria-current]{background:var(--hl,var(--mist));font-weight:600}
+.x-flow .x-flow-side .btn{display:flex;width:100%;margin-top:10px;background:var(--ink);color:#fff;font-size:15px}
+.x-flow .x-flow-side .btn:hover{background:var(--d3)}
+.x-flow .x-flow-side :focus-visible{outline-color:var(--d3);outline-offset:1px}
+
+/* ---------- opening ---------- */
+.x-flow-open{position:relative;overflow:hidden;min-height:700px;padding:calc(var(--bar) + 30px) var(--x1) 40px var(--x0);background:var(--paper) var(--dots) 0 0/26px 26px}
+html:not(.js) .x-flow{--x0:var(--gut);--x1:var(--gut)}
+.x-flow .x-flow-two{position:absolute;right:-.07em;bottom:-.05em;font-size:min(112vh,62vw);color:#e6e9ea}
+.x-flow-intro{position:relative;z-index:1}
+.x-flow-intro h2{max-width:11.4em;margin:18px 0 22px;font-size:clamp(44px,min(6vw,10.4vh),92px);line-height:1.01}
+.x-flow-lead{max-width:25em;font-size:19px;line-height:1.5;color:var(--text)}
+.x-flow-scatter{position:relative;height:250px;margin-top:40px}
+.x-flow-scatter svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.x-flow-scatter path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;opacity:.55}
+.x-flow-scatter span{position:absolute;display:flex;align-items:center;gap:10px;padding:13px 20px 13px 16px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font-size:clamp(16px,1.25vw,20px);font-weight:600;line-height:1.2;white-space:nowrap;transform:translate(-50%,-50%)}
+.x-flow-scatter span i{width:12px;height:12px;border-radius:50%;background:var(--tone)}
+.x-flow-scatter span:nth-of-type(1){left:10%;top:38%}.x-flow-scatter span:nth-of-type(2){left:30%;top:66%}.x-flow-scatter span:nth-of-type(3){left:50%;top:40%}.x-flow-scatter span:nth-of-type(4){left:69%;top:68%}.x-flow-scatter span:nth-of-type(5){left:88%;top:42%}
+
+/* ---------- one operation ---------- */
+.x-flow-op{position:relative;overflow:hidden;background:var(--tint);color:var(--ink);padding:56px var(--x1) 60px var(--x0)}
+.x-flow-say{font:600 var(--fs)/1.04 var(--say);letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.x-flow-op :focus-visible{outline-color:var(--ink)}
+.x-flow-say span,.x-flow-echo span{display:block}
+.x-flow-echo{display:none}
+.x-flow-map{position:relative;height:540px;margin-top:30px;font-size:var(--m);line-height:1.2}
+.x-flow-map svg,.x-flow-map canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.x-flow-map path{fill:none;stroke:var(--tone);stroke-linecap:round;vector-effect:non-scaling-stroke}
+.x-flow-main{stroke-width:2.5}
+.x-flow-twig{stroke-width:1.5}
+.x-flow-tall{display:none}
+.x-flow-core{position:absolute;left:50%;top:47%;display:flex;align-items:center;height:2.9em;padding:0 1.55em;border-radius:99px;background:var(--tone);color:#fff;font-size:1.3em;font-weight:750;font-stretch:104%;letter-spacing:-.012em;white-space:nowrap;box-shadow:0 0 0 .5em var(--halo);transform:translate(-50%,-50%)}
+.x-flow-steps li,.x-flow-checks li{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);white-space:nowrap;border-radius:99px;transform:translate(-50%,-50%)}
+.x-flow-steps li{display:flex;align-items:center;gap:.6em;height:2.7em;padding:0 1.25em 0 .42em;background:#fff;color:var(--ink);font-weight:650}
+.x-flow-steps i{display:grid;flex:none;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--tone);color:#fff;font-size:.85em;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.x-flow-checks li{padding:.44em 1.05em;border:1.5px solid var(--tone);background:var(--tint);color:var(--ink);font-size:max(14px,.9em);font-weight:500}
+
+/* cards */
+.x-flow-deck{position:relative;margin-top:34px}
+.x-flow-cards{display:flex;flex-wrap:wrap;gap:20px}
+.x-flow-cards>li{width:var(--cw)}
+.x-flow-card{display:flex;flex-direction:column;height:100%;min-height:var(--ch);padding:calc(var(--cw) * .066) calc(var(--cw) * .072);border-radius:24px;background:#fff;color:var(--text);box-shadow:0 14px 32px #0e1c3124}
+.x-flow-card svg{width:100%;height:auto;aspect-ratio:250/80;flex:none;overflow:visible;margin-bottom:auto}
+.x-flow-card h4{margin-top:10px;font-size:max(16px,calc(var(--cw) * .062));font-weight:700;line-height:1.2;letter-spacing:-.012em}
+.x-flow-card p{margin-top:5px;font-size:max(14px,calc(var(--cw) * .05));line-height:1.38}
+.x-flow-card .a{fill:var(--tint)}
+.x-flow-card .b{fill:var(--tone)}
+.x-flow-card .h{fill:var(--tone);fill-opacity:.52}
+.x-flow-card .s{fill:var(--tone);fill-opacity:.42}
+.x-flow-card .wf{fill:#fff}
+.x-flow-card .o{fill:#fff;stroke:var(--tint);stroke-width:2}
+.x-flow-card .l,.x-flow-card .d,.x-flow-card .dash,.x-flow-card .w{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.x-flow-card .l{stroke:var(--tone);stroke-width:2}
+.x-flow-card .d{stroke:var(--tint);stroke-width:2.4}
+.x-flow-card .dash{stroke:var(--tone);stroke-width:1.8;stroke-dasharray:2.5 5}
+.x-flow-card .w{stroke:#fff;stroke-width:2.4}
+.x-flow-next{display:none}
+html.js .x-flow-cards{display:block;position:relative;width:var(--cw);height:var(--ch)}
+html.js .x-flow-cards>li{position:absolute;inset:0;z-index:3}
+html.js .x-flow-cards>li[data-slot="1"]{z-index:2}
+html.js .x-flow-cards>li[data-slot="2"]{z-index:1}
+html.js .x-flow-card{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r));transition:transform .6s var(--out)}
+html.js .x-flow-cards>li:nth-child(1){--r:-4deg}html.js .x-flow-cards>li:nth-child(2){--r:3deg}html.js .x-flow-cards>li:nth-child(3){--r:-2deg}
+html.js .x-flow-cards>li[data-slot="1"]{--dx:-4.5%;--dy:-7%}
+html.js .x-flow-cards>li[data-slot="2"]{--dx:-9%;--dy:-13.5%}
+html.js .x-flow-cards>li.is-away .x-flow-card{transform:translate(-64%,-12%) rotate(-12deg);transition:transform .34s var(--io)}
+html.js .x-flow-next{display:block;position:absolute;z-index:4;inset:-10% 0 -2% -9%;width:auto;border:0;border-radius:28px;background:none;padding:0}
+.x-flow .x-flow-next:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
+
+/* what it tells you: three figures from the data */
+.x-flow-tells{display:flex;flex-wrap:wrap;align-items:flex-end;margin-top:40px;color:var(--ink);line-height:1.3}
+.x-flow-tl{width:100%;margin-bottom:10px;font-size:14px;font-weight:700}
+.x-flow-tells dl{display:flex;align-items:stretch}
+.x-flow-tells dl>div{display:flex;flex-direction:column;justify-content:space-between;padding:0 22px;border-left:1px solid #13253f3d}
+.x-flow-tells dl>div:first-child{padding-left:0;border-left:0}
+.x-flow-tells dt{color:#13253fbf;font-size:14px;font-weight:500}
+.x-flow-tells dd{margin-top:3px;font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x-flow-ill{max-width:9.4em;margin-left:14px;color:#13253fbf;font-size:14px;line-height:1.3}
+
+/* ---------- closing ---------- */
+.x-flow-end{position:relative;overflow:hidden;padding:64px var(--x1) 40px var(--x0);background:var(--paper) var(--dots) 0 0/26px 26px}
+.x-flow-close{position:relative;z-index:2}
+.x-flow-close h3{max-width:8.4em}
+.x-flow-close>p{max-width:22em;margin-top:18px;font-size:18px;line-height:1.5}
+.x-flow .x-flow-acts{display:flex;flex-wrap:wrap;gap:12px;max-width:none;margin-top:26px}
+.x-flow .x-flow-acts .btn{background:var(--ink);color:#fff}
+.x-flow .x-flow-acts .btn:hover{background:var(--d3)}
+.x-flow .x-flow-acts .btn.line{background:#f8f8f6;color:var(--ink)}
+.x-flow .x-flow-acts .btn.line:hover{background:#e9ecee}
+.x-flow .x-flow-acts .btn:focus-visible{outline-color:var(--d3)}
+.x-flow-web{position:relative;height:620px;--mw:clamp(180px,min(19.4vw,31vh),320px)}
+.x-flow-web>svg,.x-flow-web>canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.x-flow-spokes path{vector-effect:non-scaling-stroke;fill:none;stroke:var(--tone);stroke-width:2.5;stroke-linecap:round;stroke-opacity:.62}
+.x-flow-minis li{position:absolute;width:var(--mw);aspect-ratio:250/140;transform:translate(-50%,-50%)}
+.x-flow-minis li:nth-child(1){left:13%;top:60%}.x-flow-minis li:nth-child(2){left:27%;top:87%}.x-flow-minis li:nth-child(3){left:67%;top:87%}.x-flow-minis li:nth-child(4){left:88%;top:55%}.x-flow-minis li:nth-child(5){left:76%;top:19%}
+.x-flow-minis svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.x-flow-minis path{fill:none;stroke:var(--tone);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.x-flow-minis i{position:absolute;width:12.5%;height:10.5%;border-radius:99px;background:var(--tint);border:2px solid var(--tone);transform:translate(-50%,-50%)}
+.x-flow-minis span{position:absolute;left:50%;top:46%;padding:9px 15px;border-radius:99px;background:var(--tone);color:#fff;font-size:clamp(14px,1.05vw,17px);font-weight:650;line-height:1.2;white-space:nowrap;transform:translate(-50%,-50%)}
+.x-flow-gl{position:absolute;left:52%;top:54%;padding:22px 36px;border-radius:99px;background:var(--ink);color:#fff;font-size:clamp(18px,min(1.6vw,2.8vh),25px);font-weight:700;letter-spacing:-.012em;line-height:1.2;white-space:nowrap;box-shadow:0 0 0 11px #13253f1a;transform:translate(-50%,-50%)}
+.x-flow-gl.is-hit{animation:x-flow-hit .7s var(--out)}
+@keyframes x-flow-hit{from{box-shadow:0 0 0 2px #13253f55}to{box-shadow:0 0 0 22px #13253f00}}
+html.still .x-flow-gl{animation:none}
+
+/* ---------- wide screens with script: the composed screen ---------- */
+@media(min-width:901px){
+html.js .x-flow-open,html.js .x-flow-op,html.js .x-flow-end{height:clamp(660px,100vh,1000px);height:clamp(660px,100svh,1000px);min-height:0}
+html.js .x-flow-op{padding:0;overflow:hidden}
+html.js .x-flow-say{position:absolute;z-index:1;left:var(--x0);top:calc(var(--bar) + 24px);font-size:calc(var(--fs) * .62);transform-origin:0 0;white-space:nowrap}
+html.js .x-flow-map{position:absolute;left:var(--x0);right:var(--x1);top:calc(var(--bar) + 52px + var(--fs) * 1.94);bottom:112px;height:auto;margin:0}
+html.js .x-flow-deck{position:absolute;z-index:3;right:var(--x1);bottom:30px;margin:0}
+html.js .x-flow-tells{position:absolute;left:var(--x0);bottom:24px;margin:0}
+html.js .x-flow-end{padding:0}
+html.js .x-flow-close{position:absolute;left:var(--x0);top:calc(var(--bar) + 34px)}
+html.js .x-flow-web{position:absolute;left:var(--x0);right:var(--x1);top:calc(var(--bar) + 8px);bottom:18px;height:auto}
+html.js .x-flow-scatter{position:absolute;left:var(--x0);right:var(--x1);bottom:3%;height:38%;margin:0}
+html.js .x-flow-intro{padding-top:min(5vh,56px)}
+}
+@media(min-width:901px){
+.x-flow-tells{max-width:calc(100% - var(--x0) - var(--x1) - var(--cw) - 30px);align-items:baseline}
+.x-flow-tl{width:auto;margin-right:14px}
+.x-flow-ill{order:1;max-width:none;margin:0 0 10px}
+.x-flow-tells dl{order:2;width:100%}
+.x-flow-tells dl>div{padding:0 16px}
+}
+@media(min-width:901px) and (max-width:1200px){
+.x-flow{--side:208px;--x0:256px;--cw:248px}
+}
+@media(min-width:901px) and (max-width:1100px){
+.x-flow-tells dl>div{max-width:136px;padding:0 12px}
+}
+@media(min-width:901px) and (max-height:720px){
+.x-flow{--cw:236px;--ch:182px}
+.x-flow-card svg{height:54px;aspect-ratio:auto}
+}
+
+/* ---------- the pinned stage ---------- */
+.x-flow.is-pin{height:900vh;height:900svh;overflow:clip}
+.x-flow.is-pin .x-flow-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.x-flow.is-pin .x-flow-open,.x-flow.is-pin .x-flow-op,.x-flow.is-pin .x-flow-end{position:absolute;inset:0;width:100%;height:auto;min-height:0;opacity:0;pointer-events:none}
+.x-flow.is-pin .x-flow-say{font-size:var(--fs)}
+.x-flow.is-pin .x-flow-open{z-index:1}
+.x-flow.is-pin .x-flow-op{z-index:2}
+.x-flow.is-pin .x-flow-end{z-index:3}
+.x-flow.is-pin .is-live{opacity:1;pointer-events:auto}
+.x-flow.is-pin .x-flow-say span{opacity:.28;transition:opacity .35s}
+.x-flow.is-pin .x-flow-say span.is-lit{opacity:1}
+.x-flow.is-pin .x-flow-steps li,.x-flow.is-pin .x-flow-checks li,.x-flow.is-pin .x-flow-core{opacity:0;transform:translate(-50%,-50%) scale(.6);transition:transform .6s var(--out),opacity .22s}
+.x-flow.is-pin .x-flow-map li.is-on,.x-flow.is-pin .x-flow-core.is-on{opacity:1;transform:translate(-50%,-50%)}
+.x-flow.is-pin .x-flow-tells{opacity:0;transition:opacity .4s}
+.x-flow.is-pin .x-flow-tells.is-on{opacity:1}
+.x-flow.is-pin .x-flow-cards>li{will-change:transform}
+
+/* ---------- small screens ---------- */
+@media(min-width:901px){.x-flow.is-pin .x-flow-map{top:calc(var(--bar) + 141px)}}
+
+/* ---------- small screens ---------- */
+@media(max-width:900px){
+.x-flow{--x0:max(20px,calc(50% - 310px));--x1:max(20px,calc(50% - 310px));--fs:clamp(34px,9.4vw,50px);--m:14px;--cw:min(78vw,360px);--ch:max(220px,calc(var(--cw) * .74))}
+html.js .x-flow-rail{left:max(8px,calc(50% - 318px));right:max(8px,calc(50% - 318px));width:auto}
+.x-flow-side{display:flex;align-items:center;top:calc(var(--bar) + 2px);margin-top:calc(var(--bar) + 2px);height:48px;padding:2px 6px 2px 20px;border-radius:99px;box-shadow:0 8px 24px #0e1c3130}
+.x-flow-mark,.x-flow .x-flow-side .btn,.x-flow-all{display:none}
+.x-flow-now{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:650}
+.x-flow-side.is-all .x-flow-now{flex:0 1 auto;margin:0 auto 0 -10px;padding:8px 12px;border-radius:99px;background:var(--mist)}
+.x-flow-side ol{display:flex;flex:none}
+.x-flow-side ol button{justify-content:center;width:44px;min-height:44px;padding:0}
+.x-flow-side ol button:hover,.x-flow-side ol button[aria-current]{background:none}
+.x-flow-side ol button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.x-flow-side ol button::after{content:"";width:10px;height:10px;border-radius:99px;background:var(--tone);opacity:.35;transition:width .3s var(--out),opacity .3s}
+.x-flow-side ol button[aria-current]::after{width:28px;height:14px;opacity:1;background:var(--hl);box-shadow:inset 0 0 0 1.5px var(--tone)}
+.x-flow-open{padding-top:calc(var(--bar) + 84px);min-height:0}
+.x-flow .x-flow-two{font-size:96vw;bottom:-.04em}
+.x-flow-intro h2{font-size:clamp(40px,11vw,68px)}
+.x-flow-lead{font-size:17px}
+.x-flow-scatter{height:330px;margin-top:24px}
+.x-flow-scatter span{padding:11px 16px 11px 13px;font-size:15px}
+.x-flow-scatter span:nth-of-type(1){left:27%;top:10%}.x-flow-scatter span:nth-of-type(2){left:66%;top:30%}.x-flow-scatter span:nth-of-type(3){left:32%;top:50%}.x-flow-scatter span:nth-of-type(4){left:68%;top:70%}.x-flow-scatter span:nth-of-type(5){left:35%;top:90%}
+.x-flow-op{padding-top:48px;padding-bottom:48px}
+.x-flow-say{font-size:calc(var(--fs) * .84)}
+.x-flow.is-pin .x-flow-say{font-size:var(--fs)}
+.x-flow-map{height:430px;margin-top:26px}
+.x-flow-wide{display:none}.x-flow-tall{display:inline}
+.x-flow-core{top:48%;font-size:1.22em}
+.x-flow-steps li{left:calc(var(--px) * 1%);top:calc(var(--py) * 1%);padding:.34em 1.05em .34em .34em}
+.x-flow-checks li{top:calc(var(--py) * 1%);padding:.46em .8em}
+html:not(.js) .x-flow-checks li.x-flow-l{left:0;transform:translate(0,-50%)}
+html:not(.js) .x-flow-checks li.x-flow-r{left:auto;right:0;transform:translate(0,-50%)}
+.x-flow-deck{width:var(--cw);margin:44px auto 0}
+html:not(.js) .x-flow-deck{width:auto}
+.x-flow-tells{display:block;margin-top:28px;text-align:center}
+.x-flow-tl{margin-bottom:8px}
+.x-flow-tells dl{display:grid;grid-template-columns:repeat(3,1fr)}
+.x-flow-tells dl>div,.x-flow-tells dl>div:first-child{padding:0 8px}
+.x-flow-tells dd{font-size:22px}
+.x-flow-ill{max-width:none;margin:10px 0 0}
+.x-flow-end{padding-top:48px}
+.x-flow-close h3{font-size:clamp(36px,10vw,60px)}
+.x-flow-close>p{margin-top:12px;font-size:16px}
+.x-flow .x-flow-acts{gap:10px;margin-top:18px}
+.x-flow-web{height:440px;margin-top:28px;--mw:min(40vw,230px)}
+.x-flow-minis li:nth-child(1){left:22%;top:13%}.x-flow-minis li:nth-child(2){left:24%;top:82%}.x-flow-minis li:nth-child(3){left:76%;top:89%}.x-flow-minis li:nth-child(4){left:77%;top:50%}.x-flow-minis li:nth-child(5){left:77%;top:13%}
+.x-flow-minis i{border-width:1.5px}
+.x-flow-minis span{padding:6px 10px;font-size:14px}
+.x-flow-gl{left:28%;top:48%;padding:16px 18px;font-size:16px;box-shadow:0 0 0 7px #13253f1a}
+
+/* pinned on a phone: a big statement first, then one column that pans up to the cards */
+.x-flow.is-pin .x-flow-op{padding:0;overflow:hidden}
+.x-flow.is-pin .x-flow-say{position:absolute;left:var(--x0);right:var(--x1);top:calc(var(--bar) + 68px)}
+.x-flow.is-pin .x-flow-say span{margin-bottom:.28em}
+.x-flow.is-pin .x-flow-body{position:absolute;left:var(--x0);right:var(--x1);top:calc(var(--bar) + 60px)}
+.x-flow.is-pin .x-flow-echo{display:block;font:600 clamp(17px,4.65vw,26px)/1.16 var(--say);letter-spacing:-.02em;color:var(--ink);opacity:0;transition:opacity .35s}
+.x-flow.is-pin .x-flow-echo.is-on{opacity:1}
+.x-flow.is-pin .x-flow-map{height:var(--mh,360px);margin-top:22px}
+.x-flow.is-pin .x-flow-deck{margin-top:34px}
+.x-flow.is-pin .x-flow-tells{margin-top:18px}
+/* when the map and the cards cannot both fit, the cards take the map's place */
+.x-flow.is-pin .x-flow-op.is-swap .x-flow-deck{margin-top:calc(var(--lift) * -1)}
+.x-flow.is-pin .x-flow-open{padding-top:calc(var(--bar) + 78px)}
+.x-flow.is-pin .x-flow-scatter{position:absolute;left:var(--x0);right:var(--x1);top:var(--st,58%);bottom:60px;height:auto;margin:0}
+.x-flow.is-pin .x-flow-end{padding:0}
+.x-flow.is-pin .x-flow-close{position:absolute;left:var(--x0);right:var(--x1);top:calc(var(--bar) + 70px)}
+.x-flow.is-pin .x-flow-web{position:absolute;left:var(--x0);right:var(--x1);top:var(--wt,50%);bottom:54px;height:auto;margin:0}
+}
+@media(max-width:599px){
+.x-flow{--cw:min(78vw,340px);--ch:166px}
+.x-flow-card{padding:14px 20px 13px}
+.x-flow-card svg{height:62px;aspect-ratio:auto}
+.x-flow-card h4{margin-top:8px}
+.x-flow-card p{margin-top:3px}
+}
+@media(max-width:389px){
+html.js .x-flow-rail{left:4px;right:4px}
+.x-flow-side{padding-left:12px;padding-right:2px}
+.x-flow-now{font-size:14px}
+}
+@media(max-width:599px) and (max-height:740px){
+.x-flow.is-pin .x-flow-close{top:calc(var(--bar) + 62px)}
+.x-flow.is-pin .x-flow-close h3{max-width:none;font-size:clamp(24px,7vw,32px)}
+.x-flow.is-pin .x-flow-close>p{margin-top:8px;font-size:15px;line-height:1.4}
+.x-flow.is-pin .x-flow-acts{gap:8px;margin-top:12px}
+.x-flow.is-pin .x-flow-acts .btn{min-height:44px;padding:9px 18px;font-size:15px}
+.x-flow.is-pin .x-flow-web{--mw:34vw;bottom:50px}
+.x-flow.is-pin .x-flow-gl{padding:12px 13px;font-size:14px}
+}
+/* the shortest phones: lower cards, so the figures stay above the number strip */
+@media(max-width:599px) and (max-height:600px){
+.x-flow{--ch:122px}
+.x-flow-card{padding:10px 18px}
+.x-flow-card svg{height:42px}
+.x-flow-card h4{margin-top:5px;font-size:16px}
+.x-flow.is-pin .x-flow-echo{font-size:16px}
+.x-flow-tl{margin-bottom:4px}
+.x-flow-tells dt{line-height:1.2}
+.x-flow-tells dl>div,.x-flow-tells dl>div:first-child{padding:0 4px}
+.x-flow-tells dd{font-size:19px}
+.x-flow-ill{margin-top:6px}
+}
+@media(max-width:900px) and (min-width:600px){
+.x-flow{--m:17px;--cw:350px}
+.x-flow-map{height:560px}
+.x-flow-web{height:560px}
+.x-flow-minis span{font-size:15px}
+.x-flow-gl{font-size:19px;padding:20px 28px}
+}
+@media(max-width:900px) and (min-width:600px){
+.x-flow.is-pin .x-flow-op:not(.is-swap) .x-flow-tells{margin-top:32px}
+}
+/* a small window that is nearly square: one line of heading, and the height left decides how big the small maps are */
+@media(max-width:900px) and (min-width:600px) and (max-height:860px){
+.x-flow.is-pin .x-flow-close h3{max-width:none;font-size:clamp(32px,6.4vw,50px)}
+.x-flow.is-pin .x-flow-close>p{max-width:none;margin-top:8px}
+.x-flow.is-pin .x-flow-acts{margin-top:14px}
+.x-flow.is-pin .x-flow-web{--mw:clamp(132px,26vh,230px)}
+}
+@media print{.x-flow-rail{display:none!important}}

@@ -3,35 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reports | Finance operations, proof of concept</title>
-<meta name="description" content="Four sample finance reports on invented data: management P&amp;L, 13-week cash, close status and balance sheet review.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20data-p%3D%22route%22%20fill%3D%22%232f55d4%22%20d%3D%22M50%2050L32.4%207.5Q50%2013%2067.6%207.5Z%22%2F%3E%3Cpath%20data-p%3D%22day%22%20fill%3D%22%23ffc233%22%20d%3D%22M50%2050L67.6%207.5Q76.2%2023.8%2092.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22close%22%20fill%3D%22%230b7d5d%22%20d%3D%22M50%2050L92.5%2032.4Q87%2050%2092.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22cash%22%20fill%3D%22%235cc8f2%22%20d%3D%22M50%2050L92.5%2067.6Q76.2%2076.2%2067.6%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22plan%22%20fill%3D%22%23ff6a3d%22%20d%3D%22M50%2050L67.6%2092.5Q50%2087%2032.4%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22review%22%20fill%3D%22%23b3246b%22%20d%3D%22M50%2050L32.4%2092.5Q23.8%2076.2%207.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22standards%22%20fill%3D%22%23b7a1ff%22%20d%3D%22M50%2050L7.5%2067.6Q13%2050%207.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22industries%22%20fill%3D%22%23c9dd3e%22%20d%3D%22M50%2050L7.5%2032.4Q23.8%2023.8%2032.4%207.5Z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E">
-<script>/* a skipped page transition is not an error */['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(q){if(q&&q.catch)q.catch(function(){})})})})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="../assets/web.css">
+<title>Reports have moved | Kareem Hesham</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://karim-hisham.github.io/reports.html">
+<script>/* keep old links such as #r-cash or #r3 working */(function(h){var m={'r-pl':'plan','r-cash':'cash','r-st':'close','r-bs':'close',r1:'board',r2:'aging',r3:'movement',r4:'cash',r5:'plan',r6:'close'};h=h.slice(1);location.replace('../reports.html'+(h?'#'+(m[h]||h):''))})(location.hash)</script>
+<meta http-equiv="refresh" content="0; url=../reports.html">
 </head>
-<body data-up="../" data-part="plan" data-at="Sample reports">
-<a class="skip" href="#main">Skip to content</a>
-<header class="w-bar"><a class="w-name" href="../index.html">Kareem Hesham</a>
-<button class="w-loc" type="button" aria-haspopup="dialog"><svg class="mini" aria-hidden="true" viewBox="0 0 100 100"><path data-p="route" fill="#2f55d4" d="M50 50L32.4 7.5Q50 13 67.6 7.5Z"/><path data-p="day" fill="#ffc233" d="M50 50L67.6 7.5Q76.2 23.8 92.5 32.4Z"/><path data-p="close" fill="#0b7d5d" d="M50 50L92.5 32.4Q87 50 92.5 67.6Z"/><path data-p="cash" fill="#5cc8f2" d="M50 50L92.5 67.6Q76.2 76.2 67.6 92.5Z"/><path data-p="plan" fill="#ff6a3d" d="M50 50L67.6 92.5Q50 87 32.4 92.5Z"/><path data-p="review" fill="#b3246b" d="M50 50L32.4 92.5Q23.8 76.2 7.5 67.6Z"/><path data-p="standards" fill="#b7a1ff" d="M50 50L7.5 67.6Q13 50 7.5 32.4Z"/><path data-p="industries" fill="#c9dd3e" d="M50 50L7.5 32.4Q23.8 23.8 32.4 7.5Z"/><circle cx="50" cy="50" r="8"/></svg><span><small>You are here</small><b>The whole web</b></span></button>
-<button class="w-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Main"><a href="../poc/index.html" aria-current="page">How it works</a><a href="../planning.html">Planning</a><a href="../showroom.html">Showroom</a><a href="../library.html">Library</a><a href="../about.html">Experience</a><a class="go" href="../index.html#contact">Get in touch</a></nav></header>
-<div class="w-sub"><nav aria-label="In this section"><a href="index.html">Overview</a><a href="architecture.html">Architecture</a><a href="capabilities.html">Capabilities</a><a href="reports.html" aria-current="page">Reports</a><a href="index.html#pilot">Pilot</a><a href="slides.html">Slides</a></nav></div>
-<main id="main">
-
-<section class="w-land"><div class="w-stage"></div><div class="w-sheet"><h1>Reports that open with the answer</h1><p>The title states the finding. The figures under it prove it.</p></div></section>
-<section><div class="wrap">
-<div class="tabs" role="tablist" aria-label="Sample reports"><button type="button" role="tab" id="t-r-pl" aria-controls="r-pl">Management P&amp;L</button><button type="button" role="tab" id="t-r-cash" aria-controls="r-cash">13-week cash</button><button type="button" role="tab" id="t-r-st" aria-controls="r-st">Close status</button><button type="button" role="tab" id="t-r-bs" aria-controls="r-bs">Balance sheet review</button></div>
-<div class="rep" id="r-pl" role="tabpanel" aria-labelledby="t-r-pl"><p class="flag">Illustrative. Every name and figure here is invented. Amounts are in thousands, with no currency.</p><h2 id="pl-title"></h2><p>Select a group to fold it. Costs and adverse variances are in red brackets.</p><div class="kp" id="pl-k"></div><div class="cols"><div><h3>Actual against plan</h3><div class="scroll"><table class="fin" data-pl></table></div></div><div><h3>What moved the result</h3><div id="pl-ch"></div><div class="lk"><span><i style="background:var(--c-pos)"></i>Better than plan</span><span><i style="background:var(--c-neg)"></i>Worse than plan</span></div></div></div></div>
-<div class="rep" id="r-cash" role="tabpanel" aria-labelledby="t-r-cash" hidden><p class="flag">Illustrative. Every name and figure here is invented. Amounts are in thousands, with no currency.</p><h2 id="cash-title"></h2><p>Moving one supplier payment by a week would keep cash above the minimum.</p><div class="kp" id="cash-k"></div><h3>Closing cash by week</h3><div class="scroll"><div id="cash-ch" style="min-width:620px"></div></div><details><summary>Show the figures as a table</summary><div class="scroll"><table class="fin" id="cash-t"></table></div></details></div>
-<div class="rep" id="r-st" role="tabpanel" aria-labelledby="t-r-st" hidden><p class="flag">Illustrative. Every name and figure here is invented.</p><h2 id="st-title"></h2><p>Lines complete by track, with the decisions that would release the rest.</p><div class="kp" id="st-k"></div><div class="cols"><div><h3>Progress by track</h3><div class="bars" id="st-bars"></div></div><div><h3>Decisions needed</h3><ul class="dec"><li><b>Approve the three late revenue corrections</b><span>Releases revenue and then reporting</span></li><li><b>Confirm the cut-off for supplier invoices</b><span>Releases the last four payables lines</span></li><li><b>Agree the start date for two new assets</b><span>Releases depreciation</span></li></ul></div></div></div>
-<div class="rep" id="r-bs" role="tabpanel" aria-labelledby="t-r-bs" hidden><p class="flag">Illustrative. Every name and figure here is invented. Amounts are in thousands, with no currency.</p><h2 id="bs-title"></h2><p>Each balance is compared with its support and given a verdict.</p><div class="kp" id="bs-k"></div><div class="scroll"><table class="fin" id="bs-t"></table></div></div>
-</div></section>
-</main>
-<footer class="w-foot"><div><span>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</span><span><a href="../index.html#contact">Contact</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a><a href="../poc/terms.html">Terms of use</a></span></div></footer>
-<script src="../assets/corpus.js"></script><script src="../assets/web.js"></script><script src="../assets/ui.js"></script>
-<script src="assets/site.js"></script>
+<body style="margin:0;padding:40px 24px;background:#f8f8f6;color:#13253f;font:400 17px/1.55 Archivo,Arial,sans-serif">
+<h1 style="font-size:24px;margin:0 0 12px">This page has moved</h1>
+<p><a style="color:#335e8b" href="../reports.html">Open the reports</a></p>
 </body>
 </html>

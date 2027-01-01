@@ -1,70 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tone="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.add('js')</script>
 <title>Architecture | Finance operations, proof of concept</title>
 <meta name="description" content="Five stages, one return loop and a set of fixed rules: how the finance operations concept fits together.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20data-p%3D%22route%22%20fill%3D%22%232f55d4%22%20d%3D%22M50%2050L32.4%207.5Q50%2013%2067.6%207.5Z%22%2F%3E%3Cpath%20data-p%3D%22day%22%20fill%3D%22%23ffc233%22%20d%3D%22M50%2050L67.6%207.5Q76.2%2023.8%2092.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22close%22%20fill%3D%22%230b7d5d%22%20d%3D%22M50%2050L92.5%2032.4Q87%2050%2092.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22cash%22%20fill%3D%22%235cc8f2%22%20d%3D%22M50%2050L92.5%2067.6Q76.2%2076.2%2067.6%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22plan%22%20fill%3D%22%23ff6a3d%22%20d%3D%22M50%2050L67.6%2092.5Q50%2087%2032.4%2092.5Z%22%2F%3E%3Cpath%20data-p%3D%22review%22%20fill%3D%22%23b3246b%22%20d%3D%22M50%2050L32.4%2092.5Q23.8%2076.2%207.5%2067.6Z%22%2F%3E%3Cpath%20data-p%3D%22standards%22%20fill%3D%22%23b7a1ff%22%20d%3D%22M50%2050L7.5%2067.6Q13%2050%207.5%2032.4Z%22%2F%3E%3Cpath%20data-p%3D%22industries%22%20fill%3D%22%23c9dd3e%22%20d%3D%22M50%2050L7.5%2032.4Q23.8%2023.8%2032.4%207.5Z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E">
-<script>/* a skipped page transition is not an error */['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(q){if(q&&q.catch)q.catch(function(){})})})})</script>
+<meta property="og:title" content="Architecture | Finance operations, proof of concept"><meta property="og:description" content="Five stages, one return loop and a set of fixed rules: how the finance operations concept fits together."><meta property="og:type" content="website"><meta property="og:image" content="https://karim-hisham.github.io/assets/og.jpg">
+<meta name="theme-color" content="#0e1c31">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath fill='%23e6bfa8' d='M0 0h9v9H0z'/%3E%3Cpath fill='%23afcdbd' d='M10.500 0h9v9h-9z'/%3E%3Cpath fill='%23adc7e0' d='M21 0h9v9h-9z'/%3E%3Cpath fill='%23c9c3e2' d='M0 10.500h9v9H0z'/%3E%3Cpath fill='%23ead7a6' d='M10.500 10.500h9v9h-9z'/%3E%3Cpath fill='%2313253f' d='M21 10.500h9v9h-9z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Bricolage+Grotesque:opsz,wght@12..96,200..800&amp;family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/inner.css">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="../assets/web.css">
 </head>
-<body data-up="../" data-part="route" data-at="Architecture">
+<body data-page="inner" data-ch="4">
 <a class="skip" href="#main">Skip to content</a>
-<header class="w-bar"><a class="w-name" href="../index.html">Kareem Hesham</a>
-<button class="w-loc" type="button" aria-haspopup="dialog"><svg class="mini" aria-hidden="true" viewBox="0 0 100 100"><path data-p="route" fill="#2f55d4" d="M50 50L32.4 7.5Q50 13 67.6 7.5Z"/><path data-p="day" fill="#ffc233" d="M50 50L67.6 7.5Q76.2 23.8 92.5 32.4Z"/><path data-p="close" fill="#0b7d5d" d="M50 50L92.5 32.4Q87 50 92.5 67.6Z"/><path data-p="cash" fill="#5cc8f2" d="M50 50L92.5 67.6Q76.2 76.2 67.6 92.5Z"/><path data-p="plan" fill="#ff6a3d" d="M50 50L67.6 92.5Q50 87 32.4 92.5Z"/><path data-p="review" fill="#b3246b" d="M50 50L32.4 92.5Q23.8 76.2 7.5 67.6Z"/><path data-p="standards" fill="#b7a1ff" d="M50 50L7.5 67.6Q13 50 7.5 32.4Z"/><path data-p="industries" fill="#c9dd3e" d="M50 50L7.5 32.4Q23.8 23.8 32.4 7.5Z"/><circle cx="50" cy="50" r="8"/></svg><span><small>You are here</small><b>The whole web</b></span></button>
-<button class="w-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Main"><a href="../poc/index.html" aria-current="page">How it works</a><a href="../planning.html">Planning</a><a href="../showroom.html">Showroom</a><a href="../library.html">Library</a><a href="../about.html">Experience</a><a class="go" href="../index.html#contact">Get in touch</a></nav></header>
-<div class="w-sub"><nav aria-label="In this section"><a href="index.html">Overview</a><a href="architecture.html" aria-current="page">Architecture</a><a href="capabilities.html">Capabilities</a><a href="reports.html">Reports</a><a href="index.html#pilot">Pilot</a><a href="slides.html">Slides</a></nav></div>
+<header class="bar"><a class="brand" href="../index.html">Kareem Hesham</a>
+<nav class="pill" id="nav" aria-label="Main"><a href="../index.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 9h4l2-6 3 11 2-5h3"/></svg>Story</a><a href="../index.html#workflows"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M5 7.4 11 4M5 8.6 11 12"/></svg>Workflows</a><a href="../reports.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 14V8M6.700 14V3M11.300 14V6M15 14H1"/></svg>Reports</a><a href="../index.html#ai" aria-current="page"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M9 1 4 9h4l-1 6 5-8H8z"/></svg>AI</a><a href="../index.html#markets"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 15s5-4.600 5-8.500A5 5 0 0 0 3 6.500C3 10.400 8 15 8 15z"/><circle cx="8" cy="6.500" r="1.700"/></svg>Markets</a><a href="../about.html"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2.500 15c.6-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5"/></svg>Introduction</a></nav>
+<a class="talk" href="../index.html#contact">Get in touch</a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/></svg></button></header>
+<nav class="strip" aria-label="Chapters"><a href="../index.html#before" aria-label="1. Before"><b aria-hidden="true">1</b><span aria-hidden="true">Before</span><i></i></a><a href="../index.html#workflows" aria-label="2. Workflows"><b aria-hidden="true">2</b><span aria-hidden="true">Workflows</span><i></i></a><a href="../index.html#reports" aria-label="3. Reports"><b aria-hidden="true">3</b><span aria-hidden="true">Reports</span><i></i></a><a href="../index.html#ai" aria-label="4. AI"><b aria-hidden="true">4</b><span aria-hidden="true">AI</span><i></i></a><a href="../index.html#markets" aria-label="5. Markets"><b aria-hidden="true">5</b><span aria-hidden="true">Markets</span><i></i></a><a href="../index.html#me" aria-label="6. Introduction"><b aria-hidden="true">6</b><span aria-hidden="true">Introduction</span><i></i></a><button class="still-btn" type="button" aria-pressed="false" aria-label="Pause movement"><svg class="hold" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="go" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></button></nav>
 <main id="main">
-
-<section class="w-land"><div class="w-stage"></div><div class="w-sheet"><h1>Five stages and one way back</h1><p>Every piece of work follows the same path. Select any part of the map to read what it does.</p></div></section>
-<section><div class="wrap">
-<div class="map">
+<section class="in-band ch4 tabbed" data-tone="light" data-bar="#c9c3e2">
+<span class="n in-num" aria-hidden="true">4</span>
+<div class="wrap in-head"><p class="idx" aria-hidden="true">04</p><h1 class="blocky">Five stages and one way back</h1><p class="in-lead">Every piece of work follows the same path. Select any part of the map to read what it does.</p></div>
+<nav class="wrap in-tabs" aria-label="In this section"><a href="index.html">Overview</a><a href="architecture.html" aria-current="page">Architecture</a><a href="capabilities.html">Capabilities</a><a href="index.html#pilot">Pilot</a><a href="slides.html">Slides</a></nav>
+<i class="corner" aria-hidden="true"></i>
+</section>
+<section class="in-sec white" data-tone="light" data-bar="#ffffff">
+<div class="wrap">
+<h2 class="vh">The map</h2><div class="map">
 <button class="feed" type="button" data-stage="intake" aria-pressed="false"><b>Daily intake</b><span>Meetings, email and chat become one tracker with owners and sources.</span></button>
-<button class="sheet route" type="button" data-stage="route" aria-pressed="false"><span class="n">Stage 1</span><span class="nm">Route</span><span class="d">Reads the request and decides who takes it.</span><span class="o">Leaves with a clear owner</span></button>
-<button class="sheet prepare" type="button" data-stage="prepare" aria-pressed="false"><span class="n">Stage 2</span><span class="nm">Prepare</span><span class="d">Builds the file from its sources.</span><span class="o">Leaves with a hand-off note</span></button>
-<button class="sheet review" type="button" data-stage="review" aria-pressed="false"><span class="n">Stage 3</span><span class="nm">Review</span><span class="d">Checks the file and gives a verdict.</span><span class="o">Leaves with a verdict</span></button>
-<button class="sheet read" type="button" data-stage="read" aria-pressed="false"><span class="n">Stage 4</span><span class="nm">Executive read</span><span class="d">Reads it as a senior reader would.</span><span class="o">Leaves with one clear message</span></button>
-<button class="sheet people" type="button" data-stage="people" aria-pressed="false"><span class="n">Stage 5</span><span class="nm">People</span><span class="d">Approve, post and send.</span><span class="o">Leaves with a signature</span></button>
+<button class="sheet route" type="button" data-stage="route" aria-pressed="false"><span class="giant" aria-hidden="true"><i class="n">1</i></span><span class="stg">Stage 1</span><span class="nm">Route</span><span class="d">Reads the request and decides who takes it.</span><span class="o">Leaves with a clear owner</span><span class="flow-dot" aria-hidden="true"></span></button>
+<button class="sheet prepare" type="button" data-stage="prepare" aria-pressed="false"><span class="giant" aria-hidden="true"><i class="n">2</i></span><span class="stg">Stage 2</span><span class="nm">Prepare</span><span class="d">Builds the file from its sources.</span><span class="o">Leaves with a hand-off note</span><span class="flow-dot" aria-hidden="true"></span></button>
+<button class="sheet review" type="button" data-stage="review" aria-pressed="false"><span class="giant" aria-hidden="true"><i class="n">3</i></span><span class="stg">Stage 3</span><span class="nm">Review</span><span class="d">Checks the file and gives a verdict.</span><span class="o">Leaves with a verdict</span><span class="flow-dot" aria-hidden="true"></span></button>
+<button class="sheet read" type="button" data-stage="read" aria-pressed="false"><span class="giant" aria-hidden="true"><i class="n">4</i></span><span class="stg">Stage 4</span><span class="nm">Executive read</span><span class="d">Reads it as a senior reader would.</span><span class="o">Leaves with one clear message</span><span class="flow-dot" aria-hidden="true"></span></button>
+<button class="sheet people" type="button" data-stage="people" aria-pressed="false"><span class="giant" aria-hidden="true"><i class="n">5</i></span><span class="stg">Stage 5</span><span class="nm">People</span><span class="d">Approve, post and send.</span><span class="o">Leaves with a signature</span><span class="flow-dot" aria-hidden="true"></span></button>
 <div class="loop" aria-hidden="true"></div><div class="loop-t">Returned to the preparer, twice at most</div>
 <button class="base" type="button" data-stage="stand" aria-pressed="false"><b>House standards</b><span>One set of formats, wording and definitions under every stage.</span></button>
 </div>
 <div class="detail" data-detail aria-live="polite"></div>
 <script type="application/json" id="stage-data">{"intake":{"t":"Daily intake","c":"9 skills","a":"Requests reach a finance team through meetings, email and chat. This group gathers them into one tracker, ranks them and reports where things stand.","b":"Every line keeps a link to where it came from, so anyone can check what was actually asked."},"route":{"t":"Route","c":"3 skills","a":"A request can be a plain sentence. The router decides which skill should take it, in what order, and who will review the result.","b":"It also knows where each file stands, so “is the pack ready?” has an answer."},"prepare":{"t":"Prepare","c":"10 skills","a":"Preparers build the file: a reconciliation, a draft entry, a cash forecast, a report or an audit workpaper.","b":"Each file ends with a hand-off note that states what was done, what it ties to and what is still open."},"review":{"t":"Review","c":"7 skills","a":"A reviewer reads the file separately from the skill that built it. It gives one of three verdicts: the file passes, passes with points to fix, or goes back.","b":"A file can be returned twice on the same point. After that, a person decides."},"read":{"t":"Executive read","c":"1 skill","a":"The last check reads the file the way a senior reader would. It asks whether the message is clear and what question will come back.","b":"This is where correct but unclear work is caught."},"people":{"t":"People","c":"No skill works here","a":"People approve, post and send. No skill records an entry, pays a supplier or sends a report outside the team.","b":"Preparation and checking are already done, so the time goes to judgement."},"stand":{"t":"House standards","c":"11 skills","a":"Formats, wording, definitions and policies live in one place. Every other skill follows them.","b":"A change to a standard is made once and reaches every output."}}</script>
-</div></section>
-
-<section><div class="wrap">
-<div class="head"><h2>One file, start to finish</h2><p class="lead">A payables reconciliation is returned once, corrected and approved. All figures are illustrative.</p></div>
-<div class="walk" data-walk><div><ol><li><button type="button"><i class="route"></i>Route</button></li><li><button type="button"><i class="prepare"></i>Prepare, first version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="prepare"></i>Prepare, second version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="read"></i>Executive read</button></li><li><button type="button"><i class="people"></i>People</button></li></ol><div class="walk-nav"><button class="btn" type="button" data-prev>Back</button><button class="btn solid" type="button" data-next>Next step</button></div></div>
-<div aria-live="polite"><article class="doc route"><p class="who" style="margin-top:0">Route</p><h3>“Please prepare the payables reconciliation for the month”</h3><p>The router picks the preparer, names the reviewer and logs the request in the tracker.</p></article>
-<article class="doc prepare" hidden><p class="who" style="margin-top:0">Prepare, first version</p><h3>The ledger and the supplier listing differ by 5,400</h3><table><tr><td>Ledger balance</td><td class="num">482,300</td></tr><tr><td>Supplier listing</td><td class="num">476,900</td></tr><tr class="t"><td>Difference</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> tied to both reports. The difference is open and not yet explained.</p></article>
-<article class="doc review" hidden><span class="stamp bad">Return</span><p class="who" style="margin-top:0">Review</p><h3>The difference has to be explained before this can pass</h3><p>The balance ties to its sources, but 5,400 has no explanation. The file goes back with one point to answer.</p></article>
-<article class="doc prepare" hidden><p class="who" style="margin-top:0">Prepare, second version</p><h3>The difference is now explained in full</h3><table><tr><td>Goods received, not yet invoiced</td><td class="num">4,150</td></tr><tr><td>Supplier invoice entered twice</td><td class="num">1,250</td></tr><tr class="t"><td>Difference explained</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> nothing is left unexplained. One correction is proposed.</p></article>
-<article class="doc review" hidden><span class="stamp ok">Pass with points</span><p class="who" style="margin-top:0">Review</p><h3>Supported, with one point to act on</h3><p>Cancel the duplicate invoice before the next payment run. Nothing else is open.</p></article>
-<article class="doc read" hidden><p class="who" style="margin-top:0">Executive read</p><h3>Payables are supported, and one duplicate of 1,250 needs cancelling before payment</h3><p>That is the sentence the manager reads first. The detail sits behind it.</p></article>
-<article class="doc people" hidden><span class="stamp ok">Approved</span><p class="who" style="margin-top:0">People</p><h3>A manager approves the file, and a person posts the correction</h3><p>The approval, the file and both versions stay together, so the history can be followed later.</p></article></div></div>
-</div></section>
-
-<section class="on-paper"><div class="wrap"><div class="head"><h2>The story behind the map</h2></div><div class="story">
+</div>
+</section>
+<section class="in-sec" data-tone="light" data-bar="#f8f8f6">
+<div class="wrap">
+<div class="in-h"><h2 class="blocky">One file, start to finish</h2><p>A payables reconciliation is returned once, corrected and approved. All figures are illustrative.</p></div>
+<div class="walk" data-walk><div><ol><li><button type="button"><i class="route"></i>Route</button></li><li><button type="button"><i class="prepare"></i>Prepare, first version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="prepare"></i>Prepare, second version</button></li><li><button type="button"><i class="review"></i>Review</button></li><li><button type="button"><i class="read"></i>Executive read</button></li><li><button type="button"><i class="people"></i>People</button></li></ol><div class="walk-nav"><button class="btn line" type="button" data-prev>Back</button><button class="btn" type="button" data-next>Next step</button></div></div>
+<div aria-live="polite"><article class="doc route"><p class="who">Route</p><h3>“Please prepare the payables reconciliation for the month”</h3><p>The router picks the preparer, names the reviewer and logs the request in the tracker.</p></article>
+<article class="doc prepare" hidden><p class="who">Prepare, first version</p><h3>The ledger and the supplier listing differ by 5,400</h3><table><tr><td>Ledger balance</td><td class="num">482,300</td></tr><tr><td>Supplier listing</td><td class="num">476,900</td></tr><tr class="t"><td>Difference</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> tied to both reports. The difference is open and not yet explained.</p></article>
+<article class="doc review" hidden><span class="stamp bad">Return</span><p class="who">Review</p><h3>The difference has to be explained before this can pass</h3><p>The balance ties to its sources, but 5,400 has no explanation. The file goes back with one point to answer.</p></article>
+<article class="doc prepare" hidden><p class="who">Prepare, second version</p><h3>The difference is now explained in full</h3><table><tr><td>Goods received, not yet invoiced</td><td class="num">4,150</td></tr><tr><td>Supplier invoice entered twice</td><td class="num">1,250</td></tr><tr class="t"><td>Difference explained</td><td class="num">5,400</td></tr></table><p><b>Hand-off note:</b> nothing is left unexplained. One correction is proposed.</p></article>
+<article class="doc review" hidden><span class="stamp ok">Pass with points</span><p class="who">Review</p><h3>Supported, with one point to act on</h3><p>Cancel the duplicate invoice before the next payment run. Nothing else is open.</p></article>
+<article class="doc read" hidden><p class="who">Executive read</p><h3>Payables are supported, and one duplicate of 1,250 needs cancelling before payment</h3><p>That is the sentence the manager reads first. The detail sits behind it.</p></article>
+<article class="doc people" hidden><span class="stamp ok">Approved</span><p class="who">People</p><h3>A manager approves the file, and a person posts the correction</h3><p>The approval, the file and both versions stay together, so the history can be followed later.</p></article></div></div>
+</div>
+</section>
+<section class="in-sec white" data-tone="light" data-bar="#ffffff">
+<div class="wrap"><div class="in-h"><h2 class="blocky">The story behind the map</h2></div><div class="story">
 <div><h3>It begins with a list</h3><p>A finance team rarely lacks effort. What it lacks is one list. The first skills did nothing clever: they read where requests arrive and wrote them down in one place, with an owner and a source.</p></div>
 <div><h3>Then the work itself</h3><p>Once the list was reliable, the repeating files could follow: reconciliations, entries, bank matching, forecasts and reports. Each became a skill that prepares a draft in the same way every time.</p></div>
 <div><h3>Then doubt, on purpose</h3><p>A draft that arrives quickly is only useful if someone questions it. So the reviewer was kept apart from the preparer, with the right to send work back.</p></div>
-<div><h3>And it ends with a person</h3><p>Nothing leaves the loop without one. The system prepares and checks. Responsibility stays with the person who signs.</p></div></div></div></section>
-
-<section><div class="wrap"><div class="head"><h2>Rules that do not change</h2></div>
+<div><h3>And it ends with a person</h3><p>Nothing leaves the loop without one. The system prepares and checks. Responsibility stays with the person who signs.</p></div></div></div>
+</section>
+<section class="in-sec" data-tone="light" data-bar="#f8f8f6">
+<div class="wrap"><div class="in-h"><h2 class="blocky">Rules that do not change</h2></div>
 <div class="rules"><div><h3>Skills draft only</h3><p>They do not post entries, make payments or send reports outside the team.</p></div><div><h3>People approve</h3><p>Each type of work has a named approver before it moves.</p></div><div><h3>Every figure has a source</h3><p>A number that cannot be traced back is returned.</p></div><div><h3>Preparer and reviewer are separate</h3><p>No skill passes its own work.</p></div><div><h3>Two returns, then a person</h3><p>The same point cannot circle forever.</p></div><div><h3>Ledger access is read-only</h3><p>Skills read the ledger through exports or read-only access.</p></div></div>
-</div></section>
-
-<section class="on-paper" id="status"><div class="wrap"><div class="head"><h2>What has run, and what is still a concept</h2></div>
+</div>
+</section>
+<section class="in-sec white" id="status" data-tone="light" data-bar="#ffffff">
+<div class="wrap"><div class="in-h"><h2 class="blocky">What has run, and what is still a concept</h2></div>
 <div class="state"><div class="live"><h3>Has run in a live team</h3><p>Daily capture, triage, team plans, the close checklist, readiness reporting, bank line matching and the first review skills.</p></div><div class="plan"><h3>Still to be proven</h3><p>The full loop as drawn here: a formal hand-off note, three verdicts and the two-return limit. It has been traced on paper against typical requests. A pilot would test it in practice.</p></div></div>
-</div></section>
+</div>
+</section>
+<section class="in-next" aria-label="Where to next" data-tone="light" data-bar="#eceff1"><div class="wrap">
+<a class="nx" href="capabilities.html">Browse the capabilities</a>
+<a class="nx" href="index.html#pilot">How a pilot works</a>
+<a class="nx" href="slides.html">Open the slides</a>
+<a class="btn" href="../index.html#contact">Get in touch</a></div></section>
 </main>
-<footer class="w-foot"><div><span>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</span><span><a href="../index.html#contact">Contact</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a><a href="../poc/terms.html">Terms of use</a></span></div></footer>
-<script src="../assets/corpus.js"></script><script src="../assets/web.js"></script><script src="../assets/ui.js"></script>
+<footer class="foot dark"><div class="in"><p>© 2027 Kareem Hesham. All rights reserved.<br>Every figure shown in a sample is invented.</p><nav aria-label="Footer"><a href="../reports.html">Reports</a><a href="../showroom.html">Industries</a><a href="../library.html">Module library</a><a href="../poc/index.html">How the AI skills work</a><a href="../poc/slides.html">Slides</a><a href="../poc/terms.html">Terms of use</a><a href="https://www.linkedin.com/in/kareemhisham" target="_blank" rel="noopener">LinkedIn</a></nav></div></footer>
+<script src="../assets/base.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

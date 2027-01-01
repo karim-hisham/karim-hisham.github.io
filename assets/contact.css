@@ -1,0 +1,74 @@
+/* Contact: a checker with "Say hello" on the left, the form on the right */
+.x-contact{position:relative;display:grid;grid-template-columns:42% 58%;min-height:100svh;background:var(--paper)}
+.x-contact-side{position:relative;overflow:hidden;--sq:14vw;--fs:min(13.4vw,21.5svh);min-height:calc(var(--sq) * 5)}
+.x-contact-checker{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;align-content:start}
+.x-contact-checker i,.x-contact-photo{display:block;width:100%;aspect-ratio:1}
+.x-contact-checker i{background:var(--num);transition:background-color .6s}
+.x-contact-checker>:nth-child(even){background-color:var(--t6)}
+.x-contact-photo{height:auto;object-fit:cover;border-radius:0}
+.x-contact-checker i.swap{transition-duration:.15s}
+.x-contact-hello{position:absolute;left:clamp(14px,1.8vw,34px);top:calc(var(--sq) * 2 + .8vw);font:850 var(--fs)/.94 var(--ui);font-stretch:112%;letter-spacing:-.045em;color:var(--ink);pointer-events:none}
+.x-contact-arrow{position:absolute;right:calc(var(--sq) * .12);top:calc(var(--sq) * 2 + .8vw + var(--fs) * .44);width:calc(var(--sq) * .68);height:calc(var(--sq) * .34);fill:none;stroke:var(--ink);stroke-width:14;pointer-events:none}
+.x-contact-main{min-width:0;padding:calc(var(--bar) + clamp(20px,3svh,52px)) calc(var(--gut) + var(--strip)) clamp(36px,5svh,72px) clamp(36px,5vw,80px)}
+.x-contact-main h2{max-width:11.5em;font-size:clamp(34px,min(3.9vw,6.4svh),62px);margin-bottom:24px}
+.x-contact-main h2:focus{outline:none}
+.x-contact-form{position:relative;max-width:700px}
+.x-contact fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+.x-contact legend,.x-contact-field label{display:block;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:var(--ink)}
+.x-contact legend{margin-bottom:10px}
+.x-contact legend span{margin-left:6px;font-weight:400;color:var(--muted)}
+.x-contact-pills{display:flex;flex-wrap:wrap;gap:12px 8px}
+.x-contact-pill{position:relative;display:inline-flex}
+.x-contact-pill input{position:absolute;opacity:0;width:1px;height:1px;left:18px;top:50%;margin:0}
+.x-contact-pill label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #13253f8c;font-size:16px;font-weight:500;line-height:1.2;color:var(--ink);cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s}
+.x-contact-pill label:hover{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.x-contact-pill input:checked+label{background:var(--ink);color:#fff;box-shadow:none}
+.x-contact-pill input:focus-visible+label{outline:3px solid var(--d3);outline-offset:3px}
+.x-contact-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.x-contact-field{margin:2px 0 12px}
+.x-contact-field input,.x-contact-field textarea{display:block;width:100%;margin:0;padding:10px 0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;font-size:19px;line-height:1.4;color:var(--ink);transition:background-color .2s,box-shadow .2s}
+.x-contact-field input{height:50px}
+.x-contact-field textarea{min-height:84px;resize:vertical}
+.x-contact-field input:focus,.x-contact-field textarea:focus{background:#fff;box-shadow:0 2px 0 var(--ink)}
+.x-contact-field label{margin-bottom:4px}.x-contact-field input:focus-visible,.x-contact-field textarea:focus-visible{outline:3px solid var(--d3);outline-offset:0}
+.x-contact-field input:user-invalid,.x-contact-field textarea:user-invalid{border-bottom-color:var(--d1)}
+.x-contact-send{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:6px}
+.x-contact-send .btn{min-height:56px;padding:14px 32px;font-size:17px}
+.x-contact-send p{flex:1 1 14em;max-width:19em;font-size:15px;line-height:1.45;color:var(--muted)}
+.x-contact-wire{position:absolute;left:-40px;top:0;width:calc(100% + 40px);height:100%;overflow:visible;pointer-events:none;fill:none;opacity:0;transition:opacity .25s}
+.x-contact-wire.on{opacity:1}
+.x-contact-wire .l{stroke:var(--ink);stroke-width:1.25;opacity:.5}
+.x-contact-wire circle{fill:var(--d1)}
+.x-contact-ways{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;max-width:700px;margin-top:28px;border-top:5px solid var(--ink);padding-top:14px}
+.x-contact-ways li{min-width:0}
+.x-contact-ways span{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.x-contact-ways a,.x-contact-ways p{display:inline-flex;align-items:center;min-height:32px;font-size:15.5px;color:var(--ink);overflow-wrap:anywhere;text-underline-offset:4px}
+@media(max-width:900px){.x-contact-ways a,.x-contact-ways p{min-height:44px}}
+@media(max-width:1100px) and (min-width:901px){
+ .x-contact-main{padding-left:40px;padding-right:calc(var(--strip) + 24px)}
+ .x-contact-pills{gap:10px 6px}
+ .x-contact-pill label{padding:9px 14px;font-size:15px}
+}
+@media(max-width:900px){
+ .x-contact{display:block;min-height:0}
+ .x-contact-side{--sq:25vw;height:calc(var(--sq) * 2 + var(--bar));min-height:0}
+ .x-contact-checker{top:var(--bar);grid-template-columns:repeat(4,1fr)}
+ /* four across: a true checker, with the photo as a two by two block on the right */
+ .x-contact-checker>*{background-color:var(--num)}
+ .x-contact-checker>:nth-child(8n+2),.x-contact-checker>:nth-child(8n+4),.x-contact-checker>:nth-child(8n+5),.x-contact-checker>:nth-child(8n+7){background-color:var(--t6)}
+ .x-contact-photo{grid-column:3/span 2;grid-row:1/span 2}
+ .x-contact-hello{left:var(--gut);top:calc(var(--bar) + var(--sq) - .86em);font-size:17.5vw}
+ .x-contact-arrow{display:none}
+ .x-contact-main{padding:44px var(--gut) 64px}
+ .x-contact-main h2{margin-bottom:26px}
+ .x-contact-wire{left:-18px;width:calc(100% + 18px)}
+}
+@media(max-width:560px){
+ .x-contact-two{grid-template-columns:1fr}
+ .x-contact-pills{gap:10px 7px}
+ .x-contact-pill label{padding:9px 14px;font-size:15px}
+ .x-contact-send .btn{width:100%}
+ .x-contact-ways{flex-direction:column;align-items:flex-start;gap:10px}
+ .x-contact-ways a{min-height:44px}
+}
+html.still .x-contact-checker i{transition:none}

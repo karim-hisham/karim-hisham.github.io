@@ -1,0 +1,62 @@
+/* Opening screen: a nervous system written in ledger characters */
+.x-net{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--night);color:#c9d3dc}
+.x-net-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.x-net-copy{position:absolute;z-index:2;left:56px;bottom:calc(64px - 12px);width:min(600px,calc(50% - 24px));padding-bottom:12px}
+.x-net h1{max-width:8.4em;font:600 clamp(44px,5.3vw,84px)/.98 var(--say);letter-spacing:-.032em;color:#f2f6f5;text-wrap:balance}
+.x-net-lead{margin-top:22px;max-width:32em;font-size:19px;line-height:1.5;color:#c9d3dc}
+.x-net-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.x-net-for{margin-top:20px;font-size:15px;line-height:1.5;color:#b4c0cc}
+.x-net .x-net-ill{position:absolute;z-index:2;right:calc(var(--strip) + 24px);top:calc(var(--bar) + 2px);line-height:1.3}
+/* labels on the drawing: plain text, placed by the script */
+.x-net-labels{position:absolute;inset:0;z-index:1;pointer-events:none;transform-origin:66% 42%}
+.js .x-net-labels li{position:absolute;left:0;top:0;white-space:nowrap;font:500 14px/20px var(--ui);color:#c9d3dc;text-shadow:0 0 6px var(--night),0 0 3px var(--night);opacity:0;transition:opacity .9s var(--out),color .2s}
+.js .x-net-labels li.x-net-flow{font-size:15px;color:#f2f6f5}
+.js .x-net-labels li.x-net-hub{font-size:15px;color:#dff1ec}
+.js .x-net.formed .x-net-labels li{opacity:1}
+.js .x-net.formed .x-net-labels li.off{opacity:0;visibility:hidden}
+.js .x-net.formed .x-net-labels li.near{color:#fff;text-shadow:0 0 8px var(--night),0 0 3px var(--night),0 0 14px #dff1ec66}
+.js .x-net.formed .x-net-labels li.dim{opacity:.35}
+.js .x-net-labels li.x-net-flow::before,.js .x-net-labels li.x-net-hub::before{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--c,#dff1ec)}
+.js .x-net-labels li.to-l::before{right:-11px}
+.js .x-net-labels li.to-r::before{left:-11px}
+.js .x-net-labels li.x-net-flow::before{width:8px;height:8px;margin-top:-4px;border-radius:0}
+.js .x-net-labels li.x-net-flow.to-l::before{right:-14px}
+.js .x-net-labels li.x-net-flow.to-r::before{left:-14px}
+
+html:not(.js) .x-net{height:auto;min-height:100vh}
+html:not(.js) .x-net-labels{position:static;display:flex;flex-wrap:wrap;gap:4px 18px;padding:96px 56px 0;font-size:15px}
+html:not(.js) .x-net-copy{position:static;padding:40px 56px 64px;width:auto;max-width:712px}
+html.still .x-net-labels li{transition:none}
+@media (max-width:900px),(orientation:portrait){
+ .x-net-copy{left:var(--gut);right:var(--gut);width:auto;max-width:600px;bottom:calc(46px + env(safe-area-inset-bottom) + 14px - 10px);padding-bottom:10px}
+ .x-net h1{max-width:9.4em;font-size:clamp(40px,7.6vw,68px)}
+ .x-net-lead{margin-top:14px;font-size:17px;line-height:1.48}
+ .x-net-acts{margin-top:18px;gap:10px}
+ .x-net-acts .btn{padding:12px 20px}
+ .x-net-for{margin-top:12px;font-size:14px}
+ .x-net .x-net-ill{right:auto;left:var(--gut);top:auto;bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px}
+ .x-net-labels{transform-origin:50% 35%}
+ .js .x-net-labels li{font-size:14px}
+ .js .x-net-labels li.x-net-flow,.js .x-net-labels li.x-net-hub{font-size:14px}
+ html:not(.js) .x-net-labels{padding:80px var(--gut) 0}
+ html:not(.js) .x-net-copy{padding:32px var(--gut) 72px}
+}
+@media (max-width:900px) and (orientation:portrait) and (max-height:700px){
+ .x-net h1{font-size:36px}
+ .x-net-lead{font-size:16px;margin-top:10px}
+ .x-net-acts{margin-top:14px}
+ .x-net-for{margin-top:8px}
+}
+/* short landscape screens: smaller copy so the header never covers it */
+@media (orientation:landscape) and (max-height:620px){
+ .x-net{min-height:440px}
+ .x-net h1{font-size:clamp(32px,4.4vw,48px)}
+ .x-net-copy{left:var(--gut);bottom:calc(46px + 10px - 12px)}
+ .x-net-lead{margin-top:10px;font-size:16px}
+ .x-net-acts{margin-top:14px}
+ .x-net-for{display:none}
+}
+@media (orientation:portrait) and (min-width:601px){
+ .x-net .x-net-ill{left:auto;right:max(var(--gut),64px);bottom:16px}
+}
+@media print{.x-net{position:static}.x-net-canvas{display:none}}
